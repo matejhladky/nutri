@@ -5,9 +5,8 @@
  * markup of src/lib/rich.ts ([[Dnes]] = an app element, **bold**, blank line = paragraph).
  */
 import { daysUntilExam } from "@/engine/time";
-import { REVIEW_DAYS } from "@/engine/planner";
 import type { LearnerId } from "./learner";
-import { answers, keyPoints, until, Until, type Text } from "./news";
+import { answers, keyPoints, until, whyUntil, type Text } from "./news";
 
 export const GUIDE_HREF = "/jak-na-to";
 
@@ -21,9 +20,6 @@ export type Guide = {
   /** Closing section after the days to the exam, set apart by a divider carrying `label` ("Pro zajímavost"). */
   more?: { label: string; heading: string; paragraphs: Text[] };
 };
-
-/** "Poslední dva dny" — the review days in words. */
-const LAST_DAYS: Record<number, string> = { 1: "Poslední den", 2: "Poslední dva dny", 3: "Poslední tři dny", 4: "Poslední čtyři dny" };
 
 const EXAM_RULE =
   "Písemka má 75 otázek z celé látky. Potřebuješ 80 % celkem a k tomu aspoň polovinu v každé oblasti – jedna skvěle zvládnutá oblast tu chybějící nevynahradí.";
@@ -43,7 +39,7 @@ const HOW_IT_WORKS: NonNullable<Guide["more"]> = {
     (c) =>
       `**Bere klíčové napřed, ze všech oblastí.** Klíčových poznatků je ${c.keyTotal}. Appka je rozkládá tak, aby žádná oblast nezůstala pozadu, a přednost mají věci, na kterých závisí bezpečnost klienta, a modelové případy. Doplňující přijdou na řadu, až je klíčové hotové.`,
     (c) =>
-      `**Plán na dnešek hlídá čas.** Každý den spočítá, kolik opakování je na řadě a kolik nových věcí se vejde, aby ses ${until(c)} dostala ke všemu klíčovému. ${LAST_DAYS[REVIEW_DAYS] ?? `Posledních ${REVIEW_DAYS} dní`} před zkouškou přidá nanejvýš klíčové věci, které ještě chybí – hlavně opakuješ to, co je nejvíc na hraně.`,
+      `**Plán na dnešek hlídá čas.** Každý den spočítá, kolik opakování je na řadě a kolik nových věcí se vejde, aby ses ${until(c)} dostala ke všemu klíčovému. ${c.reviewDays.charAt(0).toUpperCase()}${c.reviewDays.slice(1)} před ${c.examAdj} zkouškou už patří hlavně opakování toho, co je nejvíc na hraně; nového přibude nanejvýš něco klíčového, co ještě chybí.`,
     "Výsledek: čas jde tam, kde nejvíc pomůže. Neopakuješ zbytečně, co už umíš, chytíš, co by ti jinak uteklo, a pokryješ všechno, co zkouška chce.",
   ],
 };
@@ -64,7 +60,7 @@ const GUIDES: Partial<Record<LearnerId, Guide>> = {
         paragraphs: [
           (c) =>
             c.keyLeft
-              ? `${Until(c)} ti chybí **${keyPoints(c.keyLeft)}**. Nové poznatky appka přidává ${until(c)}, potom už hlavně opakuješ.`
+              ? `Chybí ti ještě **${keyPoints(c.keyLeft)}**. Nové věci appka přidává jen ${until(c)}; ${c.reviewDays} už patří hlavně opakování před ${c.examAdj} zkouškou.`
               : "Klíčové poznatky máš všechny – teď je hlavně udržet.",
           "Dojeď každý den celý plán. Když zbude chvilka, [[Pokračovat dál]] ti přidá další klíčové poznatky.",
           (c) => `Lehčí dny teď stojí nejvíc: co nestihneš ${until(c)}, to se před zkouškou už pořádně neusadí.`,
@@ -91,7 +87,10 @@ const GUIDES: Partial<Record<LearnerId, Guide>> = {
         paragraphs: [
           "Nové věci ber přes [[Dnes]] → [[Začít]]. Až máš plán hotový, [[Pokračovat dál]] ti přidá další klíčové poznatky.",
           "[[Témata]] nech na opakování toho, co už znáš.",
-          (c) => (c.keyLeft ? `S tvým tempem to ${until(c)} v pohodě stihneš.` : "Klíčové poznatky máš všechny – teď je hlavně udržet."),
+          (c) =>
+            c.keyLeft
+              ? `S tvým tempem to ${until(c)} v pohodě stihneš. ${whyUntil(c)}`.trim()
+              : "Klíčové poznatky máš všechny – teď je hlavně udržet.",
         ],
       },
       {

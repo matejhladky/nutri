@@ -782,7 +782,7 @@ test("each learner gets her own notice; its page shows her numbers, and closing 
   const notice = page.getByRole("region", { name: /to chce přidat$/ });
   await expect(notice).toBeVisible();
   await expect(notice.getByText("Novinka")).toBeVisible();
-  await expect(notice).toContainText(/chybí \d+ klíčov/);
+  await expect(notice).toContainText(/chybí ti ještě \d+ klíčov/);
   await expect(page.getByText("Makáš za tři")).toHaveCount(0);
 
   // Its main button opens her "Jak na to do pátku" page: where she stands (live), what to do, how the app works.

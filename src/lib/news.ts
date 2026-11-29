@@ -19,8 +19,12 @@ export type NewsContext = {
   keyTotal: number;
   /** Study days left with new material, today included (0 on the review day(s) before the exam, REVIEW_DAYS). */
   newDays: number;
-  /** The last day with new material, for "do úterý" (genitive weekday); null once it has passed. */
+  /** The last day with new material, for "do středy" (genitive weekday); null once it has passed. */
   lastNewDay: string | null;
+  /** The review day(s) before the exam, for "čtvrtek už patří opakování" (nominative; "středa a čtvrtek" for two). */
+  reviewDays: string;
+  /** The exam's weekday as an adjective, for "před páteční zkouškou". */
+  examAdj: string;
   /** Her answers in the last 7 study days. */
   week: number;
   /** The other learner's label and answers in the last 7 study days (null without another learner). */
@@ -48,6 +52,12 @@ export const answers = (n: number) => plural(n, "odpověď", "odpovědi", "odpov
 /** "do úterý" — until the last day with new material (or "do zkoušky" once it has passed). */
 export const until = (c: NewsContext) => (c.lastNewDay ? `do ${c.lastNewDay}` : "do zkoušky");
 export const Until = (c: NewsContext) => (c.lastNewDay ? `Do ${c.lastNewDay}` : "Do zkoušky");
+/**
+ * Why new material stops before the exam day — so "do středy" never reads as a mistaken exam date: "Čtvrtek už patří
+ * opakování před páteční zkouškou." Empty once the review days have started.
+ */
+export const whyUntil = (c: NewsContext) =>
+  c.lastNewDay ? `${c.reviewDays.charAt(0).toUpperCase()}${c.reviewDays.slice(1)} už patří opakování před ${c.examAdj} zkouškou.` : "";
 
 /**
  * Her "Jak na to do pátku" page (same as GUIDE_HREF in src/lib/guide.ts; literal here to avoid an import cycle). The
@@ -63,10 +73,10 @@ export const NEWS: NewsItem[] = [
     title: (c) => `${Until(c)} to chce přidat`,
     body: (c) =>
       [
-        (c.keyLeft
-          ? `Jedeš správně podle plánu, jen je toho zatím málo: ${until(c)} ti chybí **${keyPoints(c.keyLeft)}**.`
-          : "Jedeš správně podle plánu a klíčové poznatky už máš všechny.") +
-          " Dojeď každý den celý plán, a když zbude chvilka, dej ještě [[Pokračovat dál]].",
+        c.keyLeft
+          ? `Jedeš správně podle plánu, jen je toho zatím málo: chybí ti ještě **${keyPoints(c.keyLeft)}** a nové věci appka přidává jen ${until(c)}. ${whyUntil(c)}`.trim()
+          : "Jedeš správně podle plánu a klíčové poznatky už máš všechny.",
+        "Dojeď každý den celý plán, a když zbude chvilka, dej ještě [[Pokračovat dál]].",
         c.buddy
           ? `Jen pozor na [[Témata]]: ${c.buddy.label} přes ně projíždí celé kapitoly a celé oblasti jí pak chybí. Nové věci ber přes plán na [[Dnes]].`
           : "Jen pozor na [[Témata]]: kdo přes ně projíždí celé kapitoly, tomu pak chybí celé oblasti. Nové věci ber přes plán na [[Dnes]].",
@@ -120,8 +130,10 @@ export function startedAt(states: Map<string, PointState>): string | null {
   return first;
 }
 
-/** "do úterý": weekday names in the genitive, Sunday first. */
+/** Weekday names, Sunday first: genitive ("do středy"), nominative ("čtvrtek") and adjective ("páteční"). */
 const WEEKDAY_GENITIVE = ["neděle", "pondělí", "úterý", "středy", "čtvrtka", "pátku", "soboty"];
+const WEEKDAY_NOMINATIVE = ["neděle", "pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota"];
+const WEEKDAY_ADJECTIVE = ["nedělní", "pondělní", "úterní", "středeční", "čtvrteční", "páteční", "sobotní"];
 
 /** Her live numbers for notice texts. */
 export function newsContext(input: {
@@ -136,8 +148,10 @@ export function newsContext(input: {
   const key = points.filter((p) => p.tier === "A");
   const today = dayKey(now);
   const newDays = Math.max(0, daysUntilExam(now, examDate) - REVIEW_DAYS);
-  // New material runs until the day before the review days (planner: REVIEW_DAYS).
-  const last = addDays(new Date(`${examDate}T12:00:00Z`), -(REVIEW_DAYS + 1));
+  // New material runs until the day before the review days (planner: REVIEW_DAYS), which precede the exam day.
+  const exam = new Date(`${examDate}T12:00:00Z`);
+  const last = addDays(exam, -(REVIEW_DAYS + 1));
+  const reviewDays = Array.from({ length: REVIEW_DAYS }, (_, k) => WEEKDAY_NOMINATIVE[addDays(exam, k - REVIEW_DAYS).getUTCDay()]);
   const week = Object.entries(answersByDay).reduce((n, [d, x]) => {
     const ago = dayDiff(d, today);
     return ago >= 0 && ago < 7 ? n + x : n;
@@ -147,6 +161,8 @@ export function newsContext(input: {
     keyTotal: key.length,
     newDays,
     lastNewDay: newDays > 0 ? WEEKDAY_GENITIVE[last.getUTCDay()] : null,
+    reviewDays: reviewDays.length > 1 ? `${reviewDays.slice(0, -1).join(", ")} a ${reviewDays.at(-1)}` : (reviewDays[0] ?? ""),
+    examAdj: WEEKDAY_ADJECTIVE[exam.getUTCDay()],
     week,
     buddy: buddy && buddy.week !== undefined ? { label: buddy.label, week: buddy.week } : null,
   };

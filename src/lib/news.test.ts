@@ -58,17 +58,34 @@ describe("news notices", () => {
 
   it("texts use her live numbers", () => {
     const lucka = NEWS.find((n) => n.id === "2026-11-29-tempo")!;
-    const ctx: NewsContext = { keyLeft: 96, keyTotal: 186, newDays: 3, lastNewDay: "úterý", week: 269, buddy: { label: "Danča", week: 564 } };
-    expect(text(lucka.title, ctx)).toBe("Do úterý to chce přidat");
+    const ctx: NewsContext = {
+      keyLeft: 96,
+      keyTotal: 186,
+      newDays: 4,
+      lastNewDay: "středy",
+      reviewDays: "čtvrtek",
+      examAdj: "páteční",
+      week: 269,
+      buddy: { label: "Danča", week: 564 },
+    };
+    expect(text(lucka.title, ctx)).toBe("Do středy to chce přidat");
     const body = (c: NewsContext) => plainText(text(lucka.body, c));
-    expect(body(ctx)).toContain("do úterý ti chybí 96 klíčových poznatků");
+    // The cutoff is explained, so "do středy" can't read as a mistaken exam date.
+    expect(body(ctx)).toContain("chybí ti ještě 96 klíčových poznatků a nové věci appka přidává jen do středy. Čtvrtek už patří opakování před páteční zkouškou.");
     // A word about Témata, with the other learner as the example (generic without one); no tease about her numbers.
     expect(body(ctx)).toContain("Jen pozor na Témata: Danča přes ně projíždí celé kapitoly");
     expect(body({ ...ctx, buddy: null })).toContain("kdo přes ně projíždí celé kapitoly");
     expect(body(ctx)).not.toContain("564");
     // No "chybí" once nothing is missing.
-    expect(body({ ...ctx, keyLeft: 0 })).not.toContain("ti chybí");
+    expect(body({ ...ctx, keyLeft: 0 })).not.toContain("chybí ti");
     expect(text(lucka.title, { ...ctx, newDays: 0, lastNewDay: null })).toBe("Do zkoušky to chce přidat");
+    expect(body({ ...ctx, newDays: 0, lastNewDay: null })).not.toContain("už patří opakování");
+    // Every page text that names the cutoff also says why (Thursday is for review before Friday's exam).
+    for (const l of ["l1", "l2"] as const)
+      for (const p of guideFor(l)!.sections.flatMap((s) => s.paragraphs).concat(guideFor(l)!.more?.paragraphs ?? [])) {
+        const t = plainText(text(p, ctx));
+        if (t.includes("do středy") && !t.startsWith("Lehčí dny")) expect(t).toMatch(/čtvrtek.*před páteční zkouškou/i);
+      }
     for (const l of ["l1", "l2"] as const) {
       const g = guideFor(l)!;
       for (const p of [g.lead, ...g.sections.flatMap((s) => s.paragraphs), ...(g.more?.paragraphs ?? [])]) {
@@ -92,7 +109,16 @@ describe("news notices", () => {
       now: new Date("2026-11-29T09:00:00Z"), // Sunday morning
     });
     // New material until Wednesday (one review day before a Friday exam): Sun–Wed = 4 days.
-    expect(c).toMatchObject({ keyLeft: 1, keyTotal: 2, newDays: 4, lastNewDay: "středy", week: 148, buddy: { label: "Danča", week: 564 } });
+    expect(c).toMatchObject({
+      keyLeft: 1,
+      keyTotal: 2,
+      newDays: 4,
+      lastNewDay: "středy",
+      reviewDays: "čtvrtek",
+      examAdj: "páteční",
+      week: 148,
+      buddy: { label: "Danča", week: 564 },
+    });
     // Thursday, the review day, brings no new material.
     expect(newsContext({ points: [], states: new Map(), answersByDay: {}, buddy: null, examDate: "2026-12-04", now: new Date("2026-12-03T09:00:00Z") })).toMatchObject({
       newDays: 0,

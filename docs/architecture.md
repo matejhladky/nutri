@@ -62,6 +62,10 @@ Browser: planner + evaluate + scheduler (same pure engine) ──events──▶
   (the same data `/api/state` returns, read-only) inside `SnapshotProvider`, under `inert`: no requests, nothing
   stored or tracked. Her overview also shows each notice's status, her last app open and last answer, her measured
   pace, key (tier A) points met overall and per topic, and ✓ under the days she finished the plan.
+  **Greeter** ("Kočka dne", `src/lib/cats.ts` + `cats.json`): "Ahoj Mari", and a random cat below it, at the top of each
+  learner overview — the server picks it per page open, never the one in the `nutri_cat` cookie (shown last); it
+  changes only with the next page open. 73 images in `public/admin/cats` (WebP ≤ 900 px, shown whole — memes keep
+  their captions), so only an admin session loads them.
 - **App activity** (`activity` table, `POST /api/activity`, `track()` in the client store): one row per learner, kind
   and reference with first/last time and a count — `open` (app loaded or brought back after 30 min), `news-shown`,
   `news-dismissed`, `guide-opened` (her "Jak na to do pátku" page; ref `novinka` = via the notice, `menu`), `plan-done`

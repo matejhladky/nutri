@@ -285,9 +285,16 @@ One review day before the exam instead of two (`REVIEW_DAYS` 2 → 1, new materi
 simulated over three seeds, the second review day bought ~1 key point of exam-day recall for ~15–25 supplementary
 points fewer.
 
+## R13 — "Kočka dne" admin greeter ✅ (2026-11-29)
+
+The admin password is shared with a friend (Mari): the learner overview greets her ("Ahoj Mari"), with a random cat
+below the greeting, a different one on every page open (never the same twice in a row). 73 cats from the supplied
+bundle (7 attached + 66 fetched by its downloader), resized to WebP (2.6 MB in all) in `public/admin/cats`, which
+only an admin session can load; titles from the bundle are the alt texts.
+
 ## Status
 
-All roadmap milestones (M0–M4, R1–R12) are done locally. Not done (owner decision): deployment — runbook in
+All roadmap milestones (M0–M4, R1–R13) are done locally. Not done (owner decision): deployment — runbook in
 `docs/deploy.md`; the Neon path is the one untested component. Remaining known limits: content is AI-authored and
 AI-verified (no human review); the time model is an estimate until calibrated by her own answers; Czech supplement and
 food law changed in 2024–2025 and may change again.

@@ -882,3 +882,39 @@ test("admin sees her Dnes as she does, and whether she saw the notice and follow
   await learner.close();
   await admin.close();
 });
+
+// ---------- Admin greeter ----------
+
+test("admin greeter: a different cat on every page open, and the cats are served only to the admin", async ({ browser, request }) => {
+  const admin = await browser.newPage();
+  await adminLogin(admin);
+  const card = () => admin.getByRole("region", { name: "Ahoj Mari" });
+  const loaded = () =>
+    admin.waitForFunction(() => {
+      const img = document.querySelector<HTMLImageElement>('[aria-labelledby="ahoj-mari"] img');
+      return !!img && img.complete && img.naturalWidth > 0;
+    });
+  await expect(card().getByText("Tady je tvoje kočka dne")).toBeVisible();
+  await loaded();
+  // Greeting first, the photo below it; nothing to click — a new cat comes with the next page open.
+  const textBox = (await card().getByRole("heading", { name: "Ahoj Mari" }).boundingBox())!;
+  const imgBox = (await card().getByRole("img").boundingBox())!;
+  expect(imgBox.y).toBeGreaterThan(textBox.y + textBox.height);
+  await expect(card().getByRole("button")).toHaveCount(0);
+  const first = await card().getAttribute("data-cat");
+  // The page remembers the cat it showed (as soon as it has started), so the next open shows another one.
+  await admin.waitForFunction((id) => document.cookie.includes(`nutri_cat=${id}`), first);
+  await admin.reload();
+  await loaded();
+  expect(await card().getAttribute("data-cat")).not.toBe(first);
+
+  // Not public: without a session, and with a learner's session, the file is not served (login instead).
+  const src = (await card().getByRole("img").getAttribute("src"))!;
+  expect(src).toMatch(/^\/admin\/cats\//);
+  expect((await request.get(src, { maxRedirects: 0 })).status()).toBe(307);
+  const learner = await browser.newPage();
+  await login(learner);
+  expect((await learner.request.get(src, { maxRedirects: 0 })).status()).toBe(307);
+  await learner.close();
+  await admin.close();
+});

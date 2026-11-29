@@ -273,8 +273,8 @@ describe("comparison line: the other learner's day", () => {
     const before = await snapshot();
 
     const forLucka = await buddySummary("l1", now);
-    expect(forLucka).toEqual({ label: "Danča", labelWith: "Dančou", answers: 3, extra: 1, planDone: false, days7: 3 });
-    expect(Object.keys(forLucka!).sort()).toEqual(["answers", "days7", "extra", "label", "labelWith", "planDone"]); // nothing else leaves
+    expect(forLucka).toEqual({ label: "Danča", labelWith: "Dančou", answers: 3, extra: 1, planDone: false, days7: 3, week: 5 });
+    expect(Object.keys(forLucka!).sort()).toEqual(["answers", "days7", "extra", "label", "labelWith", "planDone", "week"]); // nothing else leaves
     expect(await snapshot()).toBe(before);
 
     // Danča sees Lucka's day (here: 1 answer today, given over plan).
@@ -309,5 +309,34 @@ describe("settings: dismissed notices", () => {
     expect(await store.getSettings("l1")).toMatchObject({ dailyMinutes: 60, seenNews: ["2026-11-25-vzorce"] });
     expect((await store.getSettings("l2")).seenNews).not.toContain("2026-11-25-vzorce");
     await store.saveSettings("l1", { dailyMinutes: 45 });
+  });
+});
+
+describe("app activity (admin overview)", () => {
+  it("keeps the first time, the last time and a count per learner, kind and reference", async () => {
+    const { getDb, readOnly } = await import("./db");
+    const db = readOnly(await getDb());
+    await store.recordActivity("l1", "news-shown", "2026-11-29-tempo", new Date("2026-11-29T08:00:00Z"));
+    await store.recordActivity("l1", "news-shown", "2026-11-29-tempo", new Date("2026-11-29T09:30:00Z"));
+    await store.recordActivity("l1", "news-shown", "2026-11-29-tempo", new Date("2026-11-29T09:00:00Z")); // late arrival: last stays 9:30
+    await store.recordActivity("l1", "open", "", new Date("2026-11-29T07:55:00Z"));
+    await store.recordActivity("l2", "open", "", new Date("2026-11-29T10:00:00Z"));
+    const l1 = await store.listActivity("l1", db);
+    expect(l1.find((a) => a.kind === "news-shown")).toEqual({
+      kind: "news-shown",
+      ref: "2026-11-29-tempo",
+      firstAt: "2026-11-29T08:00:00.000Z",
+      lastAt: "2026-11-29T09:30:00.000Z",
+      count: 3,
+    });
+    expect(l1.filter((a) => a.kind === "open")).toHaveLength(1);
+    expect((await store.listActivity("l2", db)).map((a) => a.kind)).toEqual(["open"]);
+  });
+
+  it("accepts only known kinds and plain references", () => {
+    expect(store.ActivitySchema.safeParse({ kind: "open" }).data).toEqual({ kind: "open", ref: "" });
+    expect(store.ActivitySchema.safeParse({ kind: "plan-done", ref: "2026-11-29" }).success).toBe(true);
+    expect(store.ActivitySchema.safeParse({ kind: "delete-all" }).success).toBe(false);
+    expect(store.ActivitySchema.safeParse({ kind: "open", ref: "x'; DROP TABLE events" }).success).toBe(false);
   });
 });

@@ -11,6 +11,7 @@ import { dayDiff, dayKey } from "@/engine/time";
 import type { PointState, StudyEvent } from "@/engine/types";
 import type { Timing } from "@/engine/planner";
 import type { LearnerId } from "@/lib/learner";
+import { ACTIVITY_KINDS, type ActivityKind, type ActivityRow } from "@/lib/activity";
 
 const ResponseSchema = z.union([
   z.object({ type: z.literal("dontKnow") }),
@@ -223,6 +224,23 @@ export async function getAnswersByDay(learner: LearnerId, now = new Date(), days
   return out;
 }
 
+/** Answers given after that day's plan was already complete ("nad plán"), per study day, last `days` study days. */
+export async function getExtraAnswersByDay(learner: LearnerId, now = new Date(), days = 14, from?: Db): Promise<Record<string, number>> {
+  const db = from ?? (await getDb());
+  const rows = await db.query<{ at: string | Date }>(
+    "SELECT at FROM events WHERE learner_id = $1 AND payload->>'kind' = 'answer' AND payload->>'extra' = 'true' AND at > $2",
+    [learner, new Date(now.getTime() - (days + 1) * 86400_000).toISOString()],
+  );
+  const today = dayKey(now);
+  const out: Record<string, number> = {};
+  for (const r of rows) {
+    const d = dayKey(new Date(r.at));
+    const ago = dayDiff(d, today);
+    if (ago >= 0 && ago < days) out[d] = (out[d] ?? 0) + 1;
+  }
+  return out;
+}
+
 /** Answers given today (study day) after the plan was already complete — "nad plán". */
 export async function getExtraAnswersToday(learner: LearnerId, now = new Date(), from?: Db): Promise<number> {
   const db = from ?? (await getDb());
@@ -310,6 +328,38 @@ export async function readStates(learner: LearnerId, db: Db): Promise<Record<str
     }
   }
   return out;
+}
+
+export const ActivitySchema = z.object({
+  kind: z.enum(ACTIVITY_KINDS),
+  /** A notice id, a study day (YYYY-MM-DD) or nothing. */
+  ref: z.string().max(64).regex(/^[\w.-]*$/).default(""),
+});
+
+/** Count one occurrence: first time kept, last time and count updated (one row per learner, kind and reference). */
+export async function recordActivity(learner: LearnerId, kind: ActivityKind, ref = "", at = new Date()): Promise<void> {
+  const db = await getDb();
+  await db.query(
+    `INSERT INTO activity (learner_id, kind, ref, first_at, last_at, count) VALUES ($1, $2, $3, $4, $4, 1)
+     ON CONFLICT (learner_id, kind, ref) DO UPDATE
+       SET last_at = GREATEST(activity.last_at, EXCLUDED.last_at), count = activity.count + 1`,
+    [learner, kind, ref, at.toISOString()],
+  );
+}
+
+/** Everything recorded for a learner (admin). */
+export async function listActivity(learner: LearnerId, db: Db): Promise<ActivityRow[]> {
+  const rows = await db.query<{ kind: ActivityKind; ref: string; first_at: string | Date; last_at: string | Date; count: number }>(
+    "SELECT kind, ref, first_at, last_at, count FROM activity WHERE learner_id = $1 ORDER BY last_at DESC",
+    [learner],
+  );
+  return rows.map((r) => ({
+    kind: r.kind,
+    ref: r.ref,
+    firstAt: new Date(r.first_at).toISOString(),
+    lastAt: new Date(r.last_at).toISOString(),
+    count: Number(r.count),
+  }));
 }
 
 export type ReportRow = { id: number; pointId: string; exerciseId: string | null; message: string; createdAt: string; resolved: boolean };

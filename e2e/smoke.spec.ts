@@ -485,7 +485,7 @@ test("each learner has her own greeting, exam date, settings and progress", asyn
   await expect(b.getByTestId("buddy")).not.toContainText("Danča");
   // Only aggregate numbers of the other learner reach the client.
   const buddyOfA = ((await (await a.request.get("/api/state", AS_L1)).json()) as { buddy: Record<string, unknown> }).buddy;
-  expect(Object.keys(buddyOfA).sort()).toEqual(["answers", "days7", "extra", "label", "labelWith", "planDone"]);
+  expect(Object.keys(buddyOfA).sort()).toEqual(["answers", "days7", "extra", "label", "labelWith", "planDone", "week"]);
   expect(buddyOfA.label).toBe("Danča");
 
   const b0 = await stateAs(b, AS_L2);
@@ -559,6 +559,9 @@ test("a tab left open for one learner cannot write into the other learner's acco
 
   const ctx = await browser.newContext();
   const tab1 = await ctx.newPage();
+  // The reload below can land between two clicks of the answer helper; bounded actions let the helper give up then
+  // instead of waiting for a button that is gone until the test times out.
+  tab1.setDefaultTimeout(8_000);
   await login(tab1);
   await tab1.goto("/studium?navic=1");
   await expect(tab1).toHaveURL(/\/studium/);
@@ -761,27 +764,121 @@ test("a case whose calculations are mastered repeats only its decisions", async 
 
 // ---------- "Novinka" notices ----------
 
-test("a notice about a change shows once and stays dismissed on every device", async ({ page, browser }) => {
+/** She studied since before the notices (they only reach someone who started earlier) and hasn't dismissed any. */
+async function resetNotices(page: Page, as: typeof AS_L1) {
+  const old = { id: `news-intro-${as.headers["x-nutri-learner"]}-${Date.now()}`, pointId: "uv.poradce-temata", at: "2026-11-20T10:00:00.000Z", kind: "intro" };
+  expect((await page.request.post("/api/events", { ...as, data: { events: [old] } })).ok()).toBe(true);
+  expect((await page.request.post("/api/settings", { ...as, data: { seenNews: [] } })).ok()).toBe(true);
+}
+const seenNews = async (page: Page, as: typeof AS_L1) =>
+  ((await (await page.request.get("/api/state", as)).json()) as { settings: { seenNews: string[] } }).settings.seenNews;
+
+test("each learner gets her own notice; its page shows her numbers, and closing it holds on every device", async ({ page, browser }) => {
   await login(page);
-  // She has studied since before the change (the notice is only for those who knew the old behaviour)…
-  const old = { id: `news-intro-${Date.now()}`, pointId: "uv.poradce-temata", at: "2026-11-20T10:00:00.000Z", kind: "intro" };
-  expect((await page.request.post("/api/events", { ...AS_L1, data: { events: [old] } })).ok()).toBe(true);
-  // …and hasn't dismissed it yet (the two browser projects share one database).
-  expect((await page.request.post("/api/settings", { ...AS_L1, data: { seenNews: [] } })).ok()).toBe(true);
+  await resetNotices(page, AS_L1);
   await page.reload();
 
-  const notice = page.getByRole("region", { name: "Vzorce už nemusíš drtit nazpaměť" });
+  // Lucka's personal notice (with her live count of key points), not Danča's.
+  const notice = page.getByRole("region", { name: /to chce přidat$/ });
   await expect(notice).toBeVisible();
   await expect(notice.getByText("Novinka")).toBeVisible();
-  await notice.getByRole("button", { name: "Fuck yeah!" }).click();
-  await expect(notice).toHaveCount(0);
-  await expect.poll(async () => ((await (await page.request.get("/api/state", AS_L1)).json()) as { settings: { seenNews: string[] } }).settings.seenNews).toContain("2026-11-25-vzorce");
+  await expect(notice).toContainText(/chybí \d+ klíčov/);
+  await expect(page.getByText("Makáš za tři")).toHaveCount(0);
 
-  await page.reload();
+  // Its main button opens her "Jak na to do pátku" page: where she stands (live), what to do, how the app works.
+  await notice.getByRole("link", { name: "Ukaž mi, co mi chybí" }).click();
+  await expect(page).toHaveURL(/\/jak-na-to\?z=novinka$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Jak na to do pátku" })).toBeVisible();
+  await expect(page.getByText(/^Klíčových poznatků máš za sebou \d+ ze? \d+\.$/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Do zkoušky" })).toBeVisible();
+  await expect(page.getByText("Pro zajímavost", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Jak appka vybírá, co se učíš" })).toBeVisible();
+  // App elements in the text stand out (a chip, not plain words).
+  await expect(page.getByRole("main").locator("[data-chip]", { hasText: "Pokračovat dál" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Jo, dobrý prosimtě" })).toHaveCount(0); // closing happens on Dnes
+  await page.goto("/");
   await expect(page.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
-  await expect(page.getByText("Vzorce už nemusíš drtit nazpaměť")).toHaveCount(0);
-  const other = await browser.newPage(); // another device
+  await page.getByRole("region", { name: /to chce přidat$/ }).getByRole("button", { name: "Jo, dobrý prosimtě" }).click();
+  await expect(page.getByRole("region", { name: /to chce přidat$/ })).toHaveCount(0);
+  await expect.poll(() => seenNews(page, AS_L1)).toContain("2026-11-29-tempo");
+
+  // The older notice for both comes next; once closed, nothing is left — on another device too.
+  const older = page.getByRole("region", { name: "Vzorce už nemusíš drtit nazpaměť" });
+  await expect(older).toBeVisible();
+  await older.getByRole("button", { name: "Fuck yeah!" }).click();
+  await expect(older).toHaveCount(0);
+  await expect.poll(() => seenNews(page, AS_L1)).toContain("2026-11-25-vzorce");
+
+  // Closed by accident? The page stays in the menu (sidebar on a computer, the bottom bar on a phone).
+  await page.getByRole("link", { name: /^Jak na to/ }).click();
+  await expect(page).toHaveURL(/\/jak-na-to$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Jak na to do pátku" })).toBeVisible();
+  await expect(page.getByText(/^Pracuješ správně a efektivně/)).toBeVisible();
+
+  const other = await browser.newPage();
   await login(other);
-  await expect(other.getByText("Vzorce už nemusíš drtit nazpaměť")).toHaveCount(0);
+  await expect(other.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
+  await expect(other.getByText("Novinka")).toHaveCount(0);
   await other.close();
+
+  // Danča gets hers, never Lucka's — and her own page.
+  const danca = await browser.newPage();
+  await login(danca, PASS_2);
+  await resetNotices(danca, AS_L2);
+  await danca.reload();
+  await expect(danca.getByRole("region", { name: "Makáš za tři, ale ne úplně ideálně" })).toBeVisible();
+  await expect(danca.getByText(/to chce přidat/)).toHaveCount(0);
+  await danca.getByRole("link", { name: /^Jak na to/ }).first().click();
+  await expect(danca.getByRole("heading", { level: 1, name: "Jak na to do pátku" })).toBeVisible();
+  await expect(danca.getByText(/^Odpovědí máš spoustu/)).toBeVisible();
+  await expect(danca.getByText(/^Pracuješ správně a efektivně/)).toHaveCount(0);
+  await danca.close();
+});
+
+test("admin sees her Dnes as she does, and whether she saw the notice and followed its link", async ({ browser }) => {
+  const learner = await browser.newPage();
+  await login(learner);
+  await resetNotices(learner, AS_L1);
+  // Her app reports what she does; wait until it has (the admin page is rendered once, on the server).
+  const reported = (kind: string) =>
+    learner.waitForResponse((r) => r.url().endsWith("/api/activity") && r.status() === 204 && !!r.request().postData()?.includes(`"${kind}"`));
+  const opened = reported("open");
+  const shown = reported("news-shown");
+  await learner.reload();
+  await Promise.all([opened, shown]);
+  await expect(learner.getByRole("region", { name: /to chce přidat$/ })).toBeVisible();
+  const pageOpened = reported("guide-opened");
+  await learner.getByRole("region", { name: /to chce přidat$/ }).getByRole("link", { name: "Ukaž mi, co mi chybí" }).click();
+  await expect(learner.getByRole("heading", { level: 1, name: "Jak na to do pátku" })).toBeVisible();
+  await pageOpened;
+  const before = await (await learner.request.get("/api/state", AS_L1)).json();
+
+  const admin = await browser.newPage();
+  const requests: string[] = [];
+  admin.on("request", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.startsWith("/api/") && !path.startsWith("/api/admin/")) requests.push(`${r.method()} ${path}`);
+  });
+  await adminLogin(admin);
+  // Her real Dnes, from her data: the notice she has not closed, her plan.
+  const preview = admin.frameLocator('iframe[title="Dnes – Lucka"]');
+  await expect(preview.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
+  await expect(preview.getByRole("region", { name: /to chce přidat$/ })).toBeVisible();
+  await expect(preview.getByText("Plán na dnešek")).toBeVisible();
+  // What she did with it.
+  const news = admin.getByRole("region", { name: "Novinky" });
+  await expect(news).toContainText("Teď ji má na Dnes");
+  await expect(news).toContainText(/Viděla dnes/);
+  await expect(news).toContainText(/Odkaz „Ukaž mi, co mi chybí“ otevřela dnes/);
+  const app = admin.getByRole("region", { name: "V aplikaci" });
+  await expect(app).toContainText(/Naposledy v aplikaci\s*dnes/);
+  await expect(app).toContainText(/Jak na to do pátku\s*otevřela \d+×, naposledy dnes \S+ \(z novinky \d+×\)/); // tests share one database
+  await expect(admin.getByText(/^Klíčové poznatky: \d+ ze? \d+ probraných$/)).toBeVisible();
+  // The preview is a sandbox: no learner API was called and nothing of hers changed.
+  expect(requests).toEqual([]);
+  const after = await (await learner.request.get("/api/state", AS_L1)).json();
+  expect(after.states).toEqual(before.states);
+  expect(after.settings).toEqual(before.settings);
+  await learner.close();
+  await admin.close();
 });

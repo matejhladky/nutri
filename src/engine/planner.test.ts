@@ -1,5 +1,18 @@
 import { describe, expect, it, beforeAll } from "vitest";
-import { dailyPlan, nextCard, pickExercise, sweepPick, INTRO_GAP, FIRST_RETRIEVAL_DELAY_MS, NEW_SHARE, type PlannerInput, type SessionItem } from "./planner";
+import {
+  dailyPlan,
+  heldBackInTopic,
+  keyPointsMissing,
+  nextCard,
+  pickExercise,
+  sweepPick,
+  INTRO_GAP,
+  FIRST_RETRIEVAL_DELAY_MS,
+  NEW_SHARE,
+  REVIEW_DAYS,
+  type PlannerInput,
+  type SessionItem,
+} from "./planner";
 import { getScheduler, retrievability, type Scheduler } from "./scheduler";
 import { applyEvent } from "./state";
 import { Grade, type PointState, type StudyEvent } from "./types";
@@ -187,13 +200,13 @@ describe("nextCard", () => {
     expect(nextCard(input(reordered, states, { beyondGoal: true }))).toEqual({ kind: "intro", pointId: "y1" });
   });
 
-  it("after the goal, 'continue' sweeps the points weakest at the exam; in the final two days instead of new ones", () => {
+  it("after the goal, 'continue' sweeps the points weakest at the exam; on the final review day(s) instead of new ones", () => {
     const pts = [pt("a1", "A", 0), pt("a2", "A", 1), pt("b1", "B", 0, { tier: "B", criteria: ["2f"] })];
     const long = new Date(NOW.getTime() - 86400_000 * 6);
     const recent = new Date(NOW.getTime() - 86400_000);
     // a1 answered long ago (weaker at the exam), a2 recently; b1 still new.
     const states = withEvents([intro("a1", long), ans("a1", long, Grade.Good), intro("a2", recent), ans("a2", recent, Grade.Good)]);
-    const finalDay = new Date("2026-12-02T17:00:00Z");
+    const finalDay = new Date(Date.parse(`${EXAM_DATE}T17:00:00Z`) - REVIEW_DAYS * 86400_000);
     const r = (n: Date) => nextCard(input(pts, states, { now: n, examDate: EXAM_DATE, beyondGoal: true }));
     // Final days: no new b1 — due reviews / the sweep keep going instead.
     const fin = r(finalDay);
@@ -223,6 +236,39 @@ describe("nextCard", () => {
     const pts = [pt("c1", "A", 0, { tier: "C" })];
     expect(nextCard(input(pts, new Map())).kind).toBe("done");
     expect(nextCard(input(pts, new Map(), { mode: { kind: "topic", topicId: "A" } }))).toEqual({ kind: "intro", pointId: "c1" });
+  });
+
+  describe("topic practice while key points are missing elsewhere", () => {
+    const topicT = { mode: { kind: "topic", topicId: "T" } as const };
+    // Topic T: supplementary s1 authored first, key k1 after it; key x1 sits in another topic.
+    const pts = [
+      pt("s1", "T", 0, { tier: "B", criteria: ["2a"] }),
+      pt("k1", "T", 1, { criteria: ["2a"] }),
+      pt("c1", "T", 2, { tier: "C", criteria: ["2a"] }),
+      pt("x1", "X", 0, { criteria: ["1d"] }),
+    ];
+    const earlier = new Date(NOW.getTime() - 86400_000 * 2);
+
+    it("introduces the topic's key points first, then holds back the rest", () => {
+      expect(nextCard(input(pts, new Map(), topicT))).toEqual({ kind: "intro", pointId: "k1" });
+      const afterKey = withEvents([intro("k1", earlier), ans("k1", earlier, Grade.Good)]);
+      // k1 met, x1 (key, other topic) still missing → s1 and c1 wait; nothing new in T.
+      const c = nextCard(input(pts, afterKey, { ...topicT, now: new Date(NOW.getTime() + 2 * 3600_000) }));
+      expect(c.kind === "intro" || (c.kind === "exercise" && c.reason === "new")).toBe(false);
+      expect(heldBackInTopic(pts, afterKey, "T").map((p) => p.id)).toEqual(["s1", "c1"]);
+    });
+
+    it("still introduces a supplementary point that a key point builds on", () => {
+      const withPrereq = pts.map((p) => (p.id === "k1" ? { ...p, prereqs: ["s1"] } : p));
+      expect(nextCard(input(withPrereq, new Map(), topicT))).toEqual({ kind: "intro", pointId: "s1" });
+    });
+
+    it("opens the whole topic once every key point has been met", () => {
+      const allKey = withEvents([intro("k1", earlier), ans("k1", earlier, Grade.Good), intro("x1", earlier), ans("x1", earlier, Grade.Good)]);
+      expect(keyPointsMissing(pts, allKey)).toBe(false);
+      expect(heldBackInTopic(pts, allKey, "T")).toEqual([]);
+      expect(nextCard(input(pts, allKey, { ...topicT, now: new Date(NOW.getTime() + 2 * 3600_000) }))).toEqual({ kind: "intro", pointId: "s1" });
+    });
   });
 
   it("returns a due review before new material when reviews dominate", () => {
@@ -274,18 +320,22 @@ describe("dailyPlan pacing", () => {
     expect(plan.newTarget).toBe(10); // 120 / 12 = 10
   });
 
-  it("in the final two days only missing tier-A points are new", () => {
+  it("on the final review day(s) only missing tier-A points are new", () => {
     const pts = [...many(5, "A"), ...many(20, "B")];
-    const plan = dailyPlan({ ...input(pts, new Map()), now: new Date("2026-12-04T17:00:00Z") });
-    expect(plan.daysLeft).toBe(2);
+    const plan = dailyPlan({ ...input(pts, new Map()), now: new Date(Date.parse(`${EXAM}T17:00:00Z`) - REVIEW_DAYS * 86400_000) });
+    expect(plan.daysLeft).toBe(REVIEW_DAYS);
     expect(plan.newTarget).toBe(5);
   });
 
-  it("with the real exam date (4 Dec), 2 Dec is review-only apart from missing tier A", () => {
+  it("with the real exam date (Fri 4 Dec): Wednesday still brings new material, Thursday only missing tier A", () => {
+    expect(REVIEW_DAYS).toBe(1);
     const pts = [...many(3, "A"), ...many(10, "B")];
-    const plan = dailyPlan({ ...input(pts, new Map()), examDate: EXAM_DATE, now: new Date("2026-12-02T09:00:00Z") });
-    expect(plan.daysLeft).toBe(2);
-    expect(plan.newTarget).toBe(3);
+    const wed = dailyPlan({ ...input(pts, new Map()), examDate: EXAM_DATE, now: new Date("2026-12-02T09:00:00Z") });
+    expect(wed.daysLeft).toBe(2);
+    expect(wed.newTarget).toBeGreaterThan(3);
+    const thu = dailyPlan({ ...input(pts, new Map()), examDate: EXAM_DATE, now: new Date("2026-12-03T09:00:00Z") });
+    expect(thu.daysLeft).toBe(1);
+    expect(thu.newTarget).toBe(3);
   });
 
   it("counts owed first retrievals; the goal is not reached until they are answered", () => {

@@ -73,8 +73,11 @@ export function WeekSummary({ days, newPoints, self = true }: { days: Day[]; new
   );
 }
 
-/** 14 quiet bars: the last 7 days (the period the sentence talks about) in full sage, the week before paler. */
-export function ActivityChart({ days }: { days: Day[] }) {
+/**
+ * 14 quiet bars: the last 7 days (the period the sentence talks about) in full sage, the week before paler.
+ * `planDone` (admin): days on which the plan was finished get a check mark under the weekday.
+ */
+export function ActivityChart({ days, planDone }: { days: Day[]; planDone?: Set<string> }) {
   const max = Math.max(12, ...days.map((d) => d.answers)); // a couple of answers should not fill the chart
   return (
     <ol className="grid grid-cols-[repeat(14,minmax(0,1fr))] gap-1.5 sm:gap-2.5" aria-label="Odpovědi za posledních 14 dní">
@@ -101,6 +104,12 @@ export function ActivityChart({ days }: { days: Day[] }) {
             <span aria-hidden className={`text-[11.5px] leading-none ${today ? "font-semibold text-ink" : "text-faint"}`}>
               {WEEKDAY_SHORT[d.weekday]}
             </span>
+            {planDone && (
+              <span className="h-3 text-[12px] leading-none font-bold text-sage-600" title={planDone.has(d.key) ? "Plán splněný" : undefined}>
+                <span aria-hidden>{planDone.has(d.key) ? "✓" : ""}</span>
+                {planDone.has(d.key) && <span className="sr-only">plán splněný</span>}
+              </span>
+            )}
           </li>
         );
       })}

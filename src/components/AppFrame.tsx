@@ -1,13 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useStudy } from "@/client/store";
 import { daysUntilExam } from "@/engine/time";
 import { czDayWithWeekday, plural } from "@/lib/format";
+import { GUIDE_HREF, guideInMenu } from "@/lib/guide";
 import { Button, Spinner } from "./ui";
 
-const tabs = [
+type Tab = { href: string; label: string; short?: string; icon: () => React.JSX.Element };
+const TABS: Tab[] = [
   { href: "/", label: "Dnes", icon: SunIcon },
   { href: "/temata", label: "Témata", icon: BookIcon },
   { href: "/pokrok", label: "Pokrok", icon: ChartIcon },
@@ -22,11 +24,19 @@ export function examCountdown(now: Date, examDate: string): string {
   return d <= 0 ? "dnes" : d === 1 ? "zítra" : `za ${plural(d, "den", "dny", "dní")}`;
 }
 
-export function AppFrame({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+/** `pathname`: the page to show as current (the admin profile preview renders her pages under another URL). */
+export function AppFrame({ children, pathname: shownPath }: { children: ReactNode; pathname?: string }) {
+  const currentPath = usePathname();
+  const pathname = shownPath ?? currentPath;
   const { status, error, reload, learner } = useStudy();
   const [now] = useState(() => new Date());
   const focusMode = pathname.startsWith("/studium");
+  // Her "Jak na to do pátku" page sits in the menu until the exam (sidebar label in full, short in the bottom bar).
+  const tabs = useMemo(() => {
+    const guide = guideInMenu(learner.id, learner.examDate, now);
+    // Right under Dnes (sidebar and bottom bar alike).
+    return guide ? [TABS[0], { href: GUIDE_HREF, label: guide.title, short: guide.short, icon: FlagIcon }, ...TABS.slice(1)] : TABS;
+  }, [learner.id, learner.examDate, now]);
 
   let body: ReactNode = children;
   if (status === "loading") body = <Spinner />;
@@ -95,7 +105,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
                   className={`flex flex-col items-center gap-0.5 py-2.5 text-[12px] font-medium ${active ? "text-sage-700" : "text-faint hover:text-muted"}`}
                 >
                   <t.icon />
-                  {t.label}
+                  {t.short ?? t.label}
                 </Link>
               </li>
             );
@@ -126,6 +136,14 @@ function ChartIcon() {
   return (
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
       <path d="M5 20v-8M12 20V5M19 20v-9" />
+    </svg>
+  );
+}
+function FlagIcon() {
+  return (
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5.5 21V4" />
+      <path d="M5.5 4.5h11.8l-2.6 4 2.6 4H5.5" />
     </svg>
   );
 }

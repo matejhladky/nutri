@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useStudy } from "@/client/store";
 import { loadSession, newSeed, saveSession, uuid, type StoredSession, type StudyMode } from "@/client/session";
 import { caseCalcOk } from "@/engine/calc";
-import { dailyPlan, nextCard, pickExercise, type NextCard, type SessionItem } from "@/engine/planner";
+import { dailyPlan, heldBackInTopic, nextCard, pickExercise, REVIEW_DAYS, type NextCard, type SessionItem } from "@/engine/planner";
+import { dayKey } from "@/engine/time";
 import { topicsById, withoutReported } from "@/lib/content";
 import type { PointWithTopic } from "@/content/schema";
 import { plural } from "@/lib/format";
@@ -168,7 +169,7 @@ export function StudyScreen({ mode, beyondGoal }: { mode: StudyMode; beyondGoal:
             todayCards={todayCards}
             exitHref={exitHref}
             canContinue={mode.kind === "daily" && (plan.remainingNew > 0 || states.size > 0)}
-            sweepOnly={plan.remainingNew === 0 || (plan.daysLeft !== null && plan.daysLeft <= 2)}
+            sweepOnly={plan.remainingNew === 0 || (plan.daysLeft !== null && plan.daysLeft <= REVIEW_DAYS)}
             onContinue={() => setScreen(fill({ ...session, beyondGoal: true, current: null }))}
           />
         ) : !current || !point ? (
@@ -221,8 +222,14 @@ function DoneView({
   sweepOnly: boolean;
   onContinue: () => void;
 }) {
+  const { points, states, track } = useStudy();
   const topicDone = mode.kind === "topic";
   const reason = done.reason;
+  // Topic practice held back this topic's supplementary points (key points elsewhere come first).
+  const heldBack = mode.kind === "topic" && reason !== "wait" ? heldBackInTopic(points, states, mode.topicId).length : 0;
+  useEffect(() => {
+    if (reason === "goal-reached" && todayCards > 0) track("plan-done", dayKey(new Date()));
+  }, [reason, todayCards, track]);
   const nextClock = done.nextAt
     ? new Date(done.nextAt).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Prague" })
     : null;
@@ -232,7 +239,9 @@ function DoneView({
     reason === "wait" && nextClock
       ? `Další krátké opakování bude připravené kolem ${nextClock}.`
       : topicDone
-        ? "Další opakování přijdou v následujících dnech."
+        ? heldBack
+          ? "Klíčové poznatky z tohoto tématu máš. Doplňující přijdou na řadu, až projdeš klíčové ze všech témat – nejrychleji přes Dnes."
+          : "Další opakování přijdou v následujících dnech."
         : "Opakování s odstupem funguje líp než dlouhé biflování.";
   return (
     <div className="flex flex-1 flex-col items-start justify-center gap-6 py-10 animate-rise md:items-center md:text-center">
@@ -250,6 +259,11 @@ function DoneView({
         <Link href={exitHref} className="inline-flex min-h-[52px] items-center justify-center rounded-[14px] bg-sage-600 px-5 font-semibold text-white hover:bg-sage-700">
           {topicDone ? "Zpět na téma" : "Zpět na přehled"}
         </Link>
+        {heldBack > 0 && (
+          <Link href="/" className="inline-flex min-h-[52px] items-center justify-center rounded-[14px] px-5 font-semibold text-sage-700 hover:bg-sage-50">
+            Na Dnes
+          </Link>
+        )}
         {canContinue && reason === "goal-reached" && (
           <Button variant="ghost" size="lg" onClick={onContinue}>
             {sweepOnly ? "Procvičit nejslabší místa" : "Přidat ještě pár nových"}

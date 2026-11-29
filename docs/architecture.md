@@ -47,7 +47,8 @@ Browser: planner + evaluate + scheduler (same pure engine) ──events──▶
   open for the other learner) and the tab reloads as the current learner — its queued events wait for their owner.
   Login/logout are full page loads. Existing single-learner data migrates to `l1` on first start (`db.ts`, one atomic
   `DO` block under an advisory lock).
-- **API:** `GET /api/state`, `POST /api/events`, `POST /api/settings`, `POST /api/reports`, `POST /api/login|logout`.
+- **API:** `GET /api/state`, `POST /api/events`, `POST /api/settings`, `POST /api/reports`, `POST /api/activity`,
+  `POST /api/login|logout`.
 - **Activity** (Pokrok, Dnes): `GET /api/state` returns `answersByDay` — answer events (not intros) per study day for
   the last 14 days, this learner only; the client adds queued answers and counts live. "New points" = points whose
   `introducedAt` falls in the last 7 study days. No goals, streaks or estimates.
@@ -56,6 +57,16 @@ Browser: planner + evaluate + scheduler (same pure engine) ──events──▶
   Pages are server components that read learner data through `readOnly(db)` (refuses anything but one SELECT; stale
   caches are replayed in memory, not rewritten). There is no admin data or write API. The exercise preview renders the
   real cards inside `PreviewProvider` (empty in-memory store, `record` keeps nothing, reporting hidden, no requests).
+  **Profile preview:** `/admin/profil/<learner>` (bare page, shown in an iframe on her overview so the phone layout is
+  real) renders her actual Dnes — and `/admin/profil/<learner>/jak-na-to` her guide page — from `learnerSnapshot`
+  (the same data `/api/state` returns, read-only) inside `SnapshotProvider`, under `inert`: no requests, nothing
+  stored or tracked. Her overview also shows each notice's status, her last app open and last answer, her measured
+  pace, key (tier A) points met overall and per topic, and ✓ under the days she finished the plan.
+- **App activity** (`activity` table, `POST /api/activity`, `track()` in the client store): one row per learner, kind
+  and reference with first/last time and a count — `open` (app loaded or brought back after 30 min), `news-shown`,
+  `news-dismissed`, `guide-opened` (her "Jak na to do pátku" page; ref `novinka` = via the notice, `menu`), `plan-done`
+  (study day, after answering). Admin display only; the
+  planner never reads it. Before 2026-11-29 "plan done" is inferred from answers over plan.
 - **Comparison line** (Dnes, `src/lib/buddy.ts`): one teasing line about the other learner's day, always on. The
   state route adds `buddy` = `src/server/buddy.ts` — only her name and today's aggregates (answers, answers over plan,
   plan done, study days in 7), read through `readOnly(db)`; her plan is computed with the same `dailyPlan`. Answers
@@ -136,16 +147,20 @@ simulation (360 reviews on day 14). A point due after the exam is already predic
    `reports/priority.md`.
 4. **Time budget in minutes.** Per-card minutes by exercise type (`DEFAULT_TIMING`, model estimates; replaced by her
    observed medians and review success rate from `/api/state` once enough answers exist). While new material remains
-   (and > 2 days left), 40 % of the daily minutes are reserved for new points; due reviews fill the rest by value per
+   (before the final review day(s), `REVIEW_DAYS`), 40 % of the daily minutes are reserved for new points; due reviews fill the rest by value per
    minute (priority × (1 − R) ÷ cost) — the rest is **deferred** (shown on Dnes, available via "continue").
-   New target = min(pace, whole-day budget ÷ cost per new point); pace = remaining A+B ÷ (days left − 2); the final
-   two days only missing tier A. Reviews already done today count against the budget, so targets stay stable.
+   New target = min(pace, whole-day budget ÷ cost per new point); pace = remaining A+B ÷ (days left − REVIEW_DAYS); the
+   final REVIEW_DAYS (= 1) day(s) only missing tier A, when time allows (`REVIEW_DAYS` in planner.ts drives every "new
+   material until …" text too). 2 → 1 on 2026-11-29 (simulated over three seeds: a second review day bought ~1 key point
+   of exam-day recall and cost ~15–25 supplementary ones; for a Friday exam new material now runs until Wednesday). Reviews already done today count against the budget, so targets stay stable.
    After **2 failures in one day** a point rests until tomorrow (no relearning loops).
 5. Confusable partners (symmetric) are introduced close together (×1.2 when a partner is known); feedback contrasts them.
    Never two consecutive cards from the same topic when an alternative exists. Topic mode = same engine filtered to one
-   topic, no daily cap, then extra practice on weakest points.
+   topic, no daily cap, then extra practice on weakest points. While any key (tier A) point anywhere is unmet, topic
+   mode introduces only the topic's key points and the unmet points they build on; its supplementary/extra points come
+   once every key point has been met (the end screen says so).
 6. Study day = 04:00–04:00 Europe/Prague.
-7. After the goal, "continue" = new points, or (final two days / nothing new left) a **sweep** of introduced points with
+7. After the goal, "continue" = new points, or (final review day(s) / nothing new left) a **sweep** of introduced points with
    the lowest predicted recall on exam morning. Time budget counts a client case as ~3 min.
 8. **Deliberate extra practice** (topic practice, sweep) is separate from scheduled retrieval: only points past their
    learning steps and not answered within the last hour. Practice answers are normal FSRS reviews (FSRS handles
@@ -190,3 +205,6 @@ until reviewed.
 | 2026-11-23 | "Upevněno" (now "Naučeno") requires unaided Good, spacing and production evidence; counter = answers | review: status overstated recognition/guessed/hinted answers |
 | 2026-11-24 | Two fixed learners by passphrase; `learner_id` on every table; learner header + 409 for stale tabs | a second learner joined; smallest change that keeps the engine and UI as they are |
 | 2026-11-22 | Client cases as one exercise type with chained steps, graded as a whole, scheduled per point | practical exam = flows, not single facts; reuses the 4 step UIs |
+| 2026-11-29 | Topic practice: key points first while any key point is unmet | a learner studying whole topics (incl. supplementary) left three written-test criteria near zero; simulated: all key points by Monday instead of a few never |
+| 2026-11-29 | Personal notices (`learners`, live numbers) linking to her own "Jak na to do pátku" page (`/jak-na-to`, `src/lib/guide.ts`; in the sidebar / bottom bar until the exam) + activity tracking + admin profile preview | tell each learner what her data shows; let the admin see what she sees and whether she read it |
+| 2026-11-29 | One review day before the exam instead of two (`REVIEW_DAYS` = 1): new material until Wednesday for a Friday exam | simulation: ~1 key point of recall for ~15–25 more supplementary points remembered |

@@ -15,6 +15,7 @@ import type { PointWithTopic } from "@/content/schema";
 import type { Timing } from "@/engine/planner";
 import type { Learner } from "@/lib/learner";
 import type { Buddy } from "@/lib/buddy";
+import type { ActivityKind } from "@/lib/activity";
 import { adoptLegacyStorage } from "./learner-storage";
 import { apiFetch, enqueue, flush, LearnerChangedError, pendingEvents, UnauthorizedError } from "./outbox";
 
@@ -47,7 +48,9 @@ type Store = {
   report: (r: Report & { message: string }) => Promise<void>;
   retrievability: (st: PointState, now: Date) => number;
   reload: () => void;
-  /** Admin preview: a disposable store — nothing is queued, sent or stored (see PreviewProvider). */
+  /** Tell the admin overview what she did (opened the app, saw a notice…): fire and forget; nothing in a preview. */
+  track: (kind: ActivityKind, ref?: string) => void;
+  /** Admin preview: a disposable store — nothing is queued, sent or stored (see PreviewProvider, SnapshotProvider). */
   preview?: true;
 };
 
@@ -248,6 +251,30 @@ export function StudyProvider({ learner, children }: { learner: Learner; childre
     [],
   );
 
+  /** Activity for the admin overview. Best effort: offline or a switched session simply records nothing. */
+  const track = useCallback(
+    (kind: ActivityKind, ref = "") => {
+      void apiFetch(me, "/api/activity", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, ref }) }).catch(
+        () => {},
+      );
+    },
+    [me],
+  );
+
+  // "Opened the app": on load, and when she comes back to a tab left open for a while (phones keep tabs for days).
+  useEffect(() => {
+    if (status !== "ready") return;
+    let last = Date.now();
+    track("open");
+    const onVisible = () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < 30 * 60_000) return;
+      last = Date.now();
+      track("open");
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [status, track]);
+
   const points = useMemo(() => visiblePoints(reports), [reports]);
 
   const value: Store = {
@@ -273,6 +300,7 @@ export function StudyProvider({ learner, children }: { learner: Learner; childre
       setStatus("loading");
       setReloadKey((k) => k + 1);
     },
+    track,
   };
   return <Ctx value={value}>{children}</Ctx>;
 }
@@ -305,6 +333,61 @@ export function PreviewProvider({ examDate, children }: { examDate: string; chil
     report: noNetwork,
     retrievability: () => 0,
     reload: () => {},
+    track: () => {},
+    preview: true,
+  };
+  return <Ctx value={value}>{children}</Ctx>;
+}
+
+/** One learner's data as the server holds it right now (admin profile preview). */
+export type ProfileSnapshot = {
+  learner: Learner;
+  states: Record<string, PointState>;
+  settings: Settings;
+  reports: Report[];
+  timing: Timing;
+  answersByDay: Record<string, number>;
+  extraToday: number;
+  buddy: Buddy | null;
+};
+
+/**
+ * Admin profile preview: the learner's real pages rendered from a read-only snapshot of her data — what she would see
+ * if she opened the app now. Nothing is queued, sent, stored or tracked.
+ */
+export function SnapshotProvider({ data, children }: { data: ProfileSnapshot; children: ReactNode }) {
+  const [sched, setSched] = useState<Scheduler | null>(null);
+  useEffect(() => {
+    let on = true;
+    void getScheduler().then((s) => on && setSched(s));
+    return () => {
+      on = false;
+    };
+  }, []);
+  const states = useMemo(() => new Map(Object.entries(data.states)), [data.states]);
+  const points = useMemo(() => visiblePoints(data.reports), [data.reports]);
+  const retrievability = useCallback((st: PointState, now: Date) => (sched ? fsrsRetrievability(sched, st.card, now) : 0), [sched]);
+  const value: Store = {
+    learner: data.learner,
+    status: sched ? "ready" : "loading",
+    error: null,
+    states,
+    getStates: () => states,
+    settings: data.settings,
+    points,
+    pending: 0,
+    syncError: false,
+    todayCards: data.answersByDay[dayKey(new Date())] ?? 0,
+    answersByDay: data.answersByDay,
+    extraToday: data.extraToday,
+    buddy: data.buddy,
+    timing: data.timing,
+    record: () => {},
+    saveSettings: noNetwork,
+    report: noNetwork,
+    retrievability,
+    reload: () => {},
+    track: () => {},
     preview: true,
   };
   return <Ctx value={value}>{children}</Ctx>;

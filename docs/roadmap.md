@@ -266,9 +266,28 @@ Notices about bigger changes: `src/lib/news.ts` (add an entry to announce one); 
 hasn't dismissed, only if she studied before that change; dismissal stored in her settings (`seenNews`, all devices).
 First notice: the calculation change (R10).
 
+## R12 — Coverage check, personal notices, admin profile preview ✅ (2026-11-29)
+
+Analysis of both learners after five days (admin screenshots + simulation on the real bank, model estimates): Danča
+(~150 answers/day) studied whole topics through Témata — six topics complete incl. supplementary points, fats /
+proteins / minerals (written criteria 1b, 1d, 1f) near zero; ~120 of 186 key points. Lucka follows the plan but at
+~55 answers/day; ~90 of 186 key points; doing the full plan daily covers all by Wednesday (≈ 145 at her pace).
+Planner variants for low volume (criterion floor, larger new share) only moved which criteria end up weak — not done.
+Changes: topic practice introduces key points first while any key point is unmet (Danča's route; simulated with her
+habits: all key points by Monday); per-learner notices (`learners` in `src/lib/news.ts`, live numbers via
+`NewsContext`) linking to her own "Jak na to do pátku" page (`/jak-na-to`, content in `src/lib/guide.ts`: key points
+met and where they are missing, why, what to do, the days left, and "pro zajímavost" how the app picks what she
+studies), right under Dnes in the menu until the exam (sidebar; bottom bar on phones) so closing the notice loses
+nothing; texts use light markup (`src/lib/rich.ts`: app elements such as [[Dnes]] as chips, **bold**, paragraphs); `activity` table + `POST /api/activity`; admin: her live
+Dnes in a phone/desktop frame, notice status (seen / link followed / closed), guide page opens, last app open, last
+answer, pace, key points per topic, ✓ plan-done days.
+One review day before the exam instead of two (`REVIEW_DAYS` 2 → 1, new material until Wednesday for a Friday exam):
+simulated over three seeds, the second review day bought ~1 key point of exam-day recall for ~15–25 supplementary
+points fewer.
+
 ## Status
 
-All roadmap milestones (M0–M4, R1–R11) are done locally. Not done (owner decision): deployment — runbook in
+All roadmap milestones (M0–M4, R1–R12) are done locally. Not done (owner decision): deployment — runbook in
 `docs/deploy.md`; the Neon path is the one untested component. Remaining known limits: content is AI-authored and
 AI-verified (no human review); the time model is an estimate until calibrated by her own answers; Czech supplement and
 food law changed in 2024–2025 and may change again.

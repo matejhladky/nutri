@@ -69,6 +69,17 @@ const SCHEMA = [
    END $$`,
   `DROP INDEX IF EXISTS events_point_idx`,
   `CREATE INDEX IF NOT EXISTS events_learner_point_idx ON events (learner_id, point_id, at)`,
+  // What she did in the app besides answering (opened it, saw / closed / opened a notice, finished the plan): one row
+  // per learner, kind and reference with the first and last time and a count — for the admin overview only.
+  `CREATE TABLE IF NOT EXISTS activity (
+     learner_id TEXT NOT NULL,
+     kind TEXT NOT NULL,
+     ref TEXT NOT NULL DEFAULT '',
+     first_at TIMESTAMPTZ NOT NULL,
+     last_at TIMESTAMPTZ NOT NULL,
+     count INTEGER NOT NULL DEFAULT 1,
+     PRIMARY KEY (learner_id, kind, ref)
+   )`,
 ];
 
 /** Create the schema and migrate an older one (idempotent). */

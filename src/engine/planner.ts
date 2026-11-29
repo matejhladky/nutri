@@ -5,8 +5,10 @@
  *  1. learning steps that are due (incl. first retrieval of a just-introduced point)
  *  2. due reviews (lowest retrievability first) interleaved with
  *  3. new points — chosen for breadth across official criteria (the written test requires ≥ 50 % per criterion),
- *     paced so all tier A/B points are introduced 2 days before the exam
+ *     paced so all tier A/B points are introduced before the final review day(s) (REVIEW_DAYS)
  * Consecutive cards avoid the same topic when an alternative exists; confusable partners are introduced close together.
+ * Topic practice introduces only the topic's key (tier A) points while any key point anywhere is still unmet — a whole
+ * topic studied end to end (supplementary and extra points included) must not crowd out key points elsewhere.
  */
 import { askedShare, caseIsShort, isSolved } from "./calc";
 import type { PointWithTopic, Exercise } from "@/content/schema";
@@ -89,6 +91,19 @@ const CONTRAST_BONUS = 1.2;
 
 const isIntroduced = (st: PointState | undefined) => !!st?.introducedAt;
 
+/** Some key (tier A) point has not been met yet — topic practice then introduces key points only. */
+export const keyPointsMissing = (points: PointWithTopic[], states: Map<string, PointState>) =>
+  points.some((p) => p.tier === "A" && !isIntroduced(states.get(p.id)));
+
+/**
+ * Points of a topic that topic practice holds back for now: not yet met and not key, while key points elsewhere are
+ * still missing (they come once every key point has been met). Empty otherwise.
+ */
+export function heldBackInTopic(points: PointWithTopic[], states: Map<string, PointState>, topicId: string): PointWithTopic[] {
+  if (!keyPointsMissing(points, states)) return [];
+  return points.filter((p) => p.topicId === topicId && p.tier !== "A" && !isIntroduced(states.get(p.id)));
+}
+
 /**
  * Ask-first policy for NEW points: facts and comparisons start with a question ("Nevím" is fine; the explanation
  * follows the attempt) — she attended the lectures, and a retrieval attempt with feedback beats re-reading.
@@ -115,7 +130,14 @@ const cardMinutes = (p: PointWithTopic, st: PointState | undefined, t?: Timing) 
 const RELEARN_NEW = 0.25;
 const RELEARN_ASK_FIRST = 0.5;
 /**
- * While new material remains (and outside the final two days), this share of the daily minutes is reserved for it;
+ * The last study days before the exam bring no new material (except key points still missing, when time allows) —
+ * only review and the weakest points. Everything that shows "new material until …" derives from this. 1 since
+ * 2026-11-29 (was 2): simulated, a second review day bought ~1 key point of exam-day recall and cost ~15–25
+ * supplementary ones; for a Friday exam new material now runs until Wednesday.
+ */
+export const REVIEW_DAYS: number = 1;
+/**
+ * While new material remains (and outside the final review days), this share of the daily minutes is reserved for it;
  * due reviews fill the rest, best value per minute first. Without it, accumulating reviews crowd out coverage.
  */
 export const NEW_SHARE = 0.4;
@@ -197,14 +219,14 @@ export function dailyPlan(
   }
   const daysLeft = examDate ? daysUntilExam(now, examDate) : null;
   const remainingNew = remainingA + remainingB;
-  // Pace against the remaining study days, reserving the last 2 days for review only.
+  // Pace against the remaining study days, reserving the last REVIEW_DAYS days for review only.
   let paceTarget: number;
   if (daysLeft === null) paceTarget = Math.ceil((remainingNew + newToday) / 14);
-  else if (daysLeft > 2) paceTarget = Math.ceil((remainingNew + newToday) / (daysLeft - 2));
+  else if (daysLeft > REVIEW_DAYS) paceTarget = Math.ceil((remainingNew + newToday) / (daysLeft - REVIEW_DAYS));
   else paceTarget = newToday + remainingA; // final days: only tier A still missing
   // Reviews: select the most valuable per minute until the review budget is used. Minutes of reviews already done
   // today count against it, so the selection (and the new target) stay stable while she works through the day.
-  const reserveForNew = remainingNew > 0 && (daysLeft === null || daysLeft > 2);
+  const reserveForNew = remainingNew > 0 && (daysLeft === null || daysLeft > REVIEW_DAYS);
   const reviewBudget = dailyMinutes * (reserveForNew ? 1 - NEW_SHARE : 1);
   let left = reviewBudget - doneReviewMinutes;
   const selected: typeof due = [];
@@ -299,10 +321,12 @@ export function nextCard(input: PlannerInput): NextCard {
 
   // ---- 2./3. reviews interleaved with new points ----
   const plan = dailyPlan(input);
-  // In the final two days "continue" means the sweep below, not more new material.
-  const finalDays = plan.daysLeft !== null && plan.daysLeft <= 2;
+  // In the final review days "continue" means the sweep below, not more new material.
+  const finalDays = plan.daysLeft !== null && plan.daysLeft <= REVIEW_DAYS;
   const newAllowed = mode.kind === "topic" || (input.beyondGoal && !finalDays) || plan.newToday < plan.newTarget;
-  const newCand = newAllowed ? pickNew(inScope, states, lastTopic, mode.kind === "topic", prioritiesFor(input.points)) : null;
+  // Topic practice: key points first — supplementary and extra points of the topic wait until every key point is met.
+  const keyOnly = mode.kind === "topic" && keyPointsMissing(input.points, states);
+  const newCand = newAllowed ? pickNew(inScope, states, lastTopic, mode.kind === "topic", prioritiesFor(input.points), keyOnly) : null;
   // Daily flow: only the reviews selected for today's budget; "continue" and topic practice may take all due ones.
   const selectedIds = new Set(plan.selectedReviewIds);
   const reviewPool = mode.kind === "daily" && !input.beyondGoal ? reviews.filter((c) => selectedIds.has(c.p.id)) : reviews;
@@ -381,6 +405,7 @@ function cardsSinceLastNew(session: SessionItem[]): number {
  * Choose the next new point. Score = tier weight × (0.5 + uncovered fraction of the point's primary criterion)
  * × contrast bonus × priority factor (src/engine/priority.ts: safety, model case, foundation). Prerequisites inherit
  * the score of what they unlock; authored order breaks ties.
+ * `keyOnly`: only key (tier A) points and the not-yet-met points they build on are candidates.
  */
 export function pickNew(
   inScope: PointWithTopic[],
@@ -388,6 +413,7 @@ export function pickNew(
   lastTopic: string | undefined,
   includeAllTiers: boolean,
   priorities?: Map<string, Priority>,
+  keyOnly = false,
 ): PointWithTopic | null {
   const introducedIds = new Set([...states.values()].filter((s) => s.introducedAt).map((s) => s.pointId));
   // Coverage per criterion among tier-A points.
@@ -430,11 +456,14 @@ export function pickNew(
   };
   for (const p of inScope) {
     if (introducedIds.has(p.id) || (!includeAllTiers && p.tier === "C")) continue;
+    if (keyOnly && p.tier !== "A") continue; // only key points (and, through boost, what they build on) take part
     boost(p.id, score(p), 0);
   }
   const ranked = frontier
+    .filter((p) => !keyOnly || effective.has(p.id))
     .map((p, i) => ({ p, s: effective.get(p.id) ?? score(p), i }))
     .sort((a, b) => b.s - a.s || a.i - b.i);
+  if (!ranked.length) return null;
   const best = ranked[0];
   if (best.p.topicId === lastTopic) {
     const alt = ranked.find((r) => r.p.topicId !== lastTopic && r.s >= best.s * 0.9);

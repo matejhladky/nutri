@@ -18,7 +18,7 @@ export type DaySummary = {
 };
 
 /** The other learner as the server describes her: names and today's numbers, nothing else. */
-export type Buddy = DaySummary & { label: string; labelWith: string };
+export type Buddy = DaySummary & { label: string; labelWith: string; /** Answers in the last 7 study days (today included). */ week?: number };
 
 /** behind = she leads (honey), ahead = you lead (green), even = level (outlined), both = both done. */
 export type BuddyTone = "behind" | "ahead" | "even" | "both";

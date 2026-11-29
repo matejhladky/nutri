@@ -47,5 +47,6 @@ export async function buddySummary(me: LearnerId, now = new Date()): Promise<Bud
     extra,
     planDone: plan.goalReached,
     days7: Object.values(byDay).filter((n) => n > 0).length,
+    week: Object.values(byDay).reduce((n, x) => n + x, 0),
   };
 }

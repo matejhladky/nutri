@@ -25,6 +25,8 @@ export function ActivitySection(props: {
   answersByDay: Record<string, number>;
   now: Date;
   self?: boolean;
+  /** Admin: study days on which the plan was finished (marked under the bars). */
+  planDone?: Set<string>;
 }) {
   const days = recentDays(props.answersByDay, props.now, 14);
   return (
@@ -35,7 +37,7 @@ export function ActivitySection(props: {
         </h2>
         <WeekSummary days={days} newPoints={newPointsLastWeek(props.points, props.states, props.now)} self={props.self} />
       </div>
-      <ActivityChart days={days} />
+      <ActivityChart days={days} planDone={props.planDone} />
     </section>
   );
 }
@@ -57,13 +59,28 @@ export function StatusOverview({ counts }: { counts: Record<PointStatus, number>
   );
 }
 
-/** A labelled row with "seen/total" and a thin status bar (competencies, topics). */
-export function StatusRow({ title, href, ps, states }: { title: string; href?: string; ps: PointWithTopic[]; states: Map<string, PointState> }) {
+/** A labelled row with "seen/total" and a thin status bar (competencies, topics); `note` goes before the count. */
+export function StatusRow({
+  title,
+  href,
+  ps,
+  states,
+  note,
+}: {
+  title: string;
+  href?: string;
+  ps: PointWithTopic[];
+  states: Map<string, PointState>;
+  note?: string;
+}) {
   const counts = countStatuses(ps, states);
   const head = (
     <span className="flex items-baseline justify-between gap-4">
       <span className="text-[16px] leading-snug">{title}</span>
-      <span className="shrink-0 text-[14px] tabular-nums text-faint">{ps.length ? `${ps.length - counts.new}/${ps.length}` : "—"}</span>
+      <span className="flex shrink-0 items-baseline gap-3 text-[14px] tabular-nums text-faint">
+        {note && <span className="text-[13px]">{note}</span>}
+        {ps.length ? `${ps.length - counts.new}/${ps.length}` : "—"}
+      </span>
     </span>
   );
   return (

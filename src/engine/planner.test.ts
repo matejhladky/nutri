@@ -185,6 +185,20 @@ describe("nextCard", () => {
     expect(c).toEqual({ kind: "intro", pointId: "b1" });
   });
 
+  it("once key points are met, extra points come first where their criterion is thinnest, not in chapter order", () => {
+    // 1b: key point met, 3 extra points already met (4/5 seen). 4a: key point met, no extra points (1/4 seen).
+    const pts = [
+      pt("t1", "T", 0, { criteria: ["1b"] }),
+      ...[1, 2, 3, 4].map((i) => pt(`t${i + 1}`, "T", i, { tier: "B", criteria: ["1b"] })),
+      pt("p1", "P", 0, { criteria: ["4a"] }),
+      ...[1, 2, 3].map((i) => pt(`p${i + 1}`, "P", i, { tier: "B", criteria: ["4a"] })),
+    ];
+    const earlier = new Date(NOW.getTime() - 86400_000 * 2);
+    const met = ["t1", "t2", "t3", "t4", "p1"];
+    const states = withEvents(met.flatMap((id) => [intro(id, earlier), ans(id, earlier, Grade.Good)]));
+    expect(nextCard(input(pts, states, { beyondGoal: true }))).toEqual({ kind: "intro", pointId: "p2" });
+  });
+
   it("a low-tier prerequisite inherits the priority of the tier-A point it unlocks", () => {
     const pts = [
       pt("x1", "X", 0, { criteria: ["1e"] }),
@@ -389,6 +403,39 @@ describe("dailyPlan pacing", () => {
       session = [...session, { pointId: c.pointId, kind: "exercise", isNew: false }];
     }
     for (const id of shown) expect(plan.selectedReviewIds).toContain(id);
+  });
+
+  it("the goal is reached once the selected reviews are done, not only when nothing is due", () => {
+    const old = new Date(NOW.getTime() - 5 * 86400_000);
+    const reviewed = Array.from({ length: 100 }, (_, i) => pt(`r${i}`, "R", i));
+    const evs = reviewed.flatMap((p) => [intro(p.id, old), ans(p.id, old, Grade.Good)]);
+    const at = (i: number) => new Date(NOW.getTime() + i * 30_000);
+    const start = dailyPlan(input(reviewed, withEvents(evs)));
+    expect(start.deferredReviews).toBeGreaterThan(0);
+    let answered = 0;
+    let plan = start;
+    let session: SessionItem[] = [];
+    while (!plan.goalReached && answered < 100) {
+      const states = withEvents(evs);
+      const c = nextCard(input(reviewed, states, { now: at(answered), session }));
+      if (c.kind !== "exercise") break;
+      evs.push(ans(c.pointId, at(answered), Grade.Good));
+      session = [...session, { pointId: c.pointId, kind: "exercise", isNew: false }];
+      answered++;
+      plan = dailyPlan(input(reviewed, withEvents(evs), { now: at(answered) }));
+    }
+    expect(plan.goalReached).toBe(true);
+    expect(plan.deferredReviews).toBeGreaterThan(0); // the rest waits for "Pokračovat dál"
+    // Selection prices a review with its expected relearning; all answers here are right, so a few more fit.
+    expect(answered).toBeLessThanOrEqual(Math.ceil(start.dueReviews * 1.15));
+    expect(answered).toBeGreaterThanOrEqual(start.dueReviews - 2);
+  });
+
+  it("a budget too small for any review still offers one at the start of the day", () => {
+    const old = new Date(NOW.getTime() - 5 * 86400_000);
+    const p = pt("big", "R", 0, { exercises: [ex("e1", "explain")] });
+    const plan = dailyPlan(input([p], withEvents([intro("big", old), ans("big", old, Grade.Good)]), { dailyMinutes: 0.1 }));
+    expect(plan.dueReviews).toBe(1);
   });
 
   it("a safety review is selected before an ordinary one when the budget is tight", () => {

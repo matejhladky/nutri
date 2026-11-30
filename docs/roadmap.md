@@ -329,9 +329,22 @@ per-ingredient amounts). A second verifier pass over the applied diff led to 5 m
 are "méně vhodné", not a side drink; singular/plural cue in the intermittent-fasting question). Versions bumped where
 the question changed.
 
+## R16 — Questions batch 2; daily goal at the planned time; extra points by thinnest criterion ✅ (2026-12-01)
+
+Questions: batch 2 of the review — 17 decided, 16 accepted and applied (one with the owner's wording, incl. the reworked
+red-flag question and one model-case step), 1 refused. A verifier pass over the applied diff found nothing wrong and
+led to 8 wording fixes (e.g. MKN-10 vs MKN-11 in the anorexia BMI explanation, "Zkušenější výživové poradkyni" in the
+eating-disorder case). The review page now sorts the remaining 169 into crucial (35) / worth it (64) / optional (70).
+
+Planner: (1) the daily goal never registered while reviews were due — after the review budget was spent, one more
+review was selected after every answer — so Dnes said "hotovo" only when nothing at all was due and the admin missed
+the ✓ on her biggest days; now the goal ends at the planned minutes and the rest waits under "Pokračovat dál".
+(2) Extra (B) points are chosen by the coverage of all key + extra points of their criterion instead of chapter order
+(see `docs/architecture.md`, planner step 3; simulated before implementing).
+
 ## Status
 
-All roadmap milestones (M0–M4, R1–R15) are done locally. Not done (owner decision): deployment — runbook in
+All roadmap milestones (M0–M4, R1–R16) are done locally. Not done (owner decision): deployment — runbook in
 `docs/deploy.md`; the Neon path is the one untested component. Remaining known limits: content is AI-authored and
 AI-verified (no human review); the time model is an estimate until calibrated by her own answers; Czech supplement and
 food law changed in 2024–2025 and may change again.

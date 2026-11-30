@@ -162,11 +162,18 @@ simulation (360 reviews on day 14). A point due after the exam is already predic
 3. New points: every prerequisite-ready point competes; score = `tier weight × (0.5 + uncovered fraction of primary
    criterion) × contrast × priority` (`src/engine/priority.ts`: safety ×3 — hand-tagged `safety: true`; model case
    ×2.5; foundation ×(1 + 0.06·dependants)). Prerequisites inherit the score of what they unlock. Ranking for review:
-   `reports/priority.md`.
+   `reports/priority.md`. The uncovered fraction counts key points for a key point, and key + extra points for an extra
+   point (2026-12-01): before, every extra point of a criterion whose key points were met scored the same, so extra
+   points came in chapter order. Simulated from a state like Danča's on 30 Nov (4 days left, ~140 answers a day, two
+   seeds): the thinnest written criterion went from 45 % seen (4a, below the 50 % pass line) to ≥ 63 %, with every key
+   point still met. A stronger "below 50 % first" bonus was tried and dropped: it let extra points push out key points.
 4. **Time budget in minutes.** Per-card minutes by exercise type (`DEFAULT_TIMING`, model estimates; replaced by her
    observed medians and review success rate from `/api/state` once enough answers exist). While new material remains
    (before the final review day(s), `REVIEW_DAYS`), 40 % of the daily minutes are reserved for new points; due reviews fill the rest by value per
-   minute (priority × (1 − R) ÷ cost) — the rest is **deferred** (shown on Dnes, available via "continue").
+   minute (priority × (1 − R) ÷ cost) — the rest is **deferred** (shown on Dnes, available via "continue"). Only at the
+   start of the day does a too-small budget still get one review; once reviews are done, a spent budget means the
+   review part of the goal is reached (fixed 2026-12-01: "one more" was picked after every answer, so "hotovo" came
+   only when nothing at all was due).
    New target = min(pace, whole-day budget ÷ cost per new point); pace = remaining A+B ÷ (days left − REVIEW_DAYS); the
    final REVIEW_DAYS (= 1) day(s) only missing tier A, when time allows (`REVIEW_DAYS` in planner.ts drives every "new
    material until …" text too). 2 → 1 on 2026-11-29 (simulated over three seeds: a second review day bought ~1 key point

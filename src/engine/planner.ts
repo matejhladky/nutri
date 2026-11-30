@@ -229,12 +229,14 @@ export function dailyPlan(
   else paceTarget = newToday + remainingA; // final days: only tier A still missing
   // Reviews: select the most valuable per minute until the review budget is used. Minutes of reviews already done
   // today count against it, so the selection (and the new target) stay stable while she works through the day.
+  // A day with a tiny budget still gets one review — but only before she starts: once reviews are done, a spent budget
+  // means the reviews part of the goal is reached (otherwise "one more" is picked after each answer until none is due).
   const reserveForNew = remainingNew > 0 && (daysLeft === null || daysLeft > REVIEW_DAYS);
   const reviewBudget = dailyMinutes * (reserveForNew ? 1 - NEW_SHARE : 1);
   let left = reviewBudget - doneReviewMinutes;
   const selected: typeof due = [];
   for (const d of [...due].sort((a, b) => b.value - a.value)) {
-    if (d.minutes <= left || selected.length === 0) {
+    if (d.minutes <= left || (selected.length === 0 && doneReviewMinutes === 0)) {
       selected.push(d);
       left -= d.minutes;
     }
@@ -413,6 +415,9 @@ function cardsSinceLastNew(session: SessionItem[]): number {
  * Choose the next new point. Score = tier weight × (0.5 + uncovered fraction of the point's primary criterion)
  * × contrast bonus × priority factor (src/engine/priority.ts: safety, model case, foundation). Prerequisites inherit
  * the score of what they unlock; authored order breaks ties.
+ * The uncovered fraction of a key (A) point counts key points only; of an extra (B/C) point, all key and extra points of
+ * the criterion — once a criterion's key points are met, its extra points still come first where the criterion is
+ * thinnest (the written test needs ≥ 50 % in every criterion), not in chapter order.
  * `keyOnly`: only key (tier A) points and the not-yet-met points they build on are candidates.
  */
 export function pickNew(
@@ -424,14 +429,20 @@ export function pickNew(
   keyOnly = false,
 ): PointWithTopic | null {
   const introducedIds = new Set([...states.values()].filter((s) => s.introducedAt).map((s) => s.pointId));
-  // Coverage per criterion among tier-A points.
+  // Coverage per criterion: among key points (for key points) and among key + extra points (for the others).
   const total = new Map<string, number>();
   const covered = new Map<string, number>();
+  const totalAll = new Map<string, number>();
+  const coveredAll = new Map<string, number>();
   for (const p of inScope) {
-    if (p.tier !== "A") continue;
+    if (p.tier === "C") continue;
     const c = p.criteria[0];
+    const known = introducedIds.has(p.id);
+    totalAll.set(c, (totalAll.get(c) ?? 0) + 1);
+    if (known) coveredAll.set(c, (coveredAll.get(c) ?? 0) + 1);
+    if (p.tier !== "A") continue;
     total.set(c, (total.get(c) ?? 0) + 1);
-    if (introducedIds.has(p.id)) covered.set(c, (covered.get(c) ?? 0) + 1);
+    if (known) covered.set(c, (covered.get(c) ?? 0) + 1);
   }
   // Frontier: every not-introduced point whose prerequisites are introduced. (Only the first point per topic would
   // hide whole criteria that sit later in a long topic — simulation showed 2a/2c/4c never reached.) Authored order
@@ -448,8 +459,9 @@ export function pickNew(
   const partners = confusablePartners(inScope);
   const score = (p: PointWithTopic) => {
     const c = p.criteria[0];
-    const t = total.get(c) ?? 0;
-    const uncovered = t ? 1 - (covered.get(c) ?? 0) / t : 0.5;
+    const key = p.tier === "A";
+    const t = (key ? total : totalAll).get(c) ?? 0;
+    const uncovered = t ? 1 - ((key ? covered : coveredAll).get(c) ?? 0) / t : 0.5;
     const contrast = [...(partners.get(p.id) ?? [])].some((q) => introducedIds.has(q)) ? CONTRAST_BONUS : 1;
     return (TIER_WEIGHT[p.tier] || 0.1) * (0.5 + uncovered) * contrast * (priorities?.get(p.id)?.factor ?? 1);
   };

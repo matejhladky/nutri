@@ -422,10 +422,10 @@ points:
           inclusive upozorním na riziko dehydratace a alkoholu.
       - id: senior
         type: choice
-        version: 2
-        prompt: "Jak nastavíš pitný režim seniorovi se sníženým pocitem žízně?"
+        version: 3
+        prompt: "Seniorka pije málo a říká, že žízeň nemá. Jak jí nastavíš pitný režim?"
         options:
-          - { text: "Pravidelně podle hodin, ne podle žízně.", correct: true }
-          - { text: "Pít podle žízně, aby se nepřetěžovaly ledviny.", why: "Senior má žízeň oslabenou, na ni spoléhat nelze." }
-          - { text: "Hlavně kávou, protože povzbudí.", why: "Káva má být jen doplňkem." }
-          - { text: "Omezit tekutiny na 1 l denně kvůli častému močení.", why: "Klinické minimum je asi 1,5 l; omezovat tekutiny je u seniora rizikové." }
+          - { text: "Pít průběžně podle hodin, ne až při žízni.", correct: true }
+          - { text: "Pít, až se žízeň ozve – tělo si řekne samo.", why: "U seniorů je pocit žízně oslabený, spoléhat na něj nelze." }
+          - { text: "Hlavně kávou a bílým monsterem, protože povzbudí.", why: "Káva se do pitného režimu počítá, ale má být jen doplňkem; energetické nápoje (i bez cukru) patří mezi méně vhodné a seniorce je nedoporučíš. Základem je voda, minerálky, čaje a šťávy (s. 175, 178, 227)." }
+          - { text: "Stačí jí asi 1 l, potřeba ve stáří klesá.", why: "Bezpečné klinické minimum je u seniorů asi 1,5 l tekutin denně." }

@@ -710,12 +710,14 @@ points:
           - { text: "Tvorba žluči", why: "Žluč tvoří játra; se šťávou ze slinivky se jen potká ve dvanáctníku." }
           - { text: "Vstřebávání živin do krve", why: "Živiny vstřebává tenké střevo, ne slinivka." }
       - id: endokrinni
+        version: 2
         type: choice
-        prompt: "Která žláza patří mezi žlázy s vnitřní sekrecí?"
+        prompt: "Který orgán patří mezi žlázy s vnitřní sekrecí?"
         options:
           - { text: "Štítná žláza", correct: true }
           - { text: "Slinné žlázy", why: "Sliny odcházejí vývodem do úst – vnější sekrece." }
-          - { text: "Potní žlázy", why: "Pot odchází na povrch kůže – vnější sekrece." }
+          - { text: "Mízní (lymfatické) uzliny", why: "Uzliny slouží jako biologický filtr lymfy a součást imunity; hormony do krve neuvolňují." }
+          - { text: "Žlučník", why: "Žlučník žluč jen skladuje a vylévá ji vývodem do dvanáctníku; hormony netvoří." }
       - id: rozdil
         type: reveal
         prompt: "Čím se liší žláza s vnitřní a s vnější sekrecí? Uveď příklad smíšené žlázy."

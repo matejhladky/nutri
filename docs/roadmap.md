@@ -317,9 +317,21 @@ client for Lucka's tempo notice.
 Closing two notices in quick succession (Lucka has the tempo notice open, the formula notice may follow) could lose a
 close (each save sent the whole list as last known) — saves now carry every close of the session and go one after another.
 
+## R15 — Multiple-choice questions less guessable, batch 1 ✅ (2026-11-30)
+
+Owner: many questions give the answer away by tone. Five independent reviewers went through all 697 choice questions
+(671 + 26 choice steps in cases); a separate verifier checked every proposal against the script. 211 proposals,
+decided by the owner in batches on a local review page (`review/`, gitignored, never deployed). Batch 1: 26 decided,
+22 accepted and applied (3 with the owner's wording), 4 refused (left as they were; a reworked red-flag question goes
+to the next batch). Includes 3 content fixes: makro/mikro threshold explanation (calcium need is ~1 g, p. 56/218),
+a defensible BPA lure in sterilised cans, and a "forbidden by law" lure for blends without doses (EU law does require
+per-ingredient amounts). A second verifier pass over the applied diff led to 5 more wording fixes (e.g. energy drinks
+are "méně vhodné", not a side drink; singular/plural cue in the intermittent-fasting question). Versions bumped where
+the question changed.
+
 ## Status
 
-All roadmap milestones (M0–M4, R1–R14) are done locally. Not done (owner decision): deployment — runbook in
+All roadmap milestones (M0–M4, R1–R15) are done locally. Not done (owner decision): deployment — runbook in
 `docs/deploy.md`; the Neon path is the one untested component. Remaining known limits: content is AI-authored and
 AI-verified (no human review); the time model is an estimate until calibrated by her own answers; Czech supplement and
 food law changed in 2024–2025 and may change again.

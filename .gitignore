@@ -33,3 +33,6 @@ backups/
 
 # local archives (may contain materials/ or source/)
 *.zip
+
+# local review pages (content check proposals; never part of the app)
+review/

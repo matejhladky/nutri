@@ -396,13 +396,14 @@ points:
           a barviva, hlavně u dětí a alergiků, certifikaci třetí stranou (u sportovců kvůli dopingu),
           a nakonec šarži, expiraci a skladování, zvlášť u probiotik a rybích olejů.
       - id: blend
+        version: 2
         type: choice
-        prompt: "Co je hlavní problém doplňku, který uvádí „energy směs 500 mg“ bez dávek jednotlivých složek?"
+        prompt: "Co podle skript platí o doplňku, který uvádí jen „energy směs 500 mg“ bez dávek jednotlivých složek?"
         options:
-          - { text: "Nelze ověřit, zda obsahuje účinné množství kterékoli složky", correct: true }
-          - { text: "Takové značení je zakázané a výrobek nesmí být v prodeji", why: "Skripta to označují za problém pro posouzení účinnosti, ne za zákaz." }
-          - { text: "Směsi mají vždy nižší biologickou dostupnost", why: "Problém je v neznámých dávkách, ne v dostupnosti." }
-          - { text: "Celková dávka 500 mg je vždy předávkování", why: "O předávkování nelze bez jednotlivých dávek nic říct." }
+          - { text: "Nelze ověřit, jestli je v něm účinná dávka čehokoli", correct: true }
+          - { text: "Směs se vstřebává hůř než jednotlivé složky zvlášť", why: "Problém je v neznámých dávkách složek, ne v biologické dostupnosti." }
+          - { text: "Celková dávka 500 mg překračuje bezpečný denní limit", why: "Bez dávek jednotlivých složek se o limitech nedá nic říct – a právě proto nelze ověřit ani účinnost." }
+          - { text: "Složky ve směsi se posilují, takže stačí menší dávka", why: "Synergii nelze předpokládat (a tvrdit ji je zakázané); bez dávek jednotlivých složek účinnost posoudit nejde." }
 
   - id: dpl.rizika
     title: Rizika užívání doplňků
@@ -850,13 +851,13 @@ points:
           denně; vyšší dávky patří jen pod dohled lékaře.
       - id: obdobi
         type: choice
-        version: 2
-        prompt: "Kdy si v našich zeměpisných šířkách kůže vitamin D prakticky netvoří?"
+        version: 3
+        prompt: "V jakém období si podle skript kůže v našich zeměpisných šířkách vitamin D prakticky netvoří?"
         options:
           - { text: "Zhruba od října do března", correct: true }
-          - { text: "V prosinci a lednu", why: "Skripta uvádějí delší období: zhruba říjen–březen." }
-          - { text: "Od května do srpna", why: "V létě je syntéza nejvyšší." }
-          - { text: "Tvoří si ho celoročně stejně", why: "Syntéza závisí na slunečním záření a ročním období." }
+          - { text: "Zhruba od listopadu do února", why: "Skripta uvádějí delší období – zhruba říjen až březen." }
+          - { text: "Zhruba od září do dubna", why: "Skripta uvádějí období zhruba od října do března." }
+          - { text: "Jen v prosinci a lednu", why: "Období je delší – zhruba říjen až březen." }
       - id: davky
         type: choice
         prompt: "Jakou denní dávku vitaminu D uvádějí skripta jako bezpečnou preventivní dávku pro dospělé?"
@@ -1295,13 +1296,14 @@ points:
           - { text: "0,5 g denně dlouhodobě", why: "Neodpovídá dávce ze studií; standard je 3–5 g denně." }
           - { text: "3–5 g v tréninkové dny těsně po tréninku", why: "Užívá se denně a na čase nezáleží." }
       - id: nasyceni
+        version: 2
         type: choice
         prompt: "Je u kreatinu nutná nasycovací fáze?"
         options:
-          - { text: "Ne, je volitelná – bez ní efekt jen nastupuje pomaleji", correct: true }
-          - { text: "Ano, bez ní kreatin nefunguje", why: "Skripta ji označují za volitelnou." }
-          - { text: "Ano, jinak hrozí poškození ledvin", why: "Nasycovací fáze s ledvinami nesouvisí." }
-          - { text: "Ne, protože kreatin účinkuje okamžitě po první dávce", why: "Efekt není okamžitý." }
+          - { text: "Ne – bez ní se svaly jen nasytí pomaleji", correct: true }
+          - { text: "Ano – bez ní se svaly kreatinem nenasytí", why: "Svaly se nasytí i při 3–5 g denně, efekt jen nastoupí pomaleji." }
+          - { text: "Ne – vysoké dávky by zbytečně zatěžovaly ledviny", why: "Nasycovací fáze je volitelná kvůli rychlosti nástupu, ne kvůli ledvinám; kreatin může zvýšit kreatinin bez poklesu filtrace ledvin." }
+          - { text: "Ne – kreatin účinkuje už od první dávky", why: "Efekt není okamžitý; bez nasycovací fáze nastupuje pomaleji." }
 
   - id: dpl.kofein
     title: Kofein ve sportu

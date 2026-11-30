@@ -200,13 +200,14 @@ points:
           - { text: "Určuje ho hlavně strava a pohyb až v dospělém věku.", why: "Hlavní roli hraje dědičnost." }
           - { text: "Za rok cíleného tréninku se dá úplně změnit na jiný.", why: "Skripta zdůrazňují dědičnost a vliv pohybu a stravy v dětství, ne krátkodobý trénink." }
       - id: kritika
+        version: 2
         type: choice
-        prompt: "Co je hlavním bodem kritiky Sheldonova modelu somatotypů?"
+        prompt: "Co je podle skript hlavním bodem kritiky Sheldonova modelu somatotypů?"
         options:
-          - { text: "Zjednodušeně spojuje postavu s osobností.", correct: true }
-          - { text: "Vyžaduje drahý laboratorní přístroj k měření.", why: "Somatotyp lze určit z obyčejných tělesných měr." }
-          - { text: "Byl vytvořen a ověřen jen na ženách.", why: "Model se týká obou pohlaví." }
-          - { text: "Rozlišuje příliš mnoho typů postavy.", why: "Rozlišuje jen tři základní typy." }
+          - { text: "Zjednodušeně spojuje stavbu těla s osobností", correct: true }
+          - { text: "Nerozliší svaly od tuku, takže u sportovců klame", why: "To je výtka k BMI, ne k Sheldonovu modelu." }
+          - { text: "Pomíjí dědičnost a vychází jen z aktuální stravy", why: "Somatotyp se podle skript z velké části dědí – model dědičnost nepomíjí." }
+          - { text: "K určení typu potřebuje drahý laboratorní přístroj", why: "Somatotyp se určí z 10 tělesných parametrů (váha, metr, kaliper)." }
       - id: kombinace
         type: reveal
         prompt: "Má člověk vždy jen jeden čistý somatotyp?"
@@ -683,13 +684,14 @@ points:
           - { text: "Nad 1,0", why: "Tak to uvádí kapitola o PPP; WHO udává pro ženy 0,85." }
           - { text: "Nad 0,75", why: "0,75 uvádějí skripta jako typickou hodnotu pro ženu, ne jako hranici rizika." }
       - id: android
+        version: 2
         type: choice
         prompt: "Který typ rozložení tuku je zdravotně rizikovější a proč?"
         options:
-          - { text: "Androidní (jablko) – tuk na břiše, více viscerálního tuku", correct: true }
-          - { text: "Gynoidní (hruška) – tuk na hýždích a stehnech", why: "Ten souvisí spíše s lymfatickými potížemi." }
-          - { text: "Oba jsou stejně rizikové", why: "Centrální (androidní) typ je rizikovější." }
-          - { text: "Periferní – tuk na pažích", why: "Periferní typ je méně rizikový a tuk je hlavně na hýždích a stehnech." }
+          - { text: "Androidní – víc viscerálního tuku kolem orgánů", correct: true }
+          - { text: "Androidní – víc podkožního tuku na břiše", why: "Riziko plyne z viscerálního tuku v břišní dutině, ne z podkožního." }
+          - { text: "Gynoidní – víc tuku na hýždích a stehnech", why: "Gynoidní typ je méně rizikový, týká se spíš lymfatického systému." }
+          - { text: "Oba stejně – rozhoduje jen celkové množství tuku", why: "Rozložení tuku riziko mění; androidní (centrální) typ je rizikovější." }
 
   - id: por.obvod-pasu
     title: Obvod pasu a zdravotní riziko

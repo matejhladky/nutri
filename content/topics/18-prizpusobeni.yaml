@@ -38,13 +38,14 @@ points:
           glykémii a inzulinovou odpověď. Pokud má hlad, zvolí malou svačinu s bílkovinou a
           vlákninou a s minimem cukru a tuku, například skyr s ovocem nebo vejce s krajícem chleba.
       - id: nocni-svacina
+        version: 2
         type: choice
         prompt: "Která noční svačina nejlépe odpovídá doporučení pro směnný provoz?"
         options:
-          - { text: "Bílý jogurt nebo skyr s borůvkami", correct: true }
-          - { text: "Sladká bageta a energetický nápoj", why: "Hodně cukru → glykemický výkyv a následný pokles energie." }
-          - { text: "Smažený sýr s hranolky", why: "Velká a tučná porce v noci zatíží trávení." }
-          - { text: "Velký talíř těstovin, aby vydržela do rána", why: "V noci se volí jen malá porce." }
+          - { text: "Skyr s borůvkami", correct: true }
+          - { text: "Müsli tyčinka a džus", why: "Hodně cukru a málo bílkovin – glykemický výkyv a následný pokles energie." }
+          - { text: "Croissant se šunkou a sýrem", why: "Tučné máslové pečivo; v noci volíme malou porci s nízkým obsahem tuku." }
+          - { text: "Talíř celozrnných těstovin s kuřetem", why: "To je hlavní jídlo – patří před směnu nebo po ní, v noci jen malá svačina." }
       - id: proc
         type: choice
         version: 2

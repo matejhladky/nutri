@@ -131,13 +131,14 @@ points:
           - { text: "vitaminu B2", why: "Nedostatek B2 se projevuje praskáním koutků a zánětem jazyka." }
           - { text: "vitaminu K", why: "Nedostatek K se projevuje krvácivostí." }
       - id: tehotenstvi
+        version: 2
         type: choice
         prompt: "Proč je nadbytek vitaminu A nebezpečný hlavně v těhotenství?"
         options:
-          - { text: "Může působit teratogenně (poškodit plod).", correct: true }
-          - { text: "Snižuje vstřebávání železa.", why: "To skripta u vitaminu A neuvádějí." }
-          - { text: "Způsobuje karotenémii u plodu.", why: "Karotenémie je zbarvení kůže z nadbytku karotenoidů." }
-          - { text: "Blokuje syntézu vitaminu D v kůži.", why: "To skripta neuvádějí; riziko je poškození plodu." }
+          - { text: "Retinol může způsobit vrozené vady plodu.", correct: true }
+          - { text: "Retinol může u plodu vyvolat karotenémii.", why: "Karotenémie (žlutooranžová kůže) vzniká z nadbytku karotenoidů, ne retinolu." }
+          - { text: "Nadbytek může u plodu vyvolat šeroslepost.", why: "Šeroslepost je projev nedostatku vitaminu A, ne nadbytku." }
+          - { text: "Snižuje vstřebávání železa a hrozí chudokrevnost.", why: "To skripta u vitaminu A neuvádějí; riziko v těhotenství je teratogenita – poškození plodu." }
       - id: tehotna-praxe
         type: choice
         prompt: "Těhotná klientka se ptá na vitamin A. Co jí poradíš?"
@@ -657,13 +658,14 @@ points:
           - { text: "Hypervitaminóza", why: "Hypervitaminóza je nadbytek." }
           - { text: "Antivitaminóza", why: "Tento pojem skripta nepoužívají; jde o avitaminózu." }
       - id: pricina-hyper
+        version: 2
         type: choice
         prompt: "Co je podle skript nejčastější příčinou hypervitaminózy?"
         options:
-          - { text: "Nevhodné užívání vysokých dávek doplňků stravy", correct: true }
-          - { text: "Pestrá strava s hodně ovocem a zeleninou", why: "Z běžné pestré stravy je velmi nepravděpodobná." }
-          - { text: "Porucha vstřebávání v trávicím traktu", why: "Ta vede spíš k nedostatku." }
+          - { text: "Užívání vysokých dávek doplňků stravy", correct: true }
           - { text: "Dlouhodobé pobývání na slunci", why: "Sluněním se vitaminem D nepředávkuješ – tělo jeho tvorbu v kůži samo omezí. Hypervitaminóza vzniká hlavně z doplňků." }
+          - { text: "Pravidelné pití velkého množství např. mrkvové šťávy", why: "Karotenoidy z mrkve vedou nanejvýš ke karotenémii (zbarvení kůže), ne k hypervitaminóze – tělo z nich tvoří vitamin A jen v regulovaném množství (s. 50, 135)." }
+          - { text: "Velmi tučná strava, díky níž se lépe vstřebají vitaminy A, D, E, K", why: "Tuk vstřebání zlepší, ale z běžné stravy hypervitaminóza prakticky nevzniká – příčinou bývají vysoké dávky doplňků." }
       - id: pojmy
         type: reveal
         prompt: "Vysvětli rozdíl mezi hypovitaminózou, avitaminózou a hypervitaminózou."

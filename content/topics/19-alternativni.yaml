@@ -49,15 +49,16 @@ points:
           - { text: "Veganství", why: "Vegani nejedí žádné živočišné produkty, ani mléko." }
           - { text: "Flexitariánství", why: "Flexitariáni občas jedí i maso." }
       - id: rizikove
+        version: 2
         type: choice
         multiple: true
         prompt: "Které živiny skripta uvádějí jako rizikové u vegetariánů?"
         options:
           - { text: "Vitamin B12", correct: true }
           - { text: "Železo", correct: true }
-          - { text: "Omega-3 mastné kyseliny", correct: true }
-          - { text: "Vláknina", why: "Vlákniny mívají vegetariáni naopak dostatek." }
-          - { text: "Vitamin C", why: "Vitamin C je v rostlinné stravě hojně." }
+          - { text: "Zinek", correct: true }
+          - { text: "Vápník", why: "Vápník skripta uvádějí u veganů; vegetarián ho má z mléčných výrobků." }
+          - { text: "Bílkoviny", why: "Mezi rizikovými živinami vegetariánů je skripta neuvádějí – vejce a mléko jsou plnohodnotné zdroje." }
 
   - id: alt.flexitarianstvi
     title: Flexitariánství
@@ -134,13 +135,14 @@ points:
           klientku pošlu k lékaři a nutričnímu terapeutovi. Dospělá veganka musí jídelníček sestavit
           velmi pečlivě a suplementovat.
       - id: deti
+        version: 2
         type: choice
         prompt: "Proč skripta považují veganství za nevhodné pro děti?"
         options:
-          - { text: "Je chudá na vápník a vitamin D – hrozí rachitida.", correct: true }
-          - { text: "Obsahuje příliš mnoho bílkovin, které zatěžují ledviny.", why: "Problémem je spíš nedostatek, ne nadbytek." }
-          - { text: "Obsahuje málo vlákniny, takže děti trpí zácpou.", why: "Vlákniny je ve veganské stravě naopak hodně." }
-          - { text: "Vede k hromadění nadbytku vitaminu C v těle.", why: "Vitamin C se nehromadí a riziko ve skriptech je opačné – nedostatek vápníku a vitaminu D." }
+          - { text: "Má málo vápníku a vitaminu D – hrozí rachitida", correct: true }
+          - { text: "Bez masa dítě nenabere dost svalů a síly", why: "Že bez masa nelze být silný, řadí skripta mezi mýty; důvodem je nedostatek vápníku a vitaminu D." }
+          - { text: "Rostlinné bílkoviny malé dítě nedokáže strávit", why: "Rostlinné bílkoviny tělo využije (55–60 %, v kombinaci až 80 %); důvodem je vápník a vitamin D." }
+          - { text: "Hrozí nadbytek vitaminu A z karotenoidů", why: "Beta-karoten si tělo mění na vitamin A jen v regulovaném množství; riziko je v nedostatku vápníku a vitaminu D." }
       - id: kojenci
         type: choice
         prompt: "U koho skripta uvádějí obzvlášť velká rizika veganské výživy?"
@@ -181,13 +183,14 @@ points:
           proto doporučím doplněk z mořských řas. Pohlídat musí i jód (jodizovaná sůl), vápník a
           vitamin D.
       - id: omega3
+        version: 2
         type: choice
-        prompt: "Jaký doplněk omega-3 mastných kyselin skripta doporučují veganům?"
+        prompt: "Čím mají vegani podle skript doplňovat EPA a DHA?"
         options:
-          - { text: "Doplněk z mořských řas", correct: true }
-          - { text: "Rybí olej", why: "Rybí olej není veganský." }
-          - { text: "Lněný olej jako jediný zdroj – přemění se na EPA a DHA dostatečně", why: "Přeměna ALA na EPA a DHA je velmi malá." }
-          - { text: "Veganům omega-3 nehrozí", why: "Omega-3 patří mezi rizikové živiny veganů." }
+          - { text: "Řasovým olejem", correct: true }
+          - { text: "Lněným olejem", why: "Obsahuje ALA; přeměna na EPA a DHA je velmi malá." }
+          - { text: "Krillovým olejem", why: "Krill je drobný mořský živočich – olej z něj není veganský." }
+          - { text: "Vlašskými ořechy", why: "Jsou zdrojem ALA, ne EPA a DHA; přeměna z ALA je velmi malá." }
       - id: zinek
         type: choice
         version: 2
@@ -641,14 +644,16 @@ points:
           - { text: "5 jídel denně, z toho 2 bez sacharidů", why: "Jde o dny v týdnu se sníženým příjmem energie." }
           - { text: "5 dní půst, 2 dny normálně", why: "Je to naopak – 5 dní normálně, 2 dny 500–600 kcal." }
       - id: nevhodny
+        version: 2
         type: choice
         multiple: true
         prompt: "Pro koho podle skript přerušovaný půst není vhodný?"
         options:
           - { text: "Pro osoby s poruchou příjmu potravy", correct: true }
           - { text: "Pro těhotné", correct: true }
-          - { text: "Pro děti", correct: true }
-          - { text: "Pro zdravého dospělého s nadváhou", why: "U něj může IF fungovat jako jedna z redukčních strategií." }
+          - { text: "Pro lidi s náročným fyzickým režimem", correct: true }
+          - { text: "Pro zdravé dospělé s nadváhou", why: "U nich může IF fungovat jako jedna z redukčních strategií." }
+          - { text: "Pro dospělé s prediabetem", why: "Naopak – IF může zlepšit inzulinovou senzitivitu právě u prediabetiků a lidí s nadváhou (s. 200). Opatrnost a lékař platí až u diabetiků na lécích." }
 
   - id: alt.intuitivni
     title: Intuitivní stravování

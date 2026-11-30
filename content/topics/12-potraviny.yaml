@@ -40,17 +40,14 @@ points:
           - text: "Vytváří v potravině ochranné látky"
             why: "To je princip fermentace."
       - id: mrazeni
+        version: 2
         type: choice
-        prompt: "Klientka si myslí, že mrazák bakterie v potravině zničí. Co platí podle skript?"
+        prompt: "Co se podle skript děje s bakteriemi v potravině, kterou zmrazíš?"
         options:
-          - text: "Mikroorganismy při zmrazení jen „hibernují“, nezničí se."
-            correct: true
-          - text: "Teplota pod −18 °C zničí všechny bakterie."
-            why: "Skripta to výslovně označují za mylnou představu."
-          - text: "Mráz zničí bakterie, přežijí jen plísně."
-            why: "Chlad nezabíjí ani bakterie."
-          - text: "Zmrazení působí na mikroorganismy stejně jako pasterace."
-            why: "Pasterace mikroorganismy usmrcuje teplem, mráz je jen utlumí."
+          - { text: "Přežívají v útlumu – jen „hibernují“", correct: true }
+          - { text: "Většina zahyne, přežijí jen odolné spory", why: "Chlad mikroorganismy nezneškodní – zmrazením jen hibernují (s. 97)." }
+          - { text: "Zahynou, pokud mráz trvá déle než měsíc", why: "Ani dlouhé mražení je podle skript nezničí; jen hibernují (s. 97)." }
+          - { text: "Množí se dál, jen pomaleji než v lednici", why: "Zmrazené mikroorganismy se nemnoží, jen hibernují; po rozmrazení se ale mohou znovu probudit (s. 97)." }
       - id: vyklad
         type: explain
         prompt: "Vysvětli, jakými způsoby lze prodloužit trvanlivost potravin."
@@ -337,17 +334,14 @@ points:
           - text: "Předem ji oloupat a nakrájet nadrobno"
             why: "Neloupání naopak ztráty snižuje."
       - id: tuk
+        version: 2
         type: choice
         prompt: "Jak podle skript správně zahřívat tuk na smažení?"
         options:
-          - text: "Rychle na cca 180 °C a teplotu udržovat"
-            correct: true
-          - text: "Pomalu a postupně zvyšovat teplotu"
-            why: "Pomalé zvedání teploty znamená vyšší ztráty vitaminů."
-          - text: "Zahřát co nejvíce, aby se potravina rychle zatáhla"
-            why: "Přehřátím vzniká akrolein, PAU a další škodliviny."
-          - text: "Zahřívat, dokud se z tuku nezačne kouřit"
-            why: "Kouř znamená přepalování tuku a vznik škodlivin."
+          - { text: "Rychle na cca 180 °C a teplotu udržovat", correct: true }
+          - { text: "Pomalu na cca 180 °C a teplotu udržovat", why: "Tuk je nejlepší zahřát co nejrychleji – pomalé zvedání teploty znamená vyšší ztráty vitaminů (s. 99)." }
+          - { text: "Rychle na cca 220 °C a teplotu udržovat", why: "Doporučeno je cca 180 °C; se stoupající teplotou se olej víc znehodnocuje a záhřev nad 200 °C je rizikový (s. 99)." }
+          - { text: "Pomalu na cca 220 °C a teplotu udržovat", why: "Špatně je obojí: tuk se má zahřát co nejrychleji, a to jen na cca 180 °C (s. 99)." }
       - id: blansirovani
         type: reveal
         prompt: "Co je blanšírování a co při něm v potravině nastane?"
@@ -465,17 +459,14 @@ points:
       víc cukru a soli.
     exercises:
       - id: konzervanty
+        version: 2
         type: choice
         prompt: "Proč sterilované konzervy podle skript nepotřebují konzervanty?"
         options:
-          - text: "Sterilací byly usmrceny všechny mikroorganismy"
-            correct: true
-          - text: "Obsahují vždy velké množství soli"
-            why: "Více soli v nich bývá, ale není to důvod."
-          - text: "Byly krátce zahřáty na 71,7 °C"
-            why: "To je pasterace, která všechny mikroorganismy nezničí."
-          - text: "Obal obsahuje bisfenol A, který brání růstu bakterií"
-            why: "BPA je složka některých plastů, ne konzervant potraviny."
+          - { text: "Všechny mikroorganismy v nich byly usmrceny", correct: true }
+          - { text: "Byly krátce zahřáty na 71,7 °C po dobu 15 s", why: "To je pasterace – ta všechny mikroorganismy neusmrtí; pasterované mléko může obsahovat živé bakterie a vydrží jen pár dní (s. 97, 113)." }
+          - { text: "Mikroorganismy v nich jen „hibernují“ jako v mrazáku", why: "„Hibernují“ jen při zmrazení; sterilací byly mikroorganismy usmrceny (s. 97, 117)." }
+          - { text: "V uzavřeném obalu chybí kyslík, takže se mikroby nemnoží", why: "Některé mikroorganismy se množí i bez kyslíku (mléčné či alkoholové kvašení, s. 97); konzervanty nejsou potřeba, protože sterilace usmrtila všechny mikroorganismy (s. 117)." }
       - id: ztraty
         type: choice
         prompt: "Které živiny se při sterilaci ztrácejí nejvíce?"
@@ -915,17 +906,14 @@ points:
       upozornění (siřičitany jako alergen, některá barviva, sladidla, aspartam).
     exercises:
       - id: jak
+        version: 2
         type: choice
         prompt: "Jak musí být podle skript aditivum uvedeno ve složení?"
         options:
-          - text: "E-kódem nebo názvem, vždy s uvedením funkce"
-            correct: true
-          - text: "Pouze E-kódem"
-            why: "Stejně dobře lze použít název."
-          - text: "Pouze názvem, E-kódy se už nepoužívají"
-            why: "Obě formy jsou přípustné."
-          - text: "Stačí souhrnně „přídatné látky“"
-            why: "Každé aditivum se musí uvést jednotlivě i s funkcí."
+          - { text: "Kódem nebo názvem, vždy i s uvedením funkce", correct: true }
+          - { text: "Kódem i názvem současně, funkce je dobrovolná", why: "Stačí kód nebo název; funkce je naopak povinná vždy (s. 107, 109)." }
+          - { text: "Kódem nebo názvem, funkci jen u barviv a sladidel", why: "Funkce se uvádí u každého aditiva; u azobarviv a sladidel je navíc povinné upozornění (s. 107)." }
+          - { text: "Názvem; E-kód se píše jen u syntetických látek", why: "E-kód mají i přírodní aditiva (pektin) a kód i název jsou rovnocenné (s. 107)." }
       - id: spravne
         type: choice
         prompt: "Který zápis ve složení odpovídá pravidlům?"

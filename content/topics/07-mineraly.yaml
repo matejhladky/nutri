@@ -78,8 +78,8 @@ points:
         prompt: "Jaká denní potřeba odděluje makroelementy od mikroelementů?"
         options:
           - { text: "100 mg", correct: true }
-          - { text: "1 g", why: "Tolik denně nepotřebujeme ani vápníku (asi 950 mg), a ten je makroelement; hranice je 100 mg." }
-          - { text: "10 mg", why: "Pod 100 mg denně leží mikroelementy jako železo, zinek či jód; 10 mg je příliš nízko." }
+          - { text: "1 g", why: "Hranice mezi makro- a mikroelementy je 100 mg; 1 g (1 000 mg) odpovídá zhruba denní potřebě vápníku, ne této hranici." }
+          - { text: "10 mg", why: "Pod 100 mg denně leží mikroelementy jako železo, zinek či jód; hranice je ale 100 mg, ne 10 mg." }
           - { text: "100 µg", why: "Mikrogramy se uvádějí u mikroelementů, hranice je ale 100 mg." }
       - id: mikro
         type: reveal
@@ -505,13 +505,14 @@ points:
       látky z brukvovité zeleniny nevadí při dostatku jódu.
     exercises:
       - id: hormony
+        version: 2
         type: choice
-        prompt: "Součástí kterých hormonů je jód?"
+        prompt: "Součástí kterého hormonu je jód?"
         options:
-          - { text: "Tyroxinu (T4) a trijodtyroninu (T3)", correct: true }
-          - { text: "Inzulinu a glukagonu (slinivka)", why: "To jsou hormony slinivky, jód neobsahují." }
-          - { text: "Kortizolu a adrenalinu (nadledviny)", why: "To jsou hormony nadledvin, jód neobsahují." }
-          - { text: "Estrogenu a progesteronu (vaječníky)", why: "To jsou pohlavní hormony, jód neobsahují." }
+          - { text: "Tyroxinu (T4)", correct: true }
+          - { text: "Tyreotropinu (TSH)", why: "TSH je hormon hypofýzy, který štítnou žlázu jen řídí; jód neobsahuje." }
+          - { text: "Kalcitoninu", why: "Kalcitonin souvisí s metabolismem vápníku (skripta ho řadí k příštítným tělískům, ve skutečnosti ho tvoří C-buňky štítné žlázy); jód neobsahuje." }
+          - { text: "Parathormonu", why: "Parathormon tvoří příštítná tělíska a řídí metabolismus vápníku; jód neobsahuje." }
       - id: struma
         type: choice
         prompt: "Dlouhodobý nedostatek jódu může vést ke zvětšení štítné žlázy, které se nazývá…"

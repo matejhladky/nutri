@@ -23,15 +23,16 @@ points:
       buněčných membrán.
     exercises:
       - id: vitaminy
-        version: 2
+        version: 3
         type: choice
         prompt: "Proč skripta doporučují přidat k zelenině trochu oleje i při přísné redukční dietě?"
         options:
-          - { text: "Tuk je nutný pro vstřebání vitaminů rozpustných v tucích.", correct: true }
-          - { text: "Tuk urychlí vyprázdnění žaludku, takže se zelenina lépe stráví.", why: "Tuk vyprazdňování žaludku naopak zpomaluje (s. 19). Důvodem jsou vitaminy A, D, E, K." }
-          - { text: "Olej zvyšuje obsah vlákniny a tím i sytost celého jídla.", why: "Olej vlákninu neobsahuje." }
-          - { text: "Bez tuku tělo nedokáže strávit bílkoviny obsažené v zelenině.", why: "Bílkoviny se tráví i bez tuku; tuk je nutný pro vitaminy rozpustné v tucích." }
+          - { text: "Tuk je nutný pro vstřebání vitaminů K, A, E a D.", correct: true }
+          - { text: "Tuk je nutný pro vstřebání vitaminu C a vitaminů skupiny B.", why: "Vitamin C a vitaminy skupiny B jsou rozpustné ve vodě – tuk ke vstřebání nepotřebují." }
+          - { text: "Tuk je nutný pro vstřebání železa z rostlinných zdrojů.", why: "Vstřebávání železa z rostlin (nehemového) podporuje vitamin C, ne tuk. Důvodem jsou vitaminy A, D, E, K." }
+          - { text: "Tuk urychlí vyprázdnění žaludku a zelenina se lépe stráví.", why: "Tuk vyprazdňování žaludku naopak zpomaluje (s. 19). Důvodem jsou vitaminy A, D, E, K." }
       - id: funkce-telo
+        version: 2
         type: choice
         multiple: true
         prompt: "Které funkce plní tuky podle skript v lidském těle?"
@@ -39,8 +40,8 @@ points:
           - { text: "Tepelná a mechanická izolace", correct: true }
           - { text: "Dlouhodobá zásoba energie", correct: true }
           - { text: "Součást buněčných membrán", correct: true }
-          - { text: "Přenos kyslíku krví", why: "To je funkce bílkoviny hemoglobinu." }
-          - { text: "Hlavní stavební látka vlasů a nehtů", why: "To je bílkovina keratin." }
+          - { text: "Pohotovostní energie pro rychlý výkon", why: "Pohotovostním zdrojem energie pro výkon je svalový glykogen; tuk je dlouhodobá zásoba." }
+          - { text: "Zdroj energie pro červené krvinky", why: "Červené krvinky využívají výhradně glukózu." }
       - id: shrnuti
         type: reveal
         prompt: "Vyjmenuj funkce tuků ve výživě (ve stravě)."

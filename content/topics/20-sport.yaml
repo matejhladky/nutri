@@ -398,14 +398,16 @@ points:
       Poradce problém zachytí a předá lékaři či nutričnímu terapeutovi, sám nediagnostikuje.
     exercises:
       - id: signaly
+        version: 2
         type: choice
         multiple: true
         prompt: "Které projevy jsou podle skript varovnými signály RED-S?"
         options:
           - { text: "Poruchy menstruačního cyklu", correct: true }
-          - { text: "Opakované stresové zlomeniny", correct: true }
+          - { text: "Opakované stresové zlomeniny během sezóny", correct: true }
           - { text: "Nevysvětlitelný pokles výkonnosti", correct: true }
-          - { text: "Rychlý nárůst svalové hmoty", why: "To není projev nedostatku energie." }
+          - { text: "Tmavá moč po tréninku v horku", why: "To je známka nedostatečné hydratace, ne nízké energetické dostupnosti." }
+          - { text: "Nevolnost po novém závodním gelu", why: "To je nesnášenlivost nenacvičeného gelu; řeší se gut trainingem, ne jako signál RED-S." }
       - id: role
         type: explain
         version: 2

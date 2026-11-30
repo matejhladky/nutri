@@ -541,15 +541,17 @@ points:
           posílám k lékaři dřív. Při red flags doplněk počká; v nejistotě doporučím lékaře navíc,
           doplněk a odeslání se nevylučují. Doporučení si poznamenám.
       - id: red-flag
+        version: 2
         type: choice
         multiple: true
         prompt: "Které z těchto situací jsou podle skript red flags pro odeslání k lékaři?"
         options:
-          - { text: "Černá, dehtovitá stolice", correct: true }
-          - { text: "Neúmyslný úbytek hmotnosti s nočním pocením", correct: true }
-          - { text: "Slabost jedné poloviny těla", correct: true }
-          - { text: "Únava po týdnu špatného spánku", why: "Nejdřív se řeší životní styl; red flag je až přetrvávání týdny i po jeho úpravě." }
-          - { text: "Svalová horečka po tréninku", why: "Běžná reakce na zátěž." }
+          - { text: "Únava, která se týdny nelepší ani po úpravě spánku a stravy", correct: true }
+          - { text: "Únava po týdnu, kdy klient spal jen kolem 5 hodin", why: "Nejdřív se řeší spánek a životní styl (rozhodovací rámec, s. 126); red flag je až únava, která se týdny nelepší ani po jejich úpravě." }
+          - { text: "Úbytek hmotnosti, o který se klient nesnaží", correct: true }
+          - { text: "Úbytek hmotnosti asi 2 kg za měsíc při plánované redukci", why: "Hubnutí, o které klient cíleně usiluje, je cíl redukce, ne varovný signál; red flag je neúmyslný úbytek hmotnosti (s. 126)." }
+          - { text: "Noční pocení bez zjevné příčiny", correct: true }
+          - { text: "Noční pocení v přetopené ložnici", why: "Tady je příčina zjevná – stačí vyvětrat a ztlumit topení; red flag je noční pocení bez zjevné příčiny (s. 126)." }
 
   - id: dpl.interakce
     title: Interakce doplňků s léky

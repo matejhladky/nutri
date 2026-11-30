@@ -800,13 +800,14 @@ points:
       (proteinový nápoj) a kombinace sacharidů s tuky (čokoláda, sladké tyčinky).
     exercises:
       - id: priklad
+        version: 2
         type: choice
         prompt: "Který příklad nejlépe ukazuje, proč inzulinový index doplňuje glykemický index?"
         options:
-          - { text: "Proteinový nápoj má téměř nulový GI, ale výraznou inzulinovou odezvu.", correct: true }
+          - { text: "Proteinový nápoj má téměř nulový GI, ale vysokou inzulinovou odezvu.", correct: true }
+          - { text: "Fruktóza má velmi nízký GI, ale přesto výraznou inzulinovou odezvu.", why: "Fruktóza podle skript naopak nemá významnou inzulinovou odezvu (s. 11)." }
           - { text: "Glukóza má GI 100 a po jídle i vysokou inzulinovou odezvu.", why: "Tady se GI a inzulinová odezva shodují – nic to neukazuje navíc." }
-          - { text: "Vláknina snižuje GI pokrmu, protože zpomaluje využití sacharidů.", why: "To je faktor ovlivňující GI, s inzulinovým indexem nesouvisí." }
-          - { text: "Meloun má vysoký GI, ale nízkou glykemickou nálož.", why: "To je příklad rozdílu GI a glykemické nálože." }
+          - { text: "Meloun má vysoký GI, ale v běžné porci nízkou glykemickou nálož.", why: "To je příklad rozdílu GI a glykemické nálože." }
 
   - id: sach.cgm-trend
     title: Kontinuální monitory glukózy u zdravých

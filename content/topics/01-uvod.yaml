@@ -206,14 +206,14 @@ points:
           předám lékaři nebo nutričnímu terapeutovi. Řeším pitný režim, denní režim, spánek, stres a psychiku,
           vztah k jídlu, abych nepřispěla k poruše příjmu potravy, a případně vhodnou suplementaci.
       - id: predani
-        version: 4
+        version: 5
         type: choice
         prompt: "Klient má složité zdravotní komplikace, kterým nerozumíš. Jak správně postupuješ?"
         options:
-          - { text: "Předám ho lékaři nebo nutričnímu terapeutovi", correct: true }
-          - { text: "Sestavím mírný redukční jídelníček a budu sledovat, co se stane", why: "Klient nesmí hubnout na úkor zdraví; dokud jeho potížím nerozumíš, plán nesestavuj." }
-          - { text: "Doporučím doplňky stravy podle příznaků, které popisuje", why: "Neznámé zdravotní potíže nelze řešit doplňky – nejdřív jim porozumět, případně klienta předat." }
-          - { text: "Pokračuji a vše si dohledám sama, ať klienta nezatěžuji dalším odborníkem", why: "Složité komplikace patří odborníkovi hned – samostudium za zkušeného lékaře nebo terapeuta nezastoupí." }
+          - { text: "Předám ho do péče lékaři nebo nutričnímu terapeutovi.", correct: true }
+          - { text: "Vyžádám si lékařskou zprávu a léčebnou dietu mu sestavím sama.", why: "Zpráva od lékaře se hodí, ale léčebná dieta a léčba patří lékaři a nutričnímu terapeutovi, ne výživové poradkyni." }
+          - { text: "Nastuduji si jeho diagnózu a dál s ním budu pracovat sama.", why: "Složité nebo neznámé komplikace patří zkušenějšímu odborníkovi – samostudium ho nenahradí." }
+          - { text: "Doporučím mu doplňky, které na takové potíže obvykle pomáhají.", why: "Doplněk může potíže zamaskovat nebo zhoršit, když za nimi stojí nemoc – ta patří k lékaři (s. 126)." }
 
   - id: uv.mozek-energie
     title: Mozek a energie

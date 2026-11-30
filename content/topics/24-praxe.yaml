@@ -84,13 +84,14 @@ points:
           měření a domluvíme formu spolupráce – jednotlivé konzultace nebo balíček – a termín další
           schůzky; předám kontakty a odkazy.
       - id: princip
+        version: 2
         type: choice
         prompt: "Proč máš klientovi hned na první konzultaci vysvětlit, že nejde o krátkodobou dietu?"
         options:
           - { text: "Aby měl reálná očekávání a nebyl pak zklamaný", correct: true }
-          - { text: "Aby si raději koupil dlouhodobý předplacený balíček", why: "Cílem je nastavit očekávání, ne prodej." }
-          - { text: "Protože to poradci ukládá nařízení GDPR", why: "GDPR se týká zpracování osobních údajů." }
-          - { text: "Aby mohl vynechat úvodní dotazník a záznam stravy", why: "Dotazník je standardní součástí první konzultace." }
+          - { text: "Aby počítal s přísnějším omezením než u krátké diety", why: "Dlouhodobá změna neznamená přísnější restrikci; jde o nastavení očekávání, hlavně rychlosti výsledků." }
+          - { text: "Aby si rovnou zvolil předplacený balíček konzultací", why: "Formu spolupráce domlouváte spolu; vysvětlení principu slouží k nastavení očekávání, ne k prodeji." }
+          - { text: "Aby si pak jídelníček upravoval sám, bez konzultací", why: "Samostatné úpravy zvládá až zkušený, edukovaný klient; důvodem je předejít zklamání." }
 
   - id: prx.dokumenty
     title: Dokumenty k podpisu – GDPR, smlouva, podmínky
@@ -106,13 +107,14 @@ points:
       (rozsah, cena, podmínky); všeobecné podmínky (storno, platby, reklamace). Měj je připravené předem.
     exercises:
       - id: gdpr
+        version: 2
         type: choice
         prompt: "Proč zpracování zdravotních údajů klienta vyžaduje jeho výslovný souhlas?"
         options:
-          - { text: "Jde o zvláštní kategorii osobních údajů podle GDPR.", correct: true }
-          - { text: "Výživová poradna je ze zákona zdravotnické zařízení.", why: "Není; důvodem je zvláštní kategorie údajů v GDPR." }
-          - { text: "Nevyžaduje – písemný souhlas je nutný jen u fotografií.", why: "Fotografie mají samostatný souhlas, zdravotní údaje také." }
-          - { text: "Nevyžaduje – u zdravotních údajů stačí ústní domluva.", why: "U zdravotních údajů je nutný výslovný souhlas." }
+          - { text: "Zdravotní údaje jsou podle GDPR zvláštní kategorií", correct: true }
+          - { text: "Výživová poradna je ze zákona zdravotnické zařízení", why: "Není; důvodem je, že zdravotní údaje jsou podle GDPR zvláštní kategorií." }
+          - { text: "GDPR vyžaduje výslovný souhlas u všech osobních údajů", why: "Výslovný souhlas se vyžaduje kvůli zvláštní kategorii, do které zdravotní údaje patří." }
+          - { text: "Jde o údaje převzaté z lékařské dokumentace", why: "Nerozhoduje zdroj; zdravotní údaje jsou zvláštní kategorií, ať je sdělí kdokoli." }
       - id: smlouva
         type: choice
         prompt: "Co vymezuje smlouva o poskytování poradenských služeb?"
@@ -389,13 +391,14 @@ points:
           varovné příznaky nebo podezření na poruchu příjmu potravy, klienta předám specialistovi
           a dál spolupracuji jen v rozsahu, který je bezpečný.
       - id: glykemie
+        version: 2
         type: choice
         prompt: "Klient přinese výsledek s glykémií nalačno 6,5 mmol/l a ptá se, zda má cukrovku. Jak správně odpovíš?"
         options:
-          - { text: "Posoudit to musí lékař – ať to s ním brzy probere.", correct: true }
-          - { text: "Ano, je to cukrovka, rovnou mu nastavím diabetickou dietu.", why: "Diagnostika patří do kompetence lékaře." }
-          - { text: "Ne, hodnota je v normě, nemusí nic dalšího řešit.", why: "Nález nehodnotím a varovné hodnoty nebagatelizuji (6,5 mmol/l nalačno je nad normou)." }
-          - { text: "Zatím nic, doporučím doplněk na snížení cukru v krvi.", why: "Doplněk diagnostiku ani léčbu nenahradí." }
+          - { text: "To musí posoudit lékař – ať s ním výsledek brzy probere.", correct: true }
+          - { text: "Je to pásmo prediabetu, začneme se stravou s nízkým GI.", why: "Hodnocení nálezu patří lékaři; poradce výsledek neinterpretuje." }
+          - { text: "Jedna hodnota nic neznamená, za půl roku ať se změří znovu.", why: "Varovnou hodnotu nebagatelizuješ a řešení neodkládáš; posoudit ji musí lékař." }
+          - { text: "Je nad normou 5,6 mmol/l, takže jde o cukrovku.", why: "Hodnota nad 5,6 ještě nemusí znamenat cukrovku; diagnózu stanoví lékař." }
 
   - id: prx.ppp-podezreni
     title: Podezření na poruchu příjmu potravy
@@ -468,6 +471,7 @@ points:
       zmatenost → hned volej 155 (nebo 112).
     exercises:
       - id: kdy-lekar
+        version: 2
         type: choice
         multiple: true
         prompt: "Se kterými příznaky klienta pošleš k lékaři dřív, než budete pokračovat?"
@@ -475,7 +479,8 @@ points:
           - { text: "Za 2 měsíce zhubl 8 kg, aniž by se snažil", correct: true }
           - { text: "Občas vidí krev ve stolici", correct: true }
           - { text: "Při chůzi do schodů ho tlačí na hrudi", correct: true }
-          - { text: "Chce zlepšit snídaně, protože dopoledne mívá hlad", why: "To je běžná práce poradce." }
+          - { text: "Po luštěninách a zelí bývá nafouklý", why: "Nadýmání po luštěninách je běžné, samo o sobě varovným příznakem není." }
+          - { text: "Odpoledne v práci mívá chuť na sladké", why: "Chuť na sladké se řeší úpravou režimu; varovný příznak to není." }
       - id: seznam
         type: reveal
         prompt: "Vyjmenuj aspoň pět tělesných varovných příznaků, kvůli kterým pošleš klienta k lékaři."
@@ -646,13 +651,14 @@ points:
           příčinu a konkrétní krok. Kdyby začal urážet, klidně řeknu, že takto pokračovat nemůžeme,
           a nabídnu jiný termín.
       - id: reakce
+        version: 2
         type: choice
         prompt: "Která první reakce na rozzlobeného klienta je nejvhodnější?"
         options:
           - { text: "Nechat ho domluvit a pojmenovat jeho emoci", correct: true }
-          - { text: "Ihned mu vysvětlit, že chyba je na jeho straně", why: "Konfrontace emoce vyhrotí." }
-          - { text: "Zvýšit hlas, aby tě respektoval", why: "Agrese plodí agresi." }
-          - { text: "Mlčky dokončit vážení a nic neřešit", why: "Emoci je třeba uznat a řešit příčinu." }
+          - { text: "Věcně mu vysvětlit, proč výsledek nepřišel", why: "Věcné argumenty hned na začátku emoci spíš vyhrotí; nejdřív nech domluvit a emoci uznej." }
+          - { text: "Požádat ho, ať se nejdřív uklidní", why: "Výzva ke zklidnění emoci neuznává a často ji vyhrotí." }
+          - { text: "Ujistit ho, že o nic nejde, a přejít k plánu", why: "Bagatelizace emoci neuzná; je třeba zjistit, co za ní stojí." }
 
   - id: prx.precitliveny
     title: Přecitlivělý klient

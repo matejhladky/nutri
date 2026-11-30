@@ -818,13 +818,14 @@ points:
       než muže), ale věk ani pohlaví nevylučují.
     exercises:
       - id: bmi
+        version: 2
         type: choice
-        prompt: "Jaká hodnota BMI je podle skript klasickým diagnostickým vodítkem mentální anorexie?"
+        prompt: "Jaká hodnota BMI je podle skript klasickým diagnostickým vodítkem mentální anorexie (MKN-10)?"
         options:
           - { text: "BMI 17,5 a nižší", correct: true }
-          - { text: "BMI pod 25", why: "Pod 25 je i normální hmotnost; vodítkem anorexie je 17,5 a méně." }
-          - { text: "BMI 18,5–24,9", why: "To je pásmo normální hmotnosti." }
-          - { text: "BMI nad 30", why: "To je obezita." }
+          - { text: "BMI 18,5 a nižší", why: "Pod 18,5 je podváha obecně (z té hranice vychází i novější MKN-11); klasickým vodítkem podle MKN-10, ze které vycházejí skripta, je 17,5 a méně." }
+          - { text: "BMI 16 a nižší", why: "Skripta uvádějí jako klasické vodítko 17,5 a méně." }
+          - { text: "BMI 20 a nižší", why: "BMI 20 je ještě v pásmu normální hmotnosti (18,5–24,9)." }
       - id: vysvetli
         type: explain
         prompt: "Popiš mentální anorexii — co ji charakterizuje a jak se projevuje?"
@@ -915,22 +916,24 @@ points:
       Rozhoduje kombinace více znaků, ne jeden projev.
     exercises:
       - id: znaky
+        version: 2
         type: choice
         multiple: true
-        prompt: "Které chování může podle skript signalizovat poruchu příjmu potravy?"
+        prompt: "Které chování uvádějí skripta mezi varovnými znaky poruchy příjmu potravy?"
         options:
           - { text: "Vaří pro rodinu, ale sama nejí", correct: true }
-          - { text: "Krájí jídlo na malé kousky a přesouvá je po talíři", correct: true }
+          - { text: "Jídlo jen krájí na kousky a posouvá po talíři", correct: true }
           - { text: "Po každém jídle hned odchází do koupelny", correct: true }
-          - { text: "Jí pravidelně tři hlavní jídla denně se zbytkem rodiny", why: "To je znak normálního, flexibilního stravování." }
+          - { text: "Občas jí, protože je smutná nebo se nudí", why: "Skripta občasné jídlo z emocí řadí k normálnímu stravování; samo o sobě varovným znakem není." }
+          - { text: "Začala dvakrát týdně chodit cvičit", why: "Přiměřený pohyb varovným znakem není; skripta uvádějí nadměrnou aktivitu (hodně chodí a běhá, při většině činností stojí)." }
       - id: kombinace
         type: choice
-        version: 2
+        version: 3
         prompt: "Klientka zmíní, že začala být vegetariánka. Jak to vyhodnotíš?"
         options:
-          - { text: "Sleduji, zda se nepřidají další znaky", correct: true }
-          - { text: "Je to jasný znak anorexie, posílám ji k psychiatrovi", why: "Jeden projev sám o sobě nic neznamená; rozhoduje kombinace více znaků." }
-          - { text: "S poruchami příjmu potravy to nesouvisí, neřeším to", why: "Vegetariánství může sloužit i jako výmluva k vynechávání jídel – samo nic neznamená, ale v kombinaci s dalšími znaky je varovné." }
+          - { text: "Samo o sobě nemusí nic znamenat, sleduji další znaky", correct: true }
+          - { text: "Už samo o sobě je důvod k podezření, doporučím specialistu", why: "Jeden projev sám o sobě nemusí nic znamenat; rozhoduje kombinace více znaků." }
+          - { text: "Je to běžná volba stravování, s PPP nesouvisí", why: "Vegetariánství skripta uvádějí i jako možnou výmluvu k vynechávání jídel; v kombinaci s dalšími znaky je varovné." }
       - id: vysvetli
         type: explain
         prompt: "Jakých znaků si všimneš, které mohou ukazovat na poruchu příjmu potravy?"
@@ -967,13 +970,14 @@ points:
       zapojit rodiče.
     exercises:
       - id: role
+        version: 2
         type: choice
         prompt: "Máš u klientky podezření na bulimii. Co je správný postup poradce?"
         options:
-          - { text: "Doporučit vyšetření u psychiatra nebo psychologa se specializací na PPP", correct: true }
-          - { text: "Sestavit jí přísný jídelníček, aby se přestala přejídat", why: "PPP jsou psychická onemocnění; poradce je sám neléčí." }
-          - { text: "Stanovit diagnózu a zahájit léčbu", why: "Poradce zachytí jen podezření, diagnózu stanoví lékař." }
-          - { text: "Počkat, jestli to samo neodezní", why: "Čím dřív léčba začne, tím větší šance na uzdravení." }
+          - { text: "Doporučit vyšetření u specialisty na PPP", correct: true }
+          - { text: "Sestavit jí pravidelný jídelníček a přejídání řešit sama", why: "PPP je psychické onemocnění; poradce ho sám neléčí, ale předá klientku specialistovi." }
+          - { text: "Počkat pár týdnů, jestli se podezření potvrdí", why: "Čím dřív pomoc začne, tím větší šance na uzdravení; poradce předává už při podezření." }
+          - { text: "Sdělit jí, že má bulimii, a vysvětlit rizika", why: "Poradce diagnostikuje pouze podezření; diagnózu stanoví lékař." }
       - id: vysvetli
         type: explain
         prompt: "Jaká je role výživového poradce u klienta s podezřením na poruchu příjmu potravy?"

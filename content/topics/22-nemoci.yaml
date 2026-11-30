@@ -623,17 +623,14 @@ points:
           - text: "Luštěniny"
             why: "Luštěniny mezi nevhodnými potravinami skripta neuvádějí."
       - id: lowcarb
+        version: 2
         type: choice
         prompt: "Jak podle skript postupovat, když chceš diabetikovi 2. typu snížit příjem sacharidů?"
         options:
-          - text: "Vyjít z jeho aktuálního stravování a sacharidy ubírat postupně."
-            correct: true
-          - text: "Sacharidy ihned vyřadit a přejít na ketogenní stravu."
-            why: "Skripta doporučují postupné snižování."
-          - text: "Stejně postupovat i u diabetika 1. typu bez konzultace."
-            why: "U DM 1 je samovolný přechod na low-carb zcela nevhodný – vždy s diabetologem."
-          - text: "Snížit sacharidy a zároveň snížit i bílkoviny."
-            why: "Skripta naopak zmiňují vhodnost vyššího podílu bílkovin."
+          - { text: "Vyjít z jeho stravy a sacharidy ubírat postupně", correct: true }
+          - { text: "Hned první den snížit sacharidy na cílovou hodnotu", why: "Skripta doporučují vycházet z aktuálního stravování a sacharidy ubírat postupně." }
+          - { text: "Ubrat sacharidy a stejně tak i bílkoviny", why: "Skripta naopak zmiňují vhodnost vyššího podílu bílkovin." }
+          - { text: "Cukr nahradit fruktózou nebo medem", why: "Fruktóza i med patří podle skript mezi nevhodné potraviny." }
       - id: vysvetli
         type: explain
         prompt: "Jaké jsou zásady výživy u klienta s diabetem 2. typu?"
@@ -724,17 +721,14 @@ points:
           - text: "Jakékoli množství purinů"
             why: "Puriny nelze vyřadit úplně; omezují se hlavně bohaté zdroje."
       - id: maso
+        version: 2
         type: choice
         prompt: "Jak podle skript zařazovat maso při dně?"
         options:
-          - text: "Porce 75–100 g, nejvýš 1× denně"
-            correct: true
-          - text: "Úplně vyřadit i drůbež a ryby"
-            why: "Skripta maso nevyřazují, jen omezují porci a frekvenci."
-          - text: "Bez omezení, pokud je libové"
-            why: "Maso je významným zdrojem purinů, porce je potřeba omezit."
-          - text: "Místo masa denně masový vývar"
-            why: "Puriny při vaření přecházejí do vody, vývary jsou rizikové."
+          - { text: "Porce asi 75–100 g, nejvýš jednou denně", correct: true }
+          - { text: "Porce asi 150 g, nejvýš jednou denně", why: "150 je hranice obsahu purinů (mg na 100 g), ne velikost porce; porce masa je asi 75–100 g." }
+          - { text: "Porce asi 75–100 g, nejvýš dvakrát denně", why: "Maso se má jíst nejvýš jednou denně." }
+          - { text: "Libové maso bez omezení, vyřadit jen vnitřnosti", why: "Maso je významný zdroj purinů; jí se jen v malých porcích, nejvýš jednou denně." }
       - id: vysvetli
         type: explain
         prompt: "Klient má zvýšenou kyselinu močovou a prodělal dnavý záchvat. Jak mu upravíš jídelníček a režim?"

@@ -1003,6 +1003,7 @@ points:
       specializací na PPP. Kontakt má připravený předem; čím dřív léčba začne, tím lépe.
     exercises:
       - id: pripad
+        version: 2
         type: case
         prompt: >-
           Klientka, 19 let, BMI 18,9, chce do léta zhubnout ještě 4 kg, protože se cítí tlustá. V rozhovoru
@@ -1046,10 +1047,10 @@ points:
                 why: "U podezření na PPP skripta vždy doporučují vyšetření u psychiatra nebo psychologa se specializací na PPP."
               - text: "Trenérovi, který jí upraví tréninkový plán a zátěž"
                 why: "Úprava tréninku psychickou příčinu nevyřeší; PPP patří specialistovi."
-              - text: "Lékárníkovi, který jí doporučí šetrnější projímadlo"
-                why: "Projímadla jsou varovný znak PPP, ne problém k optimalizaci."
-              - text: "Nikomu – stačí, když ji budu častěji vážit a hlídat"
-                why: "Při podezření na PPP je vždy na místě doporučit vyšetření u specialisty."
+              - text: "Specialistovi na PPP, ale až pokud bude dál hubnout"
+                why: "Čím dřív pomoc začne, tím větší šance na uzdravení; doporučuje se už při podezření."
+              - text: "Zkušenější výživové poradkyni, ať ji vede ona"
+                why: "Zkušenější kolegyně se hodí u složitých potíží se stravou (s. 7), ale PPP je psychické onemocnění – patří psychiatrovi či psychologovi se specializací na PPP (s. 232)."
           - type: explain
             prompt: "Jak s ní o svém podezření mluvíš?"
             keyPoints:

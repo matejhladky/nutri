@@ -1,5 +1,5 @@
 /**
- * "Jak na to do pátku": each learner's own page in the menu until the exam (/jak-na-to) — where she stands (live
+ * "Jak na to do soboty": each learner's own page in the menu until the exam (/jak-na-to) — where she stands (live
  * numbers), what to change, and how the app picks what she studies. Her personal notice links here; closing the
  * notice keeps the page in the menu. Texts may use her live numbers (`NewsContext`, src/lib/news.ts) and the light
  * markup of src/lib/rich.ts ([[Dnes]] = an app element, **bold**, blank line = paragraph).
@@ -46,7 +46,7 @@ const HOW_IT_WORKS: NonNullable<Guide["more"]> = {
 
 const GUIDES: Partial<Record<LearnerId, Guide>> = {
   l1: {
-    title: "Jak na to do pátku",
+    title: "Jak na to do soboty",
     short: "Jak na to",
     lead: (c) =>
       `Pracuješ správně a efektivně – appka ti předhazuje poznatky ze všech oblastí tak, jak má. Super práce. Jen je toho zatím málo: za posledních 7 dní ${answers(c.week)}, a některé dny jen pár.`,
@@ -74,7 +74,7 @@ const GUIDES: Partial<Record<LearnerId, Guide>> = {
     more: HOW_IT_WORKS,
   },
   l2: {
-    title: "Jak na to do pátku",
+    title: "Jak na to do soboty",
     short: "Jak na to",
     lead: "Odpovědí máš spoustu a pamatuješ si je dobře. Jen ses zatím držela hlavně v tématech, která máš celá i s doplňkovými věcmi – a jinde ti klíčové věci chybí.",
     sections: [

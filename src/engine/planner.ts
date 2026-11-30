@@ -134,7 +134,7 @@ const RELEARN_ASK_FIRST = 0.5;
  * The last study days before the exam bring no new material (except key points still missing, when time allows) —
  * only review and the weakest points. Everything that shows "new material until …" derives from this. 1 since
  * 2026-11-29 (was 2): simulated, a second review day bought ~1 key point of exam-day recall and cost ~15–25
- * supplementary ones; for a Friday exam new material now runs until Wednesday.
+ * supplementary ones; for the Saturday exam new material runs until Thursday, Friday is for review.
  */
 export const REVIEW_DAYS: number = 1;
 /**

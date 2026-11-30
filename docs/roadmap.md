@@ -1,6 +1,6 @@
 # Roadmap & progress log
 
-Exam: **2026-12-04** (confirmed by the user; hard-coded in `src/lib/exam.ts`).
+Exam: **Sat 2026-12-05** (corrected by the user on 2026-11-30, was Fri 2026-12-04; default in `src/lib/exam.ts`, per learner `LEARNER_n_EXAM_DATE`).
 Constraint: **local only** until the user approves deployment (Vercel + Neon, private GitHub repo). The user chose to
 finish the whole app (M2–M4) before she starts using it.
 

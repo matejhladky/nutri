@@ -342,15 +342,16 @@ describe("dailyPlan pacing", () => {
     expect(plan.newTarget).toBe(5);
   });
 
-  it("with the real exam date (Fri 4 Dec): Wednesday still brings new material, Thursday only missing tier A", () => {
+  it("with the real exam date (Sat 5 Dec): Thursday still brings new material, Friday only missing tier A", () => {
+    expect(EXAM_DATE).toBe("2026-12-05");
     expect(REVIEW_DAYS).toBe(1);
     const pts = [...many(3, "A"), ...many(10, "B")];
-    const wed = dailyPlan({ ...input(pts, new Map()), examDate: EXAM_DATE, now: new Date("2026-12-02T09:00:00Z") });
-    expect(wed.daysLeft).toBe(2);
-    expect(wed.newTarget).toBeGreaterThan(3);
     const thu = dailyPlan({ ...input(pts, new Map()), examDate: EXAM_DATE, now: new Date("2026-12-03T09:00:00Z") });
-    expect(thu.daysLeft).toBe(1);
-    expect(thu.newTarget).toBe(3);
+    expect(thu.daysLeft).toBe(2);
+    expect(thu.newTarget).toBeGreaterThan(3);
+    const fri = dailyPlan({ ...input(pts, new Map()), examDate: EXAM_DATE, now: new Date("2026-12-04T09:00:00Z") });
+    expect(fri.daysLeft).toBe(1);
+    expect(fri.newTarget).toBe(3);
   });
 
   it("counts owed first retrievals; the goal is not reached until they are answered", () => {

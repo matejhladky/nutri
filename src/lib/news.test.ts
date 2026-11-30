@@ -54,9 +54,9 @@ describe("news notices", () => {
     expect(l2).toContain("2026-11-29-temata");
     expect(l2).not.toContain("2026-11-29-tempo");
     for (const ids of [l1, l2]) expect(ids).toContain("2026-11-25-vzorce");
-    // Both personal notices link to her "Jak na to do pátku" page, which each of them has.
+    // Both personal notices link to her "Jak na to do soboty" page, which each of them has.
     for (const id of ["2026-11-29-tempo", "2026-11-29-temata"]) expect(NEWS.find((n) => n.id === id)?.link?.href).toBe(GUIDE_HREF);
-    for (const l of ["l1", "l2"] as const) expect(guideFor(l)?.title).toBe("Jak na to do pátku");
+    for (const l of ["l1", "l2"] as const) expect(guideFor(l)?.title).toBe("Jak na to do soboty");
   });
 
   it("her page stays in the menu until the day before the exam", () => {

@@ -23,7 +23,7 @@ import type { ContentBundle, PointWithTopic } from "../src/content/schema";
 
 const bundle = JSON.parse(readFileSync("src/generated/content.json", "utf8")) as ContentBundle;
 const points: PointWithTopic[] = bundle.points;
-const EXAM = "2026-12-04";
+const EXAM = "2026-12-05";
 const START = new Date("2026-11-23T17:00:00Z");
 const s = await getScheduler();
 const PRIOR = Number(process.env.PRIOR ?? 0.5);

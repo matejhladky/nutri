@@ -1,6 +1,6 @@
 "use client";
 /**
- * Her "Jak na to do pátku" page (/jak-na-to, in the menu until the exam): where she stands right now (key points met,
+ * Her "Jak na to do soboty" page (/jak-na-to, in the menu until the exam): where she stands right now (key points met,
  * where they are missing), her own advice, and the days left to the exam. Opening it is reported for the admin
  * overview, with where she came from (her notice's link or the menu).
  */

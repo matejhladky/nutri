@@ -477,9 +477,9 @@ test("each learner has her own greeting, exam date, settings and progress", asyn
   await login(b, PASS_2);
   await expect(a.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
   await expect(b.getByRole("heading", { name: "Ahoj Dančo ☀️" })).toBeVisible();
-  // Each counts down to her own exam (4. 12. vs 10. 12.: six days apart).
+  // Each counts down to her own exam (5. 12. vs 10. 12.: five days apart).
   const daysLeft = async (p: Page) => Number((await p.locator("#cesta").textContent())?.match(/Do zkoušky zbýv\S+ (\d+)/)?.[1]);
-  expect((await daysLeft(b)) - (await daysLeft(a))).toBe(6);
+  expect((await daysLeft(b)) - (await daysLeft(a))).toBe(5);
   // The comparison line is about the other one: Lucka reads about Danča and vice versa, never about herself.
   await expect(a.getByTestId("buddy")).toBeVisible();
   await expect(b.getByTestId("buddy")).toBeVisible();
@@ -656,7 +656,7 @@ test("admin overview switches between the learners and shows each one's own data
   await adminLogin(admin);
   const week = (n: number) => (n ? new RegExp(`odpověděla na ${n} otáz`) : /bez odpovědí|Tady uvidíš/);
   await expect(admin.getByText(week(lastWeek(s1.answersByDay)))).toBeVisible();
-  await expect(admin.getByText("Zkouška v pátek 4. 12.")).toBeVisible();
+  await expect(admin.getByText("Zkouška v sobotu 5. 12.")).toBeVisible();
   await expect(admin.getByText(`„${msg}“`)).toBeVisible();
   await expect(admin.getByText("Zatím nic nenahlásila.")).toHaveCount(0);
 
@@ -796,10 +796,10 @@ test("each learner gets her own notice; its page shows her numbers, and closing 
   await expect(notice).toContainText(/chybí ti ještě \d+ klíčov/);
   await expect(page.getByText("Makáš za tři")).toHaveCount(0);
 
-  // Its main button opens her "Jak na to do pátku" page: where she stands (live), what to do, how the app works.
+  // Its main button opens her "Jak na to do soboty" page: where she stands (live), what to do, how the app works.
   await notice.getByRole("link", { name: "Ukaž mi, co mi chybí" }).click();
   await expect(page).toHaveURL(/\/jak-na-to\?z=novinka$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Jak na to do pátku" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Jak na to do soboty" })).toBeVisible();
   await expect(page.getByText(/^Klíčových poznatků máš za sebou \d+ ze? \d+\.$/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Do zkoušky" })).toBeVisible();
   await expect(page.getByText("Pro zajímavost", { exact: true })).toBeVisible();
@@ -823,7 +823,7 @@ test("each learner gets her own notice; its page shows her numbers, and closing 
   // Closed by accident? The page stays in the menu (sidebar on a computer, the bottom bar on a phone).
   await page.getByRole("link", { name: /^Jak na to/ }).click();
   await expect(page).toHaveURL(/\/jak-na-to$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Jak na to do pátku" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Jak na to do soboty" })).toBeVisible();
   await expect(page.getByText(/^Pracuješ správně a efektivně/)).toBeVisible();
 
   const other = await browser.newPage();
@@ -840,7 +840,7 @@ test("each learner gets her own notice; its page shows her numbers, and closing 
   await expect(danca.getByRole("region", { name: "Makáš za tři, ale ne úplně ideálně" })).toBeVisible();
   await expect(danca.getByText(/to chce přidat/)).toHaveCount(0);
   await danca.getByRole("link", { name: /^Jak na to/ }).first().click();
-  await expect(danca.getByRole("heading", { level: 1, name: "Jak na to do pátku" })).toBeVisible();
+  await expect(danca.getByRole("heading", { level: 1, name: "Jak na to do soboty" })).toBeVisible();
   await expect(danca.getByText(/^Odpovědí máš spoustu/)).toBeVisible();
   await expect(danca.getByText(/^Pracuješ správně a efektivně/)).toHaveCount(0);
   await danca.close();
@@ -860,7 +860,7 @@ test("admin sees her Dnes as she does, and whether she saw the notice and follow
   await expect(learner.getByRole("region", { name: /to chce přidat$/ })).toBeVisible();
   const pageOpened = reported("guide-opened");
   await learner.getByRole("region", { name: /to chce přidat$/ }).getByRole("link", { name: "Ukaž mi, co mi chybí" }).click();
-  await expect(learner.getByRole("heading", { level: 1, name: "Jak na to do pátku" })).toBeVisible();
+  await expect(learner.getByRole("heading", { level: 1, name: "Jak na to do soboty" })).toBeVisible();
   await pageOpened;
   const before = await (await learner.request.get("/api/state", AS_L1)).json();
 
@@ -883,7 +883,7 @@ test("admin sees her Dnes as she does, and whether she saw the notice and follow
   await expect(news).toContainText(/Odkaz „Ukaž mi, co mi chybí“ otevřela dnes/);
   const app = admin.getByRole("region", { name: "V aplikaci" });
   await expect(app).toContainText(/Naposledy v aplikaci\s*dnes/);
-  await expect(app).toContainText(/Jak na to do pátku\s*otevřela \d+×, naposledy dnes \S+ \(z novinky \d+×\)/); // tests share one database
+  await expect(app).toContainText(/Jak na to do soboty\s*otevřela \d+×, naposledy dnes \S+ \(z novinky \d+×\)/); // tests share one database
   await expect(admin.getByText(/^Klíčové poznatky: \d+ ze? \d+ probraných$/)).toBeVisible();
   // The preview is a sandbox: no learner API was called and nothing of hers changed.
   expect(requests).toEqual([]);

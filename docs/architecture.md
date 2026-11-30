@@ -68,7 +68,7 @@ Browser: planner + evaluate + scheduler (same pure engine) ──events──▶
   their captions), so only an admin session loads them.
 - **App activity** (`activity` table, `POST /api/activity`, `track()` in the client store): one row per learner, kind
   and reference with first/last time and a count — `open` (app loaded or brought back after 30 min), `news-shown`,
-  `news-dismissed`, `guide-opened` (her "Jak na to do pátku" page; ref `novinka` = via the notice, `menu`), `plan-done`
+  `news-dismissed`, `guide-opened` (her "Jak na to do soboty" page; ref `novinka` = via the notice, `menu`), `plan-done`
   (study day, after answering). Admin display only; the
   planner never reads it. Before 2026-11-29 "plan done" is inferred from answers over plan.
 - **Comparison line** (Dnes, `src/lib/buddy.ts`): one teasing line about the other learner's day, always on. The
@@ -224,6 +224,7 @@ until reviewed.
 | 2026-11-24 | Two fixed learners by passphrase; `learner_id` on every table; learner header + 409 for stale tabs | a second learner joined; smallest change that keeps the engine and UI as they are |
 | 2026-11-22 | Client cases as one exercise type with chained steps, graded as a whole, scheduled per point | practical exam = flows, not single facts; reuses the 4 step UIs |
 | 2026-11-29 | Topic practice: key points first while any key point is unmet | a learner studying whole topics (incl. supplementary) left three written-test criteria near zero; simulated: all key points by Monday instead of a few never |
-| 2026-11-29 | Personal notices (`learners`, live numbers) linking to her own "Jak na to do pátku" page (`/jak-na-to`, `src/lib/guide.ts`; in the sidebar / bottom bar until the exam) + activity tracking + admin profile preview | tell each learner what her data shows; let the admin see what she sees and whether she read it |
+| 2026-11-29 | Personal notices (`learners`, live numbers) linking to her own "Jak na to do soboty" page (`/jak-na-to`, `src/lib/guide.ts`; in the sidebar / bottom bar until the exam) + activity tracking + admin profile preview | tell each learner what her data shows; let the admin see what she sees and whether she read it |
 | 2026-11-30 | Cases never ask calculations (worked out, decisions only); standalone calculations retire per type (formula + unit) after one right answer anywhere; past answers re-checked on rebuild; batch rebuild of stale states | whole-case all-or-nothing kept a calculation chain coming back after one slip; learner and owner: the calculations aren't needed and slow them down |
+| 2026-11-30 | Exam date corrected to Sat 2026-12-05 (default `EXAM_DATE`; page "Jak na to do soboty") | the exam is on Saturday; new material now runs until Thursday, Friday is the review day — all texts derive from the date |
 | 2026-11-29 | One review day before the exam instead of two (`REVIEW_DAYS` = 1): new material until Wednesday for a Friday exam | simulation: ~1 key point of recall for ~15–25 more supplementary points remembered |

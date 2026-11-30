@@ -3,7 +3,7 @@
  * (stable id, date). Each learner sees the newest one meant for her (`learners`; everyone when absent) that she hasn't
  * dismissed; dismissals live in her settings (`seenNews`), so they hold on every device. A learner who only started
  * after the date never sees it. Texts may use live numbers (`NewsContext`), so they stay true on the day she reads
- * them; `link` points to a page (her "Jak na to do pátku" page, src/lib/guide.ts).
+ * them; `link` points to a page (her "Jak na to do soboty" page, src/lib/guide.ts).
  */
 import type { PointWithTopic } from "@/content/schema";
 import type { PointState } from "@/engine/types";
@@ -43,7 +43,7 @@ export type NewsItem = {
   title: Text;
   body: Text;
   button: string;
-  /** A link under the text, e.g. to her "Jak na to do pátku" page (GUIDE_HREF in src/lib/guide.ts). */
+  /** A link under the text, e.g. to her "Jak na to do soboty" page (GUIDE_HREF in src/lib/guide.ts). */
   link?: { label: string; href: string };
 };
 
@@ -60,7 +60,7 @@ export const whyUntil = (c: NewsContext) =>
   c.lastNewDay ? `${c.reviewDays.charAt(0).toUpperCase()}${c.reviewDays.slice(1)} už patří opakování před ${c.examAdj} zkouškou.` : "";
 
 /**
- * Her "Jak na to do pátku" page (same as GUIDE_HREF in src/lib/guide.ts; literal here to avoid an import cycle). The
+ * Her "Jak na to do soboty" page (same as GUIDE_HREF in src/lib/guide.ts; literal here to avoid an import cycle). The
  * label is the invitation to open it — what she will find there.
  */
 const GUIDE_LINK = { label: "Ukaž mi, co mi chybí", href: "/jak-na-to" };

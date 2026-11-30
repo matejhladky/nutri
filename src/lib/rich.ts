@@ -1,5 +1,5 @@
 /**
- * Light markup for texts written to the learners (notices, her "Jak na to do pátku" page):
+ * Light markup for texts written to the learners (notices, her "Jak na to do soboty" page):
  *   blank line   → new paragraph
  *   [[Dnes]]     → an app element (page, button) shown as a chip, so it doesn't blend into the sentence
  *   **tuky**     → bold

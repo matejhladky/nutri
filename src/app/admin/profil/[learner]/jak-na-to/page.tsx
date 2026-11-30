@@ -6,7 +6,7 @@ import { ProfilePreview } from "@/components/admin/ProfilePreview";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Nutri — náhled stránky Jak na to", robots: { index: false } };
 
-/** Her "Jak na to do pátku" page as she would see it right now (her live numbers), bare for the admin. */
+/** Her "Jak na to do soboty" page as she would see it right now (her live numbers), bare for the admin. */
 export default async function ProfileGuidePage({ params }: { params: Promise<{ learner: string }> }) {
   await requireAdmin();
   const { learner } = await params;

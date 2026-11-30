@@ -90,7 +90,7 @@ async function answerCard(page: Page): Promise<string | null> {
     await btn("Mám hotovo — porovnat").click();
     await reviewKeyPoints(page);
     // Not every point was said, so the feedback shows what was missing and the model answer before moving on.
-    await expect(page.getByText(/^\d+ z \d+ bodů$/)).toBeVisible();
+    await expect(page.getByText(/\d+ z \d+ bodů$/)).toBeVisible();
     await expect(page.getByText("Příště nezapomeň")).toBeVisible();
     await btn("Další").click();
     return "explain";
@@ -238,11 +238,9 @@ test("reloading after answering shows the recorded result and never records a se
 test("reloading in the middle of a client case resumes at the same step and records the case once", async ({ page }) => {
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   await login(page);
-  await page.goto("/studium?tema=pripady");
-  const skip = btn("Už to znám");
-  await expect(skip.or(page.getByText(/^Krok \d+ z \d+$/))).toBeVisible();
-  if (await skip.isVisible()) await skip.click();
-  await expect(page.getByText(/^Krok 1 z \d+$/)).toBeVisible();
+  // Five calculations shown worked out, then two decisions.
+  await showCard(page, "pripady", "kaz.pal-vs-slozky", "pripad");
+  await expect(page.getByText(/^Krok 1 z 2$/)).toBeVisible();
   const pointId = (await sessionNow(page)).current!.next.pointId;
   const before = await answersOf(page, pointId);
   // Finish step 1, then reload.
@@ -257,9 +255,13 @@ test("reloading in the middle of a client case resumes at the same step and reco
   }
   await btn("Pokračovat").click();
   await expect(page.getByText(/^Krok 2 z \d+$/)).toBeVisible();
+  // The five worked-out calculations and step 1.
+  const doneSteps = page.getByRole("list", { name: "Hotové kroky" }).getByRole("listitem");
+  const doneBefore = await doneSteps.count();
+  expect(doneBefore).toBe(6);
   await page.reload();
   await expect(page.getByText(/^Krok 2 z \d+$/)).toBeVisible();
-  await expect(page.getByRole("list", { name: "Hotové kroky" }).getByRole("listitem")).toHaveCount(1);
+  await expect(doneSteps).toHaveCount(doneBefore);
   expect(await answersOf(page, pointId)).toBe(before);
 
   // Finish the case; reloading on the result screen keeps the result and adds nothing.
@@ -726,34 +728,43 @@ test("a calculation shows its formula openly — no hint button, no penalty", as
   await expect(page.getByRole("button", { name: "Nápověda" })).toHaveCount(0);
 });
 
-test("a case whose calculations are mastered repeats only its decisions", async ({ page }) => {
+test("'Ukaž výpočet' shows the worked calculation without penalty, and it doesn't come back", async ({ page }) => {
+  await login(page);
+  type St = { answers: number; solved?: Record<string, number>; calcDone?: string[]; card: unknown };
+  const stateOf = async () => ((await (await page.request.get("/api/state", AS_L1)).json()) as { states: Record<string, St> }).states["en.eat"];
+  const before = await stateOf();
+  await showCard(page, "energeticka-bilance", "en.eat", "vypocet");
+  await expect(page.getByRole("button", { name: "Nevím, ukaž postup" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Ukaž výpočet" }).click();
+  await expect(page.getByText("Tady je výpočet. Počítat ho už nemusíš – znova ti nepřijde.")).toBeVisible();
+  await expect(page.getByText(/^Výsledek/)).toBeVisible();
+  // Done (its type too), but not an answer: no grade, the point's memory untouched.
+  await expect.poll(async () => (await stateOf())?.solved?.vypocet ?? 0).toBeGreaterThanOrEqual(1);
+  const after = await stateOf();
+  expect(after.calcDone).toContain("eat|kcal");
+  expect(after.answers).toBe(before?.answers ?? 0);
+  expect(after.card).toEqual(before?.card ?? null);
+  // A reload shows the same worked calculation, and records nothing more.
+  await page.reload();
+  await expect(page.getByText("Tady je výpočet. Počítat ho už nemusíš – znova ti nepřijde.")).toBeVisible();
+  await page.getByRole("button", { name: "Další", exact: true }).click();
+  await expect(page.getByText("Tady je výpočet.", { exact: false })).toHaveCount(0);
+  expect((await stateOf()).answers).toBe(before?.answers ?? 0);
+});
+
+test("a case never asks a calculation: the numbers come worked out, only the decisions are asked", async ({ page }) => {
   await login(page);
   const content = JSON.parse(readFileSync("src/generated/content.json", "utf8")) as { points: { id: string; topicId: string; exercises: { id: string; type: string; steps?: { type: string }[] }[] }[] };
   const point = content.points.find((p) => p.id === "kaz.redukce-sedava")!;
   const kase = point.exercises.find((e) => e.type === "case")!;
   const calcSteps = kase.steps!.filter((s) => s.type === "numeric").length;
   const asked = kase.steps!.length - calcSteps;
-
-  // Her earlier full run had every calculation right (calcOk), even if a decision was not.
-  const solved = {
-    id: `calc-solved-${Date.now()}`,
-    pointId: point.id,
-    at: new Date(Date.now() - 2 * 86400e3).toISOString(),
-    kind: "answer",
-    exerciseId: kase.id,
-    exerciseType: "case",
-    grade: 2,
-    outcome: "partial",
-    calcOk: true,
-  };
-  expect((await page.request.post("/api/events", { ...AS_L1, data: { events: [solved] } })).ok()).toBe(true);
   const before = await answersOf(page, point.id);
 
-  await page.reload();
   await showCard(page, point.topicId, point.id, kase.id);
-  await expect(page.getByText("Výpočty už máš zvládnuté – čísla jsou spočítaná, zbývá rozhodnout.")).toBeVisible();
+  await expect(page.getByText("Čísla máš spočítaná – stačí rozhodnout.")).toBeVisible();
   await expect(page.getByText(`Krok 1 z ${asked}`)).toBeVisible();
-  // The calculations are listed worked out, marked "=" instead of a step number.
+  // The calculations are listed worked out, marked "=" instead of a step number; nothing to type in.
   await expect(page.getByRole("list", { name: "Hotové kroky" }).getByRole("listitem")).toHaveCount(calcSteps);
   await expect(page.getByText("Zkontrolovat")).toHaveCount(0);
 
@@ -807,7 +818,7 @@ test("each learner gets her own notice; its page shows her numbers, and closing 
   await expect(older).toBeVisible();
   await older.getByRole("button", { name: "Fuck yeah!" }).click();
   await expect(older).toHaveCount(0);
-  await expect.poll(() => seenNews(page, AS_L1)).toContain("2026-11-25-vzorce");
+  await expect.poll(() => seenNews(page, AS_L1)).toEqual(expect.arrayContaining(["2026-11-29-tempo", "2026-11-25-vzorce"]));
 
   // Closed by accident? The page stays in the menu (sidebar on a computer, the bottom bar on a phone).
   await page.getByRole("link", { name: /^Jak na to/ }).click();
@@ -881,6 +892,25 @@ test("admin sees her Dnes as she does, and whether she saw the notice and follow
   expect(after.settings).toEqual(before.settings);
   await learner.close();
   await admin.close();
+});
+
+test("closing two notices right after each other keeps both closed", async ({ page }) => {
+  await login(page);
+  await resetNotices(page, AS_L1);
+  await page.reload();
+  // Slow saves: the second close happens while the first is still on its way.
+  await page.route("**/api/settings", async (route) => {
+    await new Promise((r) => setTimeout(r, 400));
+    await route.continue();
+  });
+  await page.getByRole("region", { name: /to chce přidat$/ }).getByRole("button", { name: "Jo, dobrý prosimtě" }).click();
+  await page.getByRole("region", { name: "Vzorce už nemusíš drtit nazpaměť" }).getByRole("button", { name: "Fuck yeah!" }).click();
+  await expect(page.getByText("Novinka")).toHaveCount(0);
+  await expect.poll(() => seenNews(page, AS_L1), { timeout: 10_000 }).toEqual(expect.arrayContaining(["2026-11-29-tempo", "2026-11-25-vzorce"]));
+  await page.unroute("**/api/settings");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
+  await expect(page.getByText("Novinka")).toHaveCount(0);
 });
 
 // ---------- Admin greeter ----------

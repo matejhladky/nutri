@@ -10,7 +10,7 @@
  * Topic practice introduces only the topic's key (tier A) points while any key point anywhere is still unmet — a whole
  * topic studied end to end (supplementary and extra points included) must not crowd out key points elsewhere.
  */
-import { askedShare, caseIsShort, isSolved } from "./calc";
+import { askedShare, isRetired, masteredCalcs, NONE_MASTERED, nothingToAsk, type Mastered } from "./calc";
 import type { PointWithTopic, Exercise } from "@/content/schema";
 import type { PointState } from "./types";
 import { dayKey, daysUntilExam } from "./time";
@@ -119,13 +119,14 @@ function prioritiesFor(points: PointWithTopic[]): Map<string, Priority> {
   return m;
 }
 const minutesFor = (t: Timing | undefined, k: keyof typeof DEFAULT_TIMING) => t?.[k] ?? DEFAULT_TIMING[k];
-/** Minutes for one retrieval of a point (the exercise the rotation would pick). */
-const cardMinutes = (p: PointWithTopic, st: PointState | undefined, t?: Timing) => {
-  const ex = pickExercise(p.exercises, st);
+/** Minutes for one exercise: a case only for its decisions (its calculations come worked out). */
+const exerciseMinutes = (ex: Exercise, t: Timing | undefined) => {
   const m = minutesFor(t, ex.type);
-  // A solved case repeats only its decisions.
-  return ex.type === "case" && caseIsShort(ex, st) ? Math.max(1, m * askedShare(ex)) : m;
+  return ex.type === "case" ? Math.max(1, m * askedShare(ex)) : m;
 };
+/** Minutes for one retrieval of a point (the exercise the rotation would pick). */
+const cardMinutes = (p: PointWithTopic, st: PointState | undefined, t: Timing | undefined, mastered: Mastered) =>
+  exerciseMinutes(pickExercise(p.exercises, st, mastered), t);
 /** Expected share of retrievals that fail and cost an extra relearning retrieval the same day (model assumption). */
 const RELEARN_NEW = 0.25;
 const RELEARN_ASK_FIRST = 0.5;
@@ -142,10 +143,10 @@ export const REVIEW_DAYS: number = 1;
  */
 export const NEW_SHARE = 0.4;
 /** Expected minutes for a due review incl. the relearning step a lapse adds: card × (1 + P(fail)), P(fail) ≈ 1 − R. */
-const reviewMinutes = (p: PointWithTopic, st: PointState | undefined, t?: Timing, r = 0.9) =>
-  cardMinutes(p, st, t) * (2 - Math.min(r, t?.successRate ?? 1));
+const reviewMinutes = (p: PointWithTopic, st: PointState | undefined, t: Timing | undefined, r: number, mastered: Mastered) =>
+  cardMinutes(p, st, t, mastered) * (2 - Math.min(r, t?.successRate ?? 1));
 /** Expected minutes a new point costs today. */
-const newMinutes = (p: PointWithTopic, t?: Timing) => {
+const newMinutes = (p: PointWithTopic, t: Timing | undefined, mastered: Mastered) => {
   // Expected extra relearning: her observed failure rate when known; otherwise a model default (an ask-first question
   // on unseen material fails more often than a retrieval right after an explanation).
   const relearn = t?.successRate !== undefined ? 1 - t.successRate : asksFirst(p) ? RELEARN_ASK_FIRST : RELEARN_NEW;
@@ -153,9 +154,9 @@ const newMinutes = (p: PointWithTopic, t?: Timing) => {
   // each with expected relearning. Strictly the next retrieval often falls on the next day; counting it here is a
   // deliberate, empirically closer approximation of the same-day relearning chains (simulation: mean daily minutes ≈
   // plan, ±30 % day to day). Her observed timing / success rate replace the defaults once available.
-  const first = pickExercise(p.exercises, undefined);
+  const first = pickExercise(p.exercises, undefined, mastered);
   const afterFirst = { answers: 1, lastExerciseId: first.id, exerciseCounts: { [first.id]: 1 } } as unknown as PointState;
-  const cards = minutesFor(t, first.type) + minutesFor(t, pickExercise(p.exercises, afterFirst).type);
+  const cards = exerciseMinutes(first, t) + exerciseMinutes(pickExercise(p.exercises, afterFirst, mastered), t);
   return (asksFirst(p) ? 0 : minutesFor(t, "intro")) + cards * (1 + relearn);
 };
 
@@ -169,6 +170,7 @@ export function dailyPlan(
 ): DailyPlan {
   const { now, examDate, points, states, dailyMinutes, timing } = input;
   const prio = prioritiesFor(points);
+  const mastered = masteredCalcs(states);
   const due: { id: string; minutes: number; value: number }[] = [];
   let doneReviewMinutes = 0;
   let learningMinutes = 0;
@@ -189,13 +191,14 @@ export function dailyPlan(
     if (!isIntroduced(st)) {
       if (p.tier === "A") remainingA++;
       else remainingB++;
-      remainingNewList.push({ cost: newMinutes(p, timing), factor: prio.get(p.id)?.factor ?? 1, tier: p.tier });
+      remainingNewList.push({ cost: newMinutes(p, timing, mastered), factor: prio.get(p.id)?.factor ?? 1, tier: p.tier });
       continue;
     }
     // Any earlier-learned point already answered today used review time — whatever its state now (a failed review
     // sits in relearning). Counting it keeps today's new target stable while she works through the day.
     const answeredToday = !introducedToday && !!st?.lastAnsweredAt && dayKey(st.lastAnsweredAt) === today;
-    if (answeredToday) doneReviewMinutes += cardMinutes(p, st, timing);
+    if (answeredToday) doneReviewMinutes += cardMinutes(p, st, timing, mastered);
+    if (nothingToAsk(p.exercises, st, mastered)) continue; // only a mastered calculation: not scheduled any more
     const shortStep = st?.card && (st.card.scheduleStatus === "learning" || st.card.scheduleStatus === "relearning");
     if (restingToday(st, today)) continue; // failed twice today: back tomorrow, not part of today's plan
     if (!st?.card || (shortStep && dayKey(st.card.dueAt) <= today)) {
@@ -206,13 +209,13 @@ export function dailyPlan(
         if (nextLater === null || dueAt < nextLater) nextLater = dueAt;
       }
       // Learning steps of points introduced today are already part of their new-point cost.
-      if (!introducedToday) learningMinutes += cardMinutes(p, st, timing);
+      if (!introducedToday) learningMinutes += cardMinutes(p, st, timing, mastered);
       continue;
     }
     if (introducedToday) continue;
     if (dayKey(st.card.dueAt) <= today) {
       const r = input.retrievability ? input.retrievability(st, now) : 0.9;
-      const minutes = reviewMinutes(p, st, timing, r);
+      const minutes = reviewMinutes(p, st, timing, r, mastered);
       // Value per minute: how much is at stake (priority × chance it is forgotten) for the time it costs.
       due.push({ id: p.id, minutes, value: ((prio.get(p.id)?.factor ?? 1) * (TIER_WEIGHT[p.tier] || 0.1) * (1.05 - r)) / minutes });
     }
@@ -281,6 +284,9 @@ export function nextCard(input: PlannerInput): NextCard {
   const byId = new Map(points.map((p) => [p.id, p]));
   const last = session.at(-1);
   const lastTopic = last ? byId.get(last.pointId)?.topicId : undefined;
+  const mastered = masteredCalcs(states);
+  const exercise = (p: PointWithTopic, st: PointState | undefined, reason: Reason) => exerciseCard(p, st, reason, mastered);
+  const introduce = (p: PointWithTopic) => introduceCard(p, mastered);
   const introIndex = new Map<string, number>();
   session.forEach((s, i) => s.kind === "intro" && introIndex.set(s.pointId, i));
 
@@ -294,6 +300,7 @@ export function nextCard(input: PlannerInput): NextCard {
     const st = states.get(p.id);
     if (!st?.introducedAt) continue;
     if (restingToday(st, today)) continue;
+    if (nothingToAsk(p.exercises, st, mastered)) continue; // only a mastered calculation: nothing left to ask
     if (!st.card) {
       const idx = introIndex.get(p.id);
       const due = Date.parse(st.introducedAt) + FIRST_RETRIEVAL_DELAY_MS;
@@ -347,7 +354,7 @@ export function nextCard(input: PlannerInput): NextCard {
   // ---- 4. deliberate extra practice (only on request: topic practice / "continue" after the goal) ----
   // Never a point in a learning step (its next retrieval is scheduled) nor one answered within the last hour.
   if (mode.kind === "topic") {
-    const practice = practiceCandidates(inScope, states, now).sort(
+    const practice = practiceCandidates(inScope, states, now, mastered).sort(
       (a, b) => input.retrievability(a.st, now) - input.retrievability(b.st, now),
     );
     if (practice.length) return exercise(practice[0].p, practice[0].st, "practice");
@@ -368,12 +375,13 @@ export function nextCard(input: PlannerInput): NextCard {
 }
 
 /** Points eligible for deliberate extra practice: past their learning steps, not answered within PRACTICE_MIN_GAP_MS. */
-function practiceCandidates(inScope: PointWithTopic[], states: Map<string, PointState>, now: Date) {
+function practiceCandidates(inScope: PointWithTopic[], states: Map<string, PointState>, now: Date, mastered: Mastered) {
   return inScope
     .map((p) => ({ p, st: states.get(p.id) }))
     .filter(
       (x): x is { p: PointWithTopic; st: PointState } =>
         !!x.st?.card &&
+        !nothingToAsk(x.p.exercises, x.st, mastered) &&
         x.st.card.scheduleStatus === "review" &&
         (!x.st.lastAnsweredAt || now.getTime() - Date.parse(x.st.lastAnsweredAt) >= PRACTICE_MIN_GAP_MS),
     );
@@ -391,7 +399,7 @@ export const examMoment = (examDate: string) => new Date(`${examDate}T08:00:00+0
 export function sweepPick(input: PlannerInput, inScope: PointWithTopic[], states: Map<string, PointState>) {
   const at = input.examDate ? examMoment(input.examDate) : input.now;
   const target = at > input.now ? at : input.now;
-  return practiceCandidates(inScope, states, input.now)
+  return practiceCandidates(inScope, states, input.now, masteredCalcs(states))
     .map((x) => ({ ...x, key: input.retrievability(x.st, target) + (x.p.tier === "A" ? 0 : 0.05) }))
     .sort((a, b) => a.key - b.key)[0];
 }
@@ -489,21 +497,22 @@ export function confusablePartners(points: PointWithTopic[]): Map<string, Set<st
 }
 
 /** First contact with a new point: a question (ask-first kinds) or the explanation card. */
-function introduce(p: PointWithTopic): NextCard {
-  return asksFirst(p) ? exercise(p, undefined, "new") : { kind: "intro", pointId: p.id };
+function introduceCard(p: PointWithTopic, mastered: Mastered): NextCard {
+  return asksFirst(p) ? exerciseCard(p, undefined, "new", mastered) : { kind: "intro", pointId: p.id };
 }
 
-function exercise(p: PointWithTopic, st: PointState | undefined, reason: "learning" | "review" | "new" | "practice"): NextCard {
-  return { kind: "exercise", pointId: p.id, exerciseId: pickExercise(p.exercises, st).id, reason };
+type Reason = "learning" | "review" | "new" | "practice";
+function exerciseCard(p: PointWithTopic, st: PointState | undefined, reason: Reason, mastered: Mastered): NextCard {
+  return { kind: "exercise", pointId: p.id, exerciseId: pickExercise(p.exercises, st, mastered).id, reason };
 }
 
 /**
  * Rotate exercise variants: least-used first, never the same one twice in a row when there is a choice.
  * Early (fewer than 2 answers) prefer recognition/self-check forms; later prefer production forms.
  */
-export function pickExercise(all: Exercise[], st: PointState | undefined): Exercise {
-  // A calculation solved once is not drilled again while the point has other questions (see engine/calc.ts).
-  const open = all.filter((e) => !(e.type === "numeric" && isSolved(st, e.id)));
+export function pickExercise(all: Exercise[], st: PointState | undefined, mastered: Mastered = NONE_MASTERED): Exercise {
+  // A calculation of a type she has got right is not drilled again while the point has other questions (engine/calc.ts).
+  const open = all.filter((e) => !isRetired(e, st, mastered));
   const exercises = open.length ? open : all;
   if (exercises.length === 1) return exercises[0];
   // Only the very first retrieval prefers recognition; after that, production (recall, explanation, calculation).

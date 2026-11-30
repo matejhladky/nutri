@@ -292,9 +292,31 @@ below the greeting, a different one on every page open (never the same twice in 
 bundle (7 attached + 66 fetched by its downloader), resized to WebP (2.6 MB in all) in `public/admin/cats`, which
 only an admin session can load; titles from the bundle are the alt texts.
 
+## R14 — Cases without calculations, each calculation type only once ✅ (2026-11-30)
+
+Learner feedback (Lucka): the formulas still looked "the same as before". Cause: R10 retired standalone calculations,
+but a case went short only with every calculation right in one attempt and no hint — 2–6 calculations per case, so a
+38–72 % chance per attempt at 85 % per step, 0 % for the four cases whose table sits behind Nápověda; she met 11 of 12
+cases in the days right after R10. Owner: they don't need the calculations and they slow them down. Now client cases
+never ask a calculation — the numbers come worked out and only the decisions are asked (a case is ~1–4 decisions
+instead of up to 7 steps). Standalone calculations: a calculation type (formula + unit; 21 in the bank) right once
+anywhere, hint or not, retires its standalone questions; a calculation-only point (Harris-Benedict) is no longer
+scheduled. Answers saved earlier (case steps included) are re-checked from their stored responses when states are
+rebuilt (STATE_VERSION 5), so past work counts; the rebuild after deploy runs per learner in 3 queries instead of ~3
+per point (local copy, 230 points: 61 ms). No schema change. The "Vysvětli, jak spočítáš…" questions stay (oral exam:
+the method in words). Tests: per-type recording (hint, slip, given), state, cases with every calculation given,
+retirement, planner skipping a calculation-only point, server re-check + batch rebuild, browser: a case with only its
+decisions asked, reload mid-case with worked-out steps.
+Standalone calculations can be skipped without penalty: "Ukaž výpočet" (instead of "Nevím, ukaž postup") shows the
+worked solution and counts the calculation and its type as done — not an answer, the point's memory is untouched.
+Recorded as an intro event marked `shownWorked`, which the previous reducer reads harmlessly (a new event kind would
+make it fail on replay after a rollback).
+Closing two notices in quick succession (Lucka has the tempo notice open, the formula notice may follow) could lose a
+close (each save sent the whole list as last known) — saves now carry every close of the session and go one after another.
+
 ## Status
 
-All roadmap milestones (M0–M4, R1–R13) are done locally. Not done (owner decision): deployment — runbook in
+All roadmap milestones (M0–M4, R1–R14) are done locally. Not done (owner decision): deployment — runbook in
 `docs/deploy.md`; the Neon path is the one untested component. Remaining known limits: content is AI-authored and
 AI-verified (no human review); the time model is an estimate until calibrated by her own answers; Czech supplement and
 food law changed in 2024–2025 and may change again.

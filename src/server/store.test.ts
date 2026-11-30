@@ -116,6 +116,59 @@ describe("state versioning", () => {
     expect(st.v).toBe(STATE_VERSION);
     expect(st.answers).toBe(1);
   });
+  it("rebuilds every stale state at once, counts calculations answered right before they were recorded, and re-caches", async () => {
+    const { getDb } = await import("./db");
+    const { content } = await import("@/lib/content");
+    const { instantiateCase } = await import("@/content/formulas");
+    const { STATE_VERSION } = await import("@/engine/state");
+    const db = await getDb();
+    const point = content.points.find((p) => p.id === "kaz.redukce-sedava")!;
+    const kase = point.exercises.find((e) => e.type === "case")!;
+    if (kase.type !== "case") throw new Error("not a case");
+    const inst = instantiateCase(kase, 11);
+    // An answer saved before calculation types were recorded: first calculation right, second with the hint, the rest wrong.
+    const numeric = kase.steps.flatMap((st, i) => (st.type === "numeric" ? [i] : []));
+    const steps = kase.steps.map((st, i) => {
+      if (st.type !== "numeric") return { type: "dontKnow" as const };
+      const right = String((inst.steps[i] as { answer: number }).answer);
+      return i === numeric[0] ? { type: "numeric" as const, value: right } : i === numeric[1] ? { type: "numeric" as const, value: right, hint: true } : { type: "numeric" as const, value: "1" };
+    });
+    const old: StudyEvent = {
+      ...answer(point.id, 1),
+      id: "old-case-answer",
+      exerciseId: kase.id,
+      exerciseVersion: kase.version,
+      exerciseType: "case",
+      response: { type: "case", seed: 11, steps },
+    } as StudyEvent;
+    await store.addEvents("l1", [old, answer("p.other", 1), answer("p.third", 2)]);
+    const key = (i: number) => {
+      const st = kase.steps[i];
+      return st.type === "numeric" ? `${st.formula}|${st.unit}` : "";
+    };
+    expect((await store.getAllStates("l1"))[point.id].calcDone).toEqual([key(numeric[0]), key(numeric[1])].sort());
+
+    // All cached rows written by an older reducer: rebuilt in one go, with the same result, and stored again.
+    await db.query("UPDATE point_state SET state = state - 'v' - 'calcDone' WHERE learner_id = 'l1'");
+    const before = await db.query<{ point_id: string; version: number }>("SELECT point_id, version FROM point_state WHERE learner_id = 'l1'");
+    const all = await store.getAllStates("l1");
+    expect(all[point.id].calcDone).toEqual([key(numeric[0]), key(numeric[1])].sort());
+    expect(Object.values(all).every((st) => st.v === STATE_VERSION)).toBe(true);
+    const after = await db.query<{ point_id: string; version: number; v: number }>(
+      "SELECT point_id, version, (state->>'v')::int AS v FROM point_state WHERE learner_id = 'l1'",
+    );
+    for (const r of after) {
+      expect(r.v).toBe(STATE_VERSION);
+      expect(r.version).toBe(before.find((b) => b.point_id === r.point_id)!.version + 1);
+    }
+    // The client's own record wins over the derived one.
+    const recorded = { ...old, id: "new-case-answer", calcDone: ["tef|kcal"] };
+    expect(store.withCalcDone(recorded).calcDone).toEqual(["tef|kcal"]);
+    // Reworded since (newer version): still checked against today's calculation. Steps that no longer line up: nothing.
+    expect(store.withCalcDone({ ...old, exerciseVersion: kase.version - 1 }).calcDone).toEqual([key(numeric[0]), key(numeric[1])].sort());
+    const fewer = { ...old, response: { type: "case" as const, seed: 11, steps: steps.slice(0, -1) } };
+    expect(store.withCalcDone(fewer).calcDone).toBeUndefined();
+  });
 });
 
 describe("observed timing", () => {
@@ -299,6 +352,22 @@ describe("calculations: event format", () => {
     ]);
     expect(rejected).toEqual([]);
     expect(valid[0].calcOk).toBe(true);
+  });
+
+  it("accepts a calculation shown worked out, and counts its type even if the client didn't say", () => {
+    const shown = { id: "shown-worked-1", pointId: "en.bmr-mifflin", at: new Date(t0).toISOString(), kind: "intro", shownWorked: true, exerciseId: "vypocet", exerciseType: "numeric" };
+    const { valid, rejected } = store.partitionEvents([shown]);
+    expect(rejected).toEqual([]);
+    expect(valid[0].shownWorked).toBe(true);
+    expect(store.withCalcDone(valid[0]).calcDone).toEqual(["bmr-mifflin|kcal"]);
+    // A plain intro stays as it is.
+    expect(store.withCalcDone({ ...valid[0], shownWorked: undefined }).calcDone).toBeUndefined();
+  });
+
+  it("keeps the calculation types answered right", () => {
+    const { valid, rejected } = store.partitionEvents([{ ...answer("en.bmr-mifflin", 1), exerciseType: "numeric", calcDone: ["bmr-mifflin|kcal"] }]);
+    expect(rejected).toEqual([]);
+    expect(valid[0].calcDone).toEqual(["bmr-mifflin|kcal"]);
   });
 });
 

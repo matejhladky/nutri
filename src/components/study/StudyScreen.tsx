@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useStudy } from "@/client/store";
 import { loadSession, newSeed, saveSession, uuid, type StoredSession, type StudyMode } from "@/client/session";
-import { caseCalcOk } from "@/engine/calc";
+import { calcDoneIn, calcKey, caseCalcOk, masteredCalcs } from "@/engine/calc";
 import { dailyPlan, heldBackInTopic, nextCard, pickExercise, REVIEW_DAYS, type NextCard, type SessionItem } from "@/engine/planner";
 import { dayKey } from "@/engine/time";
 import { topicsById, withoutReported } from "@/lib/content";
@@ -75,7 +75,7 @@ export function StudyScreen({ mode, beyondGoal }: { mode: StudyMode; beyondGoal:
     record({ id: uuid(), pointId: point.id, at: new Date().toISOString(), kind: "intro", skippedIntro: skipped || undefined });
     if (skipped) {
       // Ask right away instead of after the usual gap.
-      const ex = pickExercise(point.exercises, undefined);
+      const ex = pickExercise(point.exercises, undefined, masteredCalcs(getStates()));
       setScreen({
         done: null,
         session: {
@@ -108,8 +108,26 @@ export function StudyScreen({ mode, beyondGoal }: { mode: StudyMode; beyondGoal:
     if (!point || !current || current.answer) return; // a card is graded at most once, also after a reload
     const eventId = uuid();
     const exercise = point.exercises.find((e) => e.id === a.exerciseId);
-    const answer = { eventId, response: a.response, evaluation: a.evaluation, hintUsed: a.hintUsed };
+    const answer = { eventId, response: a.response, evaluation: a.evaluation, hintUsed: a.hintUsed, ...(a.skipped ? { skipped: true as const } : {}) };
     commit({ ...session, current: { ...current, answer, caseSteps: a.caseSteps ?? current.caseSteps } });
+    if (a.skipped) {
+      // "Ukaž výpočet": the calculation and its type are done; not an answer, so the point's memory is untouched.
+      record({
+        id: eventId,
+        pointId: point.id,
+        at: new Date().toISOString(),
+        kind: "intro",
+        shownWorked: true,
+        exerciseId: a.exerciseId,
+        exerciseVersion: a.exerciseVersion,
+        exerciseType: exercise?.type,
+        durationMs: a.durationMs,
+        calcDone: exercise?.type === "numeric" ? [calcKey(exercise)] : undefined,
+      });
+      return;
+    }
+    // Calculation types she got right here: done everywhere from now on (src/engine/calc.ts).
+    const calcDone = exercise ? calcDoneIn(exercise, a.response) : [];
     record({
       id: eventId,
       pointId: point.id,
@@ -127,6 +145,7 @@ export function StudyScreen({ mode, beyondGoal }: { mode: StudyMode; beyondGoal:
       extra: plan.goalReached || undefined,
       // A case whose calculations were all right: they are mastered — later runs repeat only the decisions.
       calcOk: (a.response.type === "case" && exercise && caseCalcOk(exercise, a.response.steps, a.evaluation)) || undefined,
+      calcDone: calcDone.length ? calcDone : undefined,
     });
   };
 

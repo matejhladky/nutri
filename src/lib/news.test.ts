@@ -22,6 +22,14 @@ describe("news notices", () => {
     expect(pendingNews(list, [], null)).toBeNull();
   });
 
+  it("Lucka with nothing closed: her tempo notice, then the formula notice, then nothing", () => {
+    const l1 = newsFor("l1");
+    const since = "2026-11-24T18:00:00Z";
+    expect(pendingNews(l1, [], since)?.id).toBe("2026-11-29-tempo");
+    expect(pendingNews(l1, ["2026-11-29-tempo"], since)?.id).toBe("2026-11-25-vzorce");
+    expect(pendingNews(l1, ["2026-11-29-tempo", "2026-11-25-vzorce"], since)).toBeNull();
+  });
+
   it("has unique ids and real dates", () => {
     expect(new Set(NEWS.map((n) => n.id)).size).toBe(NEWS.length);
     for (const n of NEWS) expect(n.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);

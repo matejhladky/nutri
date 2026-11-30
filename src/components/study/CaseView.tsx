@@ -3,12 +3,10 @@
  * Model client case: the client card stays on top, steps are worked through one at a time with immediate feedback
  * (a numeric step shows the correct value and working, which later steps then build on). The whole case is recorded
  * as ONE answer at the end, graded from the step outcomes (src/engine/evaluate.ts).
- * A case whose calculations are already mastered repeats "short": calculation steps appear worked out (given) and only
- * the decisions are asked and graded (src/engine/calc.ts).
+ * Calculation steps always appear worked out ("given", not graded): only the decisions are asked (src/engine/calc.ts).
  */
 import { useMemo, useState } from "react";
-import { useStudy } from "@/client/store";
-import { caseIsShort } from "@/engine/calc";
+import { givenSteps } from "@/engine/calc";
 import type { CaseExercise, CaseStep } from "@/content/schema";
 import { fmt, formulas, instantiateCase, type CaseStepInstance } from "@/content/formulas";
 import { evaluateCaseStep } from "@/engine/evaluate";
@@ -32,15 +30,15 @@ const givenMarker = "bg-cream text-faint ring-1 ring-line-strong";
 export function CaseView(props: ExerciseProps & { exercise: CaseExercise }) {
   const { exercise, point, seed, onNext } = props;
   const { record } = useRecorder(props);
-  const { states } = useStudy();
   const inst = useMemo(() => instantiateCase(exercise, seed), [exercise, seed]);
   const total = exercise.steps.length;
-  // Decided once per card: recording this very case changes the state.
-  const [short] = useState(() => !props.restored && caseIsShort(exercise, states.get(point.id)));
-  /** In a short case, calculation steps from `from` on are filled in as given until the next step to decide. */
+  // A finished case restored after a reload keeps its recorded steps as they were.
+  const given = useMemo(() => (props.restored ? exercise.steps.map(() => false) : givenSteps(exercise)), [exercise, props.restored]);
+  const givenCount = given.filter(Boolean).length;
+  /** Worked-out steps from the current one on are filled in until the next step that is asked. */
   const withGiven = (list: Done[]): Done[] => {
     const out = [...list];
-    for (let i = out.length; short && i < total; i++) {
+    for (let i = out.length; i < total && given[i]; i++) {
       const step = exercise.steps[i];
       const si = inst.steps[i];
       if (step.type !== "numeric" || si.type !== "numeric") break;
@@ -52,7 +50,7 @@ export function CaseView(props: ExerciseProps & { exercise: CaseExercise }) {
   const [done, setDone] = useState<Done[]>(() => withGiven(props.caseSteps ?? []));
   const [result, setResult] = useState<Evaluation | null>(props.restored?.evaluation ?? null);
   const idx = done.length;
-  const askedTotal = short ? exercise.steps.filter((s) => s.type !== "numeric").length : total;
+  const askedTotal = total - givenCount;
   const askedDone = done.filter((d) => d.response.type !== "given").length;
 
   const finishStep = (d: Done) => {
@@ -70,7 +68,7 @@ export function CaseView(props: ExerciseProps & { exercise: CaseExercise }) {
         <Reading className="!text-[16.5px] whitespace-pre-line">{inst.prompt}</Reading>
       </div>
 
-      {short && !result && <p className="text-[14.5px] text-muted">Výpočty už máš zvládnuté – čísla jsou spočítaná, zbývá rozhodnout.</p>}
+      {givenCount > 0 && !result && <p className="text-[14.5px] text-muted">Čísla máš spočítaná – stačí rozhodnout.</p>}
 
       {done.length > 0 && (
         <ol className="flex flex-col gap-2" aria-label="Hotové kroky">

@@ -18,6 +18,8 @@ export type AnswerRecord = {
   durationMs: number;
   /** Client case: all finished steps, saved together with the answer. */
   caseSteps?: CaseStepDone[];
+  /** A calculation shown worked out at her request: not an answer, no grade (StudyEvent.shownWorked). */
+  skipped?: true;
 };
 
 export type ExerciseProps = {
@@ -39,7 +41,7 @@ export function useRecorder(props: ExerciseProps) {
   const [hintUsed, setHintUsed] = useState(props.restored?.hintUsed ?? false);
   /** One answer per card: a double tap or a restored card can never grade twice. */
   const recorded = useRef(!!props.restored);
-  const record = (response: Response, evaluation?: Evaluation, extra?: Pick<AnswerRecord, "caseSteps">) => {
+  const record = (response: Response, evaluation?: Evaluation, extra?: Pick<AnswerRecord, "caseSteps" | "skipped">) => {
     const ev = evaluation ?? evaluate(props.exercise, response, { hintUsed });
     if (recorded.current) return ev;
     recorded.current = true;

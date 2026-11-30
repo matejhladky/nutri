@@ -280,6 +280,21 @@ describe("nextCard", () => {
     expect(nextCard(input(pts, states, { session }))).toMatchObject({ kind: "exercise", pointId: "a1", reason: "review" });
   });
 
+  it("a point with nothing but a calculation of a type she has got right is not scheduled any more", () => {
+    const calc: Exercise = { id: "e1", version: 1, type: "numeric", prompt: "Spočítej", formula: "bmr-harris", params: {}, unit: "kcal", tolerance: { abs: 10 }, decimals: 0 };
+    const pts = [pt("harris", "A", 0, { exercises: [calc] }), pt("kaz", "B", 0, { criteria: ["2f"] })];
+    const past = new Date(NOW.getTime() - 86400_000 * 3);
+    // Got it wrong: it comes back (its relearning step is due) while the type is not mastered …
+    const base = [intro("harris", past), ans("harris", past, Grade.Again), intro("kaz", past)];
+    expect(dailyPlan(input(pts, withEvents(base))).learningDue).toBe(2); // + the first retrieval of "kaz"
+    expect(nextCard(input(pts, withEvents(base), { session: [{ pointId: "kaz", kind: "exercise", isNew: false }] }))).toMatchObject({ pointId: "harris", exerciseId: "e1" });
+    // … but not once she got Harris-Benedict right anywhere (here: in a case of another point).
+    const done = withEvents([...base, { ...ans("kaz", past, Grade.Good), calcDone: ["bmr-harris|kcal"] }]);
+    expect(dailyPlan(input(pts, done)).learningDue).toBe(0); // "kaz" was answered too
+    expect(nextCard(input(pts, done))).not.toMatchObject({ pointId: "harris" });
+    expect(nextCard(input(pts, done, { mode: { kind: "topic", topicId: "A" } }))).not.toMatchObject({ pointId: "harris" });
+  });
+
   it("stops at the daily goal and continues when asked", () => {
     const pts = Array.from({ length: 30 }, (_, i) => pt(`a${i}`, "A", i));
     // introduce today exactly the paced target

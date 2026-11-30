@@ -157,17 +157,20 @@ function NumericView(props: Props & { exercise: NumericExercise }) {
   const inst = useMemo(() => instantiate(exercise, seed), [exercise, seed]);
   const [value, setValue] = useState(props.restored?.response.type === "numeric" ? props.restored.response.value : "");
   const [result, setResult] = useState<Evaluation | null>(props.restored?.evaluation ?? null);
+  const [skipped, setSkipped] = useState(!!props.restored?.skipped);
 
   const submit = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (result || !value.trim()) return;
     setResult(record({ type: "numeric", value, seed }));
   };
-  const dontKnow = () => {
+  // No penalty: she sees the worked solution, and this calculation (its type) is done — a skip, not a wrong answer.
+  const showWorked = () => {
     if (result) return;
-    const ev = evaluate(exercise, { type: "dontKnow" });
-    record({ type: "dontKnow" }, ev);
-    setResult({ ...ev, expected: inst.answer, steps: inst.steps });
+    const ev = { ...evaluate(exercise, { type: "dontKnow" }), expected: inst.answer, steps: inst.steps };
+    record({ type: "dontKnow" }, ev, { skipped: true });
+    setSkipped(true);
+    setResult(ev);
   };
 
   return (
@@ -179,8 +182,8 @@ function NumericView(props: Props & { exercise: NumericExercise }) {
           <NumberInput value={value} onChange={setValue} unit={exercise.unit} />
           <HintButton hint={exercise.hint} shown={hintUsed} onShow={() => setHintUsed(true)} />
           <ActionBar>
-            <Button variant="ghost" size="lg" onClick={dontKnow}>
-              Nevím, ukaž postup
+            <Button variant="ghost" size="lg" onClick={showWorked}>
+              Ukaž výpočet
             </Button>
             <Button size="lg" type="submit" className="flex-1 md:flex-none md:min-w-40" disabled={!value.trim()} kbd="↵">
               Zkontrolovat
@@ -189,11 +192,20 @@ function NumericView(props: Props & { exercise: NumericExercise }) {
         </form>
       )}
       {result && (
-        <FeedbackFooter point={point} exerciseId={exercise.id} onNext={onNext} showExplanation={props.reason === "new" || result.outcome !== "correct"}>
-          <VerdictBadge verdict={result.outcome} />
+        <FeedbackFooter
+          point={point}
+          exerciseId={exercise.id}
+          onNext={onNext}
+          showExplanation={!skipped && (props.reason === "new" || result.outcome !== "correct")}
+        >
+          {skipped ? (
+            <p className="text-[15.5px] text-muted">Tady je výpočet. Počítat ho už nemusíš – znova ti nepřijde.</p>
+          ) : (
+            <VerdictBadge verdict={result.outcome} />
+          )}
           <Worked
             answer={`${fmt(result.expected ?? inst.answer, exercise.decimals)} ${exercise.unit}`}
-            mine={result.outcome !== "unknown" ? value : null}
+            mine={!skipped && result.outcome !== "unknown" ? value : null}
             steps={result.steps ?? inst.steps}
           />
         </FeedbackFooter>

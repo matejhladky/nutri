@@ -109,6 +109,20 @@ case also `calcOk` = every calculation step right). A solved calculation gives w
 solved case repeats "short": calculation steps appear worked out (`{type: "given"}`, not graded) and only the decisions
 are asked; the planner budgets it at the asked share of a case. STATE_VERSION 4.
 
+**Cases without calculations, each calculation type only once** (2026-11-30; learner: "the formulas are still there,
+same as before"): a case counted as mastered only with EVERY calculation right in one go, so one slip (or a look at
+Nápověda) brought the whole BMR → NEAT → TDEE → macros chain back. Now client cases never ask a calculation: every
+calculation step comes worked out (`givenSteps`), only the decisions are asked and graded, and the planner budgets a
+case at its decisions' share. Standalone calculations: the unit is the calculation type (`calcKey` = formula + unit,
+21 in the bank) — right once anywhere, hint or not, and its standalone questions retire (`isRetired`); a point with
+nothing but retired calculations is not scheduled (`nothingToAsk`; en.bmr-harris). Answers record the types they got
+right (`StudyEvent.calcDone`, `calcDoneIn`); `PointState.calcDone` collects them per point, `masteredCalcs` over all
+points. "Ukaž výpočet" on a standalone calculation shows it worked out with no penalty: an intro event marked
+`shownWorked` (not an answer: no grade, card untouched; an older reducer ignores it, so a rollback stays safe) that
+retires the exercise and its type. Answers saved before this (incl. case steps) are re-checked on the server when states are rebuilt
+(`withCalcDone`: the saved response against today's calculation, same seed). STATE_VERSION 5; stale states are
+rebuilt per learner in one go (3 queries) instead of point by point. No schema change.
+
 **Client cases** (`CaseView.tsx`, `instantiateCase`): numeric steps take formula inputs from the client params or from
 earlier steps' *correct, displayed* results, so one slip doesn't spoil the rest and later prompts can say "BMR = {bmr}".
 The case is recorded as one answer; each repetition is a new seed = a new client with the same procedure.
@@ -211,4 +225,5 @@ until reviewed.
 | 2026-11-22 | Client cases as one exercise type with chained steps, graded as a whole, scheduled per point | practical exam = flows, not single facts; reuses the 4 step UIs |
 | 2026-11-29 | Topic practice: key points first while any key point is unmet | a learner studying whole topics (incl. supplementary) left three written-test criteria near zero; simulated: all key points by Monday instead of a few never |
 | 2026-11-29 | Personal notices (`learners`, live numbers) linking to her own "Jak na to do pátku" page (`/jak-na-to`, `src/lib/guide.ts`; in the sidebar / bottom bar until the exam) + activity tracking + admin profile preview | tell each learner what her data shows; let the admin see what she sees and whether she read it |
+| 2026-11-30 | Cases never ask calculations (worked out, decisions only); standalone calculations retire per type (formula + unit) after one right answer anywhere; past answers re-checked on rebuild; batch rebuild of stale states | whole-case all-or-nothing kept a calculation chain coming back after one slip; learner and owner: the calculations aren't needed and slow them down |
 | 2026-11-29 | One review day before the exam instead of two (`REVIEW_DAYS` = 1): new material until Wednesday for a Friday exam | simulation: ~1 key point of recall for ~15–25 more supplementary points remembered |

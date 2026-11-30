@@ -8,7 +8,7 @@ import { dayKey } from "./time";
 import { Grade, type PointState, type StudyEvent } from "./types";
 
 /** Bump when PointState's shape or the reducer's logic changes: cached states are then rebuilt from events. */
-export const STATE_VERSION = 4;
+export const STATE_VERSION = 5; // 5: calcDone (calculation types got right)
 
 export function emptyState(pointId: string): PointState {
   return {
@@ -22,6 +22,7 @@ export function emptyState(pointId: string): PointState {
     lastExerciseId: null,
     exerciseCounts: {},
     solved: {},
+    calcDone: [],
     recent: [],
     failDay: null,
     failsThatDay: 0,
@@ -43,6 +44,13 @@ export function applyEvent(
   st.v = STATE_VERSION;
   if (ev.kind === "intro") {
     st.introducedAt ??= ev.at;
+    // A calculation shown worked out at her request: done (not asked again), but not an answer — no grade, no review.
+    if (ev.shownWorked && ev.exerciseId) {
+      st.lastExerciseId = ev.exerciseId;
+      st.exerciseCounts[ev.exerciseId] = (st.exerciseCounts[ev.exerciseId] ?? 0) + 1;
+      st.solved = { ...st.solved, [ev.exerciseId]: (st.solved?.[ev.exerciseId] ?? 0) + 1 };
+    }
+    if (ev.shownWorked && ev.calcDone?.length) st.calcDone = [...new Set([...(st.calcDone ?? []), ...ev.calcDone])].sort();
     return st;
   }
 
@@ -59,6 +67,7 @@ export function applyEvent(
     st.exerciseCounts[ev.exerciseId] = (st.exerciseCounts[ev.exerciseId] ?? 0) + 1;
     if (ev.outcome === "correct" || ev.calcOk) st.solved = { ...st.solved, [ev.exerciseId]: (st.solved?.[ev.exerciseId] ?? 0) + 1 };
   }
+  if (ev.calcDone?.length) st.calcDone = [...new Set([...(st.calcDone ?? []), ...ev.calcDone])].sort();
   st.recent = [...st.recent, ev.outcome].slice(-5);
   st.lastGrade = ev.grade;
   if (ev.grade === Grade.Good && ev.exerciseType && ev.exerciseType !== "choice") st.productionGood = (st.productionGood ?? 0) + 1;

@@ -7,6 +7,8 @@ import { z } from "zod";
 import { getDb, type Db } from "./db";
 import { getScheduler, type Scheduler } from "@/engine/scheduler";
 import { replay, STATE_VERSION } from "@/engine/state";
+import { calcDoneIn, calcKey } from "@/engine/calc";
+import { pointsById } from "@/lib/content";
 import { dayDiff, dayKey } from "@/engine/time";
 import type { PointState, StudyEvent } from "@/engine/types";
 import type { Timing } from "@/engine/planner";
@@ -43,6 +45,7 @@ export const EventSchema = z.object({
   at: z.iso.datetime(),
   kind: z.enum(["intro", "answer"]),
   skippedIntro: z.boolean().optional(),
+  shownWorked: z.boolean().optional(),
   exerciseId: z.string().max(80).optional(),
   exerciseVersion: z.number().int().optional(),
   exerciseType: z.enum(["choice", "reveal", "explain", "numeric", "case"]).optional(),
@@ -53,6 +56,7 @@ export const EventSchema = z.object({
   durationMs: z.number().int().nonnegative().max(86_400_000).optional(),
   extra: z.boolean().optional(),
   calcOk: z.boolean().optional(),
+  calcDone: z.array(z.string().min(1).max(60)).max(12).optional(),
 }).refine((e) => e.kind !== "answer" || (e.grade !== undefined && e.outcome !== undefined), {
   // replay() cannot apply an answer without a grade — such an event must never reach the log.
   message: "answer event needs grade and outcome",
@@ -86,21 +90,60 @@ export const SettingsSchema = z.object({
 export type Settings = z.infer<typeof SettingsSchema>;
 export const DEFAULT_SETTINGS: Settings = { dailyMinutes: 45, seenNews: [] };
 
+/**
+ * The calculation types an answer got right (`calcDone`), for answers saved before the client recorded them: derived
+ * from the saved response, checked against TODAY's calculation (same seed → same client). An exercise reworded since
+ * still counts; one whose calculation changed can only fail the check, and a case whose steps no longer line up, or
+ * an exercise that is gone, counts as nothing done — never an error.
+ */
+export function withCalcDone(ev: StudyEvent): StudyEvent {
+  if (ev.calcDone || !ev.exerciseId || (ev.kind === "intro" && !ev.shownWorked)) return ev;
+  const ex = pointsById.get(ev.pointId)?.exercises.find((e) => e.id === ev.exerciseId);
+  // A calculation shown worked out ("Ukaž výpočet") counts as its type done.
+  if (ev.kind === "intro") return ex?.type === "numeric" ? { ...ev, calcDone: [calcKey(ex)] } : ev;
+  if (!ev.response || (ev.response.type !== "numeric" && ev.response.type !== "case")) return ev;
+  if (!ex || (ex.type === "case" && ev.response.type === "case" && ev.response.steps.length !== ex.steps.length)) return ev;
+  try {
+    const done = calcDoneIn(ex, ev.response);
+    return done.length ? { ...ev, calcDone: done } : ev;
+  } catch {
+    return ev;
+  }
+}
+const eventsOf = (rows: { payload: StudyEvent }[]) => rows.map((r) => withCalcDone(r.payload));
+
 export async function getAllStates(learner: LearnerId): Promise<Record<string, PointState>> {
   const db = await getDb();
-  const rows = await db.query<{ point_id: string; state: PointState }>("SELECT point_id, state FROM point_state WHERE learner_id = $1", [
-    learner,
-  ]);
+  const rows = await db.query<{ point_id: string; state: PointState; version: number }>(
+    "SELECT point_id, state, version FROM point_state WHERE learner_id = $1",
+    [learner],
+  );
   const out: Record<string, PointState> = {};
-  let s: Scheduler | null = null;
+  const stale: { point_id: string; version: number }[] = [];
   for (const r of rows) {
     if (r.state.v === STATE_VERSION) out[r.point_id] = r.state;
-    else {
-      // Produced by an older reducer: rebuild from the event log (the source of truth) and re-cache.
-      s ??= await getScheduler();
-      const st = await rebuildPoint(db, s, learner, r.point_id);
-      if (st) out[r.point_id] = st;
-    }
+    else stale.push(r);
+  }
+  if (!stale.length) return out;
+  // Produced by an older reducer (after a deploy: usually all of them): rebuild from the event log, the source of
+  // truth, in one go — one read of the events and one write — instead of point by point. A row is re-cached only if
+  // its version is still the one read above (the check of rebuildPoint): a row another request wrote meanwhile
+  // already holds a newer state and is left alone.
+  const ids = stale.map((r) => r.point_id);
+  const evs = await db.query<{ payload: StudyEvent }>("SELECT payload FROM events WHERE learner_id = $1 AND point_id = ANY($2)", [learner, ids]);
+  const replayed = replay(eventsOf(evs), await getScheduler());
+  const fresh = stale.flatMap((r) => {
+    const st = replayed.get(r.point_id);
+    return st ? [{ point_id: r.point_id, version: r.version, state: st }] : [];
+  });
+  for (const f of fresh) out[f.point_id] = f.state;
+  if (fresh.length) {
+    await db.query(
+      `UPDATE point_state AS p SET state = u.state, version = p.version + 1, updated_at = now()
+       FROM jsonb_to_recordset($2::jsonb) AS u(point_id text, version integer, state jsonb)
+       WHERE p.learner_id = $1 AND p.point_id = u.point_id AND p.version = u.version`,
+      [learner, JSON.stringify(fresh)],
+    );
   }
   return out;
 }
@@ -142,10 +185,7 @@ export async function rebuildPoint(db: Db, s: Scheduler, learner: LearnerId, poi
       learner,
       pointId,
     ]);
-    const st = replay(
-      rows.map((r) => r.payload),
-      s,
-    ).get(pointId);
+    const st = replay(eventsOf(rows), s).get(pointId);
     if (!st) return undefined;
     const json = JSON.stringify(st);
     const written = cur.length
@@ -318,10 +358,7 @@ export async function readStates(learner: LearnerId, db: Db): Promise<Record<str
   }
   if (stale.length) {
     const evs = await db.query<{ payload: StudyEvent }>("SELECT payload FROM events WHERE learner_id = $1 AND point_id = ANY($2)", [learner, stale]);
-    const replayed = replay(
-      evs.map((e) => e.payload),
-      await getScheduler(),
-    );
+    const replayed = replay(eventsOf(evs), await getScheduler());
     for (const id of stale) {
       const st = replayed.get(id);
       if (st) out[id] = st;

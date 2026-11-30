@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useStudy } from "@/client/store";
 import { dailyPlan, REVIEW_DAYS } from "@/engine/planner";
 import { pointStatus } from "@/engine/state";
@@ -34,11 +34,17 @@ export function TodayView() {
   const [dismissed, setDismissed] = useState<string[]>([]);
   const since = useMemo(() => startedAt(states), [states]);
   const news = pendingNews(newsFor(learner.id), [...(settings.seenNews ?? []), ...dismissed], since);
+  // Closing one notice shows the next waiting one at once, so two closes can follow each other within a second. Each
+  // save carries every notice closed so far and waits for the previous one: a later save can never drop an earlier close.
+  const savingNews = useRef<Promise<unknown>>(Promise.resolve());
   const dismissNews = () => {
     if (!news) return;
-    setDismissed((d) => [...d, news.id]);
+    const closed = [...dismissed, news.id];
+    setDismissed(closed);
     track("news-dismissed", news.id);
-    void saveSettings({ seenNews: [...(settings.seenNews ?? []), news.id] }).catch(() => {});
+    savingNews.current = savingNews.current
+      .then(() => saveSettings({ seenNews: [...new Set([...(settings.seenNews ?? []), ...closed])] }))
+      .catch(() => {});
   };
   const now = useMemo(() => new Date(), []);
   const newsCtx = useMemo(

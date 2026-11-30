@@ -60,6 +60,12 @@ export type StudyEvent = {
   kind: "intro" | "answer";
   /** intro: learner pressed "Už to znám" */
   skippedIntro?: boolean;
+  /**
+   * intro: she chose to see a standalone calculation (`exerciseId`) worked out instead of calculating it ("Ukaž
+   * výpočet"). The exercise and its calculation type count as done; the point's memory (card, answers, status) is
+   * untouched — it is not an answer. Recorded as an intro so that an older reducer reads it harmlessly (rollback).
+   */
+  shownWorked?: boolean;
   exerciseId?: string;
   exerciseVersion?: number;
   /** choice | reveal | explain | numeric | case — lets the state tell recognition from production evidence. */
@@ -73,6 +79,11 @@ export type StudyEvent = {
   extra?: boolean;
   /** case answer: every calculation step was answered correctly (the case's calculations are mastered). */
   calcOk?: boolean;
+  /**
+   * Calculation types answered right in this answer ("bmr-mifflin|kcal"; src/engine/calc.ts calcDoneIn). Set by the
+   * client; for older events the server derives it from the saved response when replaying.
+   */
+  calcDone?: string[];
 };
 
 export type PointState = {
@@ -90,6 +101,8 @@ export type PointState = {
    * calculation is not asked again while the point has other questions; a solved case repeats only its decisions.
    */
   solved?: Record<string, number>;
+  /** Calculation types she got right at least once in this point's exercises (sorted; see src/engine/calc.ts). */
+  calcDone?: string[];
   /** Most recent outcomes, newest last (max 5). */
   recent: Outcome[];
   /** Study day (YYYY-MM-DD) of the latest failure and how many failures happened that day. */

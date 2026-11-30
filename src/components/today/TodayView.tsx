@@ -5,10 +5,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { useStudy } from "@/client/store";
 import { dailyPlan, REVIEW_DAYS } from "@/engine/planner";
 import { pointStatus } from "@/engine/state";
-import { recentDays } from "@/components/Activity";
 import { Icon } from "@/components/ui";
 import { ExamPath, KnowledgeMap } from "@/components/TodayVisuals";
-import { buddyLine, type BuddyTone } from "@/lib/buddy";
 import { NewsCard } from "@/components/NewsCard";
 import { newsContext, newsFor, pendingNews, startedAt } from "@/lib/news";
 import { dayKey } from "@/engine/time";
@@ -18,18 +16,13 @@ import { pickQuote } from "@/lib/quotes";
 const noSubscribe = () => () => {};
 const clock = (iso: string) => new Date(iso).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Prague" });
 
-/** Circle behind the emoji: honey when she leads, green when you do, outlined when level. */
-const TONE: Record<BuddyTone, string> = {
-  behind: "bg-amber-50",
-  ahead: "bg-sage-100",
-  both: "bg-sage-100",
-  even: "border-[1.5px] border-line-strong",
-};
-
-/** Dnes: greeting, notice, today's plan, comparison line, exam path and knowledge map. Also the admin profile preview. */
+/**
+ * Dnes: greeting, notice, today's plan, exam path and knowledge map. Also the admin profile preview.
+ * The comparison line with the other learner (src/lib/buddy.ts buddyLine) is off for the last week before the exam.
+ */
 export function TodayView() {
   const router = useRouter();
-  const { learner, states, settings, saveSettings, points, todayCards, answersByDay, extraToday, buddy, pending, syncError, retrievability, timing, track } = useStudy();
+  const { learner, states, settings, saveSettings, points, todayCards, answersByDay, buddy, pending, syncError, retrievability, timing, track } = useStudy();
   // Newest notice she hasn't dismissed (and announced after she started); hidden at once on dismiss, saved to settings.
   const [dismissed, setDismissed] = useState<string[]>([]);
   const since = useMemo(() => startedAt(states), [states]);
@@ -85,14 +78,6 @@ export function TodayView() {
       : `Asi ${minutes} minut`;
   // Share of today's plan done, in planned minutes (an estimate — shown as a bar, never as a number).
   const progress = plan.goalReached ? 1 : Math.min(0.97, plan.doneMinutes / Math.max(1, plan.doneMinutes + plan.estimatedMinutes));
-
-  const line = buddy
-    ? buddyLine(
-        { answers: todayCards, extra: extraToday, planDone: plan.goalReached, days7: recentDays(answersByDay, now, 7).filter((d) => d.answers > 0).length },
-        buddy,
-        now,
-      )
-    : null;
 
   const answered = started ? (
     <>
@@ -181,18 +166,6 @@ export function TodayView() {
           </button>
         )}
       </section>
-
-      {line && (
-        <p data-testid="buddy" className="mt-3 flex items-center gap-2.5 px-0.5 text-[15px] leading-snug lg:mt-3.5 lg:px-1 lg:text-[15.5px]">
-          <span aria-hidden className={`flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full text-[16px] leading-none ${TONE[line.tone]}`}>
-            {line.emoji}
-          </span>
-          <span>
-            <span className={line.tone === "both" ? "font-medium text-sage-700" : undefined}>{line.line1}</span>{" "}
-            <span className="text-muted">{line.line2}</span>
-          </span>
-        </p>
-      )}
 
       {!examDay && (
         <div className="mt-7 border-t border-line pt-4 lg:mt-9 lg:pt-5">

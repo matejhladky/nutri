@@ -480,12 +480,11 @@ test("each learner has her own greeting, exam date, settings and progress", asyn
   // Each counts down to her own exam (5. 12. vs 10. 12.: five days apart).
   const daysLeft = async (p: Page) => Number((await p.locator("#cesta").textContent())?.match(/Do zkoušky zbýv\S+ (\d+)/)?.[1]);
   expect((await daysLeft(b)) - (await daysLeft(a))).toBe(5);
-  // The comparison line is about the other one: Lucka reads about Danča and vice versa, never about herself.
-  await expect(a.getByTestId("buddy")).toBeVisible();
-  await expect(b.getByTestId("buddy")).toBeVisible();
-  await expect(a.getByTestId("buddy")).not.toContainText("Lucka");
-  await expect(b.getByTestId("buddy")).not.toContainText("Danča");
-  // Only aggregate numbers of the other learner reach the client.
+  // No comparison line with the other learner on Dnes (off for the last week before the exam).
+  await expect(a.getByText("Plán na dnešek")).toBeVisible();
+  await expect(a.getByTestId("buddy")).toHaveCount(0);
+  await expect(b.getByTestId("buddy")).toHaveCount(0);
+  // Only aggregate numbers of the other learner reach the client (her notice can mention her).
   const buddyOfA = ((await (await a.request.get("/api/state", AS_L1)).json()) as { buddy: Record<string, unknown> }).buddy;
   expect(Object.keys(buddyOfA).sort()).toEqual(["answers", "days7", "extra", "label", "labelWith", "planDone", "week"]);
   expect(buddyOfA.label).toBe("Danča");

@@ -311,6 +311,9 @@ Standalone calculations can be skipped without penalty: "Ukaž výpočet" (inste
 worked solution and counts the calculation and its type as done — not an answer, the point's memory is untouched.
 Recorded as an intro event marked `shownWorked`, which the previous reducer reads harmlessly (a new event kind would
 make it fail on replay after a rollback).
+Comparison line with the other learner removed from Dnes for the last week before the exam (owner: not good for
+the final days). `buddyLine` stays in `src/lib/buddy.ts`; the other learner's aggregate numbers still reach the
+client for Lucka's tempo notice.
 Closing two notices in quick succession (Lucka has the tempo notice open, the formula notice may follow) could lose a
 close (each save sent the whole list as last known) — saves now carry every close of the session and go one after another.
 

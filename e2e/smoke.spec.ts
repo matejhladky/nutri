@@ -779,7 +779,10 @@ async function resetNotices(page: Page, as: typeof AS_L1) {
   const old = { id: `news-intro-${as.headers["x-nutri-learner"]}-${Date.now()}`, pointId: "uv.poradce-temata", at: "2026-11-20T10:00:00.000Z", kind: "intro" };
   expect((await page.request.post("/api/events", { ...as, data: { events: [old] } })).ok()).toBe(true);
   expect((await page.request.post("/api/settings", { ...as, data: { seenNews: [] } })).ok()).toBe(true);
+  // The Thursday tips (newest) are closed here; they have their own test below.
+  expect((await page.request.post("/api/settings", { ...as, data: { seenNews: [THURSDAY_TIP[as.headers["x-nutri-learner"]]] } })).ok()).toBe(true);
 }
+const THURSDAY_TIP: Record<string, string> = { l1: "2026-12-03-tip-l1", l2: "2026-12-03-tip-l2" };
 const seenNews = async (page: Page, as: typeof AS_L1) =>
   ((await (await page.request.get("/api/state", as)).json()) as { settings: { seenNews: string[] } }).settings.seenNews;
 
@@ -910,6 +913,34 @@ test("closing two notices right after each other keeps both closed", async ({ pa
   await page.reload();
   await expect(page.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
   await expect(page.getByText("Novinka")).toHaveCount(0);
+});
+
+test("the Thursday tip: each learner gets hers, either answer closes it for good", async ({ page, browser }) => {
+  await login(page);
+  await resetNotices(page, AS_L1);
+  expect((await page.request.post("/api/settings", { ...AS_L1, data: { seenNews: [] } })).ok()).toBe(true);
+  await page.reload();
+  const tip = page.getByRole("region", { name: "Tip na čtvrtek" });
+  await expect(tip).toContainText("Lidské tělo, Minerální látky a Potraviny");
+  await expect(tip.getByRole("button", { name: "Rozkaz!" })).toBeVisible();
+  await tip.getByRole("button", { name: "Starej se o sebe" }).click();
+  await expect(tip).toHaveCount(0);
+  await expect.poll(() => seenNews(page, AS_L1)).toContain("2026-12-03-tip-l1");
+  // Her older notice comes next, as before.
+  await expect(page.getByRole("region", { name: /to chce přidat$/ })).toBeVisible();
+
+  const danca = await browser.newPage();
+  await login(danca, PASS_2);
+  await resetNotices(danca, AS_L2);
+  expect((await danca.request.post("/api/settings", { ...AS_L2, data: { seenNews: [] } })).ok()).toBe(true);
+  await danca.reload();
+  const hers = danca.getByRole("region", { name: "Tip na čtvrtek" });
+  await expect(hers).toContainText("Minerální látky a pak Potraviny");
+  await expect(hers).not.toContainText("Lidské tělo");
+  await hers.getByRole("button", { name: "Rozkaz!" }).click();
+  await expect(hers).toHaveCount(0);
+  await expect.poll(() => seenNews(danca, AS_L2)).toContain("2026-12-03-tip-l2");
+  await danca.close();
 });
 
 // ---------- Admin greeter ----------

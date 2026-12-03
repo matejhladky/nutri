@@ -342,9 +342,24 @@ the ✓ on her biggest days; now the goal ends at the planned minutes and the re
 (2) Extra (B) points are chosen by the coverage of all key + extra points of their criterion instead of chapter order
 (see `docs/architecture.md`, planner step 3; simulated before implementing).
 
+## R17 — Learner analysis from a production backup; Thursday tips ✅ (2026-12-03)
+
+`pnpm analyze backups/nutri-….json [--sim]` replays the production event log with the app's engine (it matched the
+cached states exactly) and reports per learner: answers per study day, FSRS-predicted vs. actual recall per exercise
+type, key/extra points met, coverage and predicted recall per written-exam criterion, struggling points, accuracy per
+topic; `--sim` compares study options for the days left. Findings on 2026-12-03: on multiple choice (the written-exam
+format) the predictions hold (Lucka 70 % right vs. 79 % predicted, Danča 78 % vs. 82 %); the self-graded recall and
+explanation cards are where answers fail (Danča: "Nevím" on ~20 % of them and on 24 of 26 calculations), which
+inflates her review backlog. Simulated: topic practice in the thinnest written-exam topics on the last day with new
+material lifts those criteria by 10–25 points; multiple-choice-only reviews in the last days would add only 1–2 (not
+done). Personal "Tip na čtvrtek" notices with two answers ("Rozkaz!" / "Starej se o sebe"), both closing it.
+
+Fix: closed notices accumulate on the server — a tab loaded before a close elsewhere sent its own, older list and could
+reopen it (Lucka's close of 30 Nov was not in her settings).
+
 ## Status
 
-All roadmap milestones (M0–M4, R1–R16) are done locally. Not done (owner decision): deployment — runbook in
+All roadmap milestones (M0–M4, R1–R17) are done locally. Not done (owner decision): deployment — runbook in
 `docs/deploy.md`; the Neon path is the one untested component. Remaining known limits: content is AI-authored and
 AI-verified (no human review); the time model is an estimate until calibrated by her own answers; Czech supplement and
 food law changed in 2024–2025 and may change again.

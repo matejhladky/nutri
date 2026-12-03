@@ -379,6 +379,14 @@ describe("settings: dismissed notices", () => {
     expect((await store.getSettings("l2")).seenNews).not.toContain("2026-11-25-vzorce");
     await store.saveSettings("l1", { dailyMinutes: 45 });
   });
+
+  it("a tab that loaded before another close cannot reopen it; an empty list clears them", async () => {
+    await store.saveSettings("l2", { seenNews: ["2026-11-29-temata"] }); // closed on her phone
+    await store.saveSettings("l2", { seenNews: ["2026-12-03-tip-l2"] }); // a laptop tab from before sends only its own list
+    expect((await store.getSettings("l2")).seenNews).toEqual(["2026-11-29-temata", "2026-12-03-tip-l2"]);
+    await store.saveSettings("l2", { seenNews: [] });
+    expect((await store.getSettings("l2")).seenNews).toEqual([]);
+  });
 });
 
 describe("app activity (admin overview)", () => {

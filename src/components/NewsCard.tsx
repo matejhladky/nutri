@@ -52,6 +52,15 @@ export function NewsCard({ item, ctx, onDismiss }: { item: NewsItem; ctx: NewsCo
         >
           {item.button}
         </button>
+        {item.altButton && (
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="min-h-10 rounded-xl border border-clay-600/35 px-4 text-[14.5px] font-semibold text-clay-600 hover:bg-clay-600/[0.07] lg:min-h-11 lg:px-5 lg:text-[15px]"
+          >
+            {item.altButton}
+          </button>
+        )}
       </div>
     </section>
   );

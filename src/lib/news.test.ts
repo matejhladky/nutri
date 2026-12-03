@@ -22,12 +22,28 @@ describe("news notices", () => {
     expect(pendingNews(list, [], null)).toBeNull();
   });
 
-  it("Lucka with nothing closed: her tempo notice, then the formula notice, then nothing", () => {
+  it("Lucka with nothing closed: the Thursday tip, her tempo notice, then the formula notice, then nothing", () => {
     const l1 = newsFor("l1");
     const since = "2026-11-24T18:00:00Z";
-    expect(pendingNews(l1, [], since)?.id).toBe("2026-11-29-tempo");
-    expect(pendingNews(l1, ["2026-11-29-tempo"], since)?.id).toBe("2026-11-25-vzorce");
-    expect(pendingNews(l1, ["2026-11-29-tempo", "2026-11-25-vzorce"], since)).toBeNull();
+    expect(pendingNews(l1, [], since)?.id).toBe("2026-12-03-tip-l1");
+    expect(pendingNews(l1, ["2026-12-03-tip-l1"], since)?.id).toBe("2026-11-29-tempo");
+    expect(pendingNews(l1, ["2026-12-03-tip-l1", "2026-11-29-tempo"], since)?.id).toBe("2026-11-25-vzorce");
+    expect(pendingNews(l1, ["2026-12-03-tip-l1", "2026-11-29-tempo", "2026-11-25-vzorce"], since)).toBeNull();
+  });
+
+  it("the Thursday tips: one per learner, two answers that both close it; Danča's names her missing key points live", () => {
+    for (const l of ["l1", "l2"] as const) {
+      const tip = newsFor(l).find((n) => n.id.startsWith("2026-12-03-tip"))!;
+      expect(tip.id).toBe(`2026-12-03-tip-${l}`);
+      expect([tip.button, tip.altButton]).toEqual(["Rozkaz!", "Starej se o sebe"]);
+    }
+    const danca = NEWS.find((n) => n.id === "2026-12-03-tip-l2")!;
+    const ctx = { keyLeft: 3 } as NewsContext;
+    const body = (keyLeft: number) => plainText(text(danca.body, { ...ctx, keyLeft }));
+    expect(body(3)).toContain("jsou v něm tvoje poslední 3 klíčové poznatky.");
+    expect(body(1)).toContain("je v něm tvůj poslední klíčový poznatek.");
+    expect(body(0)).toContain("Ideálně nejdřív dokonči denní plán.");
+    expect(body(0)).not.toMatch(/tvoje poslední|tvůj poslední/);
   });
 
   it("has unique ids and real dates", () => {

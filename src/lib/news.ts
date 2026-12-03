@@ -43,6 +43,8 @@ export type NewsItem = {
   title: Text;
   body: Text;
   button: string;
+  /** A second answer beside `button`; it closes the notice the same way. */
+  altButton?: string;
   /** A link under the text, e.g. to her "Jak na to do soboty" page (GUIDE_HREF in src/lib/guide.ts). */
   link?: { label: string; href: string };
 };
@@ -66,6 +68,41 @@ export const whyUntil = (c: NewsContext) =>
 const GUIDE_LINK = { label: "Ukaž mi, co mi chybí", href: "/jak-na-to" };
 
 export const NEWS: NewsItem[] = [
+  // Suggestions from her answers up to the night before (pnpm analyze on a production backup, 2026-12-03).
+  {
+    id: "2026-12-03-tip-l1",
+    date: "2026-12-03",
+    learners: ["l1"],
+    title: "Tip na čtvrtek",
+    body: [
+      "Čtvrtek je poslední den, kdy ti plán bude automaticky zadávat novou látku.",
+      "Jestli chceš, otevři si před denním plánem na stránce [[Témata]] Lidské tělo, Minerální látky a Potraviny a u každého dej asi 15 minut [[Procvičit toto téma]] – podle tvých odpovědí tam máš největší mezery. Pak normálně jeď denní plán.",
+      "V pátek už stačí jen denní plán – bude ti dávat opakování.",
+      "Good job!",
+    ].join("\n\n"),
+    button: "Rozkaz!",
+    altButton: "Starej se o sebe",
+  },
+  {
+    id: "2026-12-03-tip-l2",
+    date: "2026-12-03",
+    learners: ["l2"],
+    title: "Tip na čtvrtek",
+    body: (c) =>
+      [
+        "Čtvrtek je poslední den, kdy ti plán bude automaticky zadávat zbývající novou látku.",
+        c.keyLeft === 1
+          ? "Ideálně nejdřív dokonči denní plán – je v něm tvůj poslední klíčový poznatek."
+          : c.keyLeft
+            ? `Ideálně nejdřív dokonči denní plán – jsou v něm tvoje poslední ${keyPoints(c.keyLeft)}.`
+            : "Ideálně nejdřív dokonči denní plán.",
+        "Jestli ti pak zbude čas, zkus na stránce [[Témata]] otevřít Minerální látky a pak Potraviny a dát každému asi 20 minut [[Procvičit toto téma]].",
+        "Co se týče výpočtů: podle stránek zkoušky se BMR i energetická potřeba zkouší, ale vy s Luckou víte víc. Pokud to tak je, zkus je nepřeskakovat přes [[Nevím]] – vzorec je vždycky u příkladu.",
+        "Good job!",
+      ].join("\n\n"),
+    button: "Rozkaz!",
+    altButton: "Starej se o sebe",
+  },
   {
     id: "2026-11-29-tempo",
     date: "2026-11-29",

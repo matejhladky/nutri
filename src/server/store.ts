@@ -310,8 +310,14 @@ export async function getSettings(learner: LearnerId, from?: Db): Promise<Settin
   return parsed.success ? parsed.data : DEFAULT_SETTINGS;
 }
 
+/**
+ * Closed notices only ever accumulate: a tab left open for days still holds the list from when it loaded, and its next
+ * close must not reopen what she closed elsewhere since. An empty list clears them (tests).
+ */
 export async function saveSettings(learner: LearnerId, patch: Partial<Settings>): Promise<Settings> {
-  const next = SettingsSchema.parse({ ...(await getSettings(learner)), ...patch });
+  const current = await getSettings(learner);
+  const seenNews = patch.seenNews?.length ? [...new Set([...current.seenNews, ...patch.seenNews])] : (patch.seenNews ?? current.seenNews);
+  const next = SettingsSchema.parse({ ...current, ...patch, seenNews });
   const db = await getDb();
   await db.query(
     `INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,

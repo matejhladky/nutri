@@ -14,6 +14,7 @@
     "content:build": "tsx scripts/content.ts build",
     "content:check": "tsx scripts/content.ts check",
     "simulate": "tsx scripts/simulate.ts",
+    "analyze": "tsx scripts/analyze.ts",
     "validate": "pnpm content:check && pnpm typecheck && pnpm lint && pnpm test",
     "test:e2e": "playwright test",
     "db:rebuild": "tsx --conditions=react-server scripts/rebuild-states.ts",

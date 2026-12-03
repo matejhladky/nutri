@@ -43,6 +43,7 @@ with her own passphrase. Nothing here costs money on the free tiers; check the c
 - **Backup / inspection:** Neon keeps point-in-time history (and a branch is an instant copy);
   `DATABASE_URL='…' pnpm db:backup` exports every table to `backups/` locally. The `events` table is the source of
   truth and `point_state` can be rebuilt from it.
+  `pnpm analyze backups/nutri-….json [--sim]` turns such a backup into a per-learner report (read-only).
 - **Rotate access:** change a learner's `LEARNER_n_PASSPHRASE` (her new logins) and `SESSION_SECRET` (logs out every
   device of both), redeploy. Removing a learner's passphrase also ends her existing sessions.
 

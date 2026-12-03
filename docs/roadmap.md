@@ -355,7 +355,8 @@ material lifts those criteria by 10–25 points; multiple-choice-only reviews in
 done). Personal "Tip na čtvrtek" notices with two answers ("Rozkaz!" / "Starej se o sebe"), both closing it.
 
 Fix: closed notices accumulate on the server — a tab loaded before a close elsewhere sent its own, older list and could
-reopen it (Lucka's close of 30 Nov was not in her settings).
+reopen it. Found while checking why Lucka's close of 30 Nov (logged as activity) was not in her settings; the data don't
+show which way it was lost (a failed save, swallowed by the client, is the other candidate).
 
 ## Status
 

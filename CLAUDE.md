@@ -1,6 +1,9 @@
 # Nutri
 
-Study companion for TWO known learners (Lucka = `l1`, Danča = `l2`; separate passphrases, fully separate data) preparing for the Czech exam *Výživový poradce* (NSK 69-042-N), ~2 weeks out.
+Study companion for ONE learner (Lucka = `l1`) preparing for her retake of the Czech exam *Výživový poradce* (NSK 69-042-N)
+in January 2027 (first attempt 5 Dec 2026; exact retake date not known yet — `EXAM_DATE` is provisional). Until
+2026-12-16 there was a second learner (Danča = `l2`); her code is gone, her rows remain only in backups and `reports`.
+Production is in **maintenance mode** (`MAINTENANCE=1`) until the version for the retake is ready.
 Vision: `docs/vision.md` · Architecture & decisions: `docs/architecture.md` · Roadmap & progress log: `docs/roadmap.md` ·
 Deployment runbook: `docs/deploy.md`.
 
@@ -19,6 +22,7 @@ Deployment runbook: `docs/deploy.md`.
 - `pnpm test:e2e` — Playwright smoke tests; builds and serves on :3100 with an isolated `.pglite-e2e/` DB
 - `pnpm db:rebuild` — rebuild the cached `point_state` from the event log (DATABASE_URL or local PGlite)
 - `pnpm db:backup` — export all tables to `backups/*.json` (gitignored) without touching the schema
+- `pnpm db:reset [--yes]` — backup, then delete all study data (events, states, settings, activity; reports stay)
 - `pnpm content:flags` — quality flags for inspection (`reports/flags.md`); `pnpm simulate matrix` — planner scenarios
 
 ## Hard constraints

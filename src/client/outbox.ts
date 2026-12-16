@@ -1,7 +1,7 @@
 /**
  * Durable client-side queue of study events, one per learner. Events are written here first, then sent to the server.
  * Survives reloads and offline periods; the server insert is idempotent, so re-sending is safe.
- * The queue is keyed by learner and every request names that learner: if the device's session now belongs to the other
+ * The queue is keyed by learner and every request names that learner: if the device's session now belongs to another
  * learner, the server answers 409 and the events stay queued until their own learner signs in here again.
  */
 import type { PointState, StudyEvent } from "@/engine/types";
@@ -32,7 +32,7 @@ export function enqueue(learner: LearnerId, ev: StudyEvent) {
 }
 
 export class UnauthorizedError extends Error {}
-/** The session on this device now belongs to the other learner (signed in from another tab). */
+/** The session on this device now belongs to another learner (signed in from another tab). */
 export class LearnerChangedError extends Error {}
 
 /** fetch() for the API on behalf of one learner; maps 401 / 409 to the errors above. */

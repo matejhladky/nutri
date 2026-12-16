@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "db:rebuild": "tsx --conditions=react-server scripts/rebuild-states.ts",
     "db:backup": "tsx scripts/db-backup.ts",
+    "db:reset": "tsx scripts/db-reset.ts",
     "content:flags": "tsx scripts/flags.ts"
   },
   "dependencies": {

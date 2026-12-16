@@ -1,6 +1,6 @@
 "use client";
 /**
- * Her "Jak na to do soboty" page (/jak-na-to, in the menu until the exam): where she stands right now (key points met,
+ * Her guide page ("Jak na to") (/jak-na-to, in the menu until the exam): where she stands right now (key points met,
  * where they are missing), her own advice, and the days left to the exam. Opening it is reported for the admin
  * overview, with where she came from (her notice's link or the menu).
  */
@@ -19,11 +19,11 @@ import { RichText } from "./RichText";
 const WEEKDAY_SHORT = ["ne", "po", "út", "st", "čt", "pá", "so"];
 
 export function GuideView({ guide, from }: { guide: Guide; from: "novinka" | "menu" }) {
-  const { learner, points, states, answersByDay, buddy, track } = useStudy();
+  const { learner, points, states, answersByDay, track } = useStudy();
   const now = useMemo(() => new Date(), []);
   const ctx = useMemo(
-    () => newsContext({ points, states, answersByDay, buddy, examDate: learner.examDate, now }),
-    [points, states, answersByDay, buddy, learner.examDate, now],
+    () => newsContext({ points, states, answersByDay, examDate: learner.examDate, now }),
+    [points, states, answersByDay, learner.examDate, now],
   );
   useEffect(() => track("guide-opened", from), [from, track]);
   const paragraph = "max-w-[62ch] text-[16px] leading-relaxed text-ink/85";

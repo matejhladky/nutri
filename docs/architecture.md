@@ -34,17 +34,19 @@ Browser: planner + evaluate + scheduler (same pure engine) ──events──▶
   (kept in `nutri.rejected.v1`), so one bad event cannot block the queue; the client also skips unappliable queued
   events instead of failing to load.
   No ORM — four tables don't justify Drizzle + migrations tooling.
-- **Two learners** (`l1` = Lucka, `l2` = Danča), no accounts: each has her own passphrase (`LEARNER_n_PASSPHRASE`), greeting
-  name and optional exam date (`src/server/learners.ts`). Login → httpOnly cookie
+- **One learner** (`l1` = Lucka; `LEARNER_IDS` in `src/lib/learner.ts`), no accounts: her passphrase
+  (`LEARNER_1_PASSPHRASE`), greeting name and optional exam date (`src/server/learners.ts`). From 2026-11-24 to
+  2026-12-16 there was a second learner (`l2` = Danča); her code is gone, the per-learner scoping below stays (her
+  reports remain in the database and must never reach Lucka). Login → httpOnly cookie
   `<learner>.<exp>.HMAC(SESSION_SECRET, "<learner>.<exp>")`, 90 days; a learner without a passphrase cannot log in and
   her sessions stop working. `src/proxy.ts` redirects pages to `/login`; the `(app)` layout renders for the cookie's
   learner; every API route checks the session again (`authLearner`).
 - **Isolation:** every row of learner data carries `learner_id` (`events`, `point_state` with key
   `(learner_id, point_id)`, `reports`; settings under `learner:<id>`) and every store query filters by it. Event ids
-  stay globally unique, so a replayed id of the other learner is ignored. Browser storage is per learner
+  stay globally unique, so a replayed id of another learner is ignored. Browser storage is per learner
   (`nutri.outbox.v1.<id>`, `nutri.session.v1.<id>`, `nutri.priprava.v1.<id>`); legacy unsuffixed keys are adopted by l1
   only. Every API call sends `x-nutri-learner`; the server answers 409 when it differs from the cookie (a tab still
-  open for the other learner) and the tab reloads as the current learner — its queued events wait for their owner.
+  open for another learner) and the tab reloads as the current learner — its queued events wait for their owner.
   Login/logout are full page loads. Existing single-learner data migrates to `l1` on first start (`db.ts`, one atomic
   `DO` block under an advisory lock).
 - **API:** `GET /api/state`, `POST /api/events`, `POST /api/settings`, `POST /api/reports`, `POST /api/activity`,
@@ -68,14 +70,11 @@ Browser: planner + evaluate + scheduler (same pure engine) ──events──▶
   their captions), so only an admin session loads them.
 - **App activity** (`activity` table, `POST /api/activity`, `track()` in the client store): one row per learner, kind
   and reference with first/last time and a count — `open` (app loaded or brought back after 30 min), `news-shown`,
-  `news-dismissed`, `guide-opened` (her "Jak na to do soboty" page; ref `novinka` = via the notice, `menu`), `plan-done`
+  `news-dismissed`, `guide-opened` (her guide page; ref `novinka` = via the notice, `menu`), `plan-done`
   (study day, after answering). Admin display only; the
   planner never reads it. Before 2026-11-29 "plan done" is inferred from answers over plan.
-- **Comparison line** (Dnes, `src/lib/buddy.ts`): one teasing line about the other learner's day, always on. The
-  state route adds `buddy` = `src/server/buddy.ts` — only her name and today's aggregates (answers, answers over plan,
-  plan done, study days in 7), read through `readOnly(db)`; her plan is computed with the same `dailyPlan`. Answers
-  given after today's plan was complete carry `extra: true` ("nad plán"; display only). First matching state wins
-  (🔥 over plan ≥ 10, both done, she/you done, answer leads ≥ 5, level, week, nobody yet). Compares effort only.
+- **Notices and guide page** (`src/lib/news.ts`, `src/lib/guide.ts`): mechanisms kept, no entries since 2026-12-16 (the
+  December ones are in git history). The comparison line with the other learner (`buddy`) was removed then.
 - **Reports:** an open report hides that exercise (or the whole point if no exercise id) until resolved in the DB.
 - `cacheComponents` is **off**: every page is per-learner and dynamic; the static-shell model adds Suspense
   constraints without benefit here.
@@ -235,3 +234,6 @@ until reviewed.
 | 2026-11-30 | Cases never ask calculations (worked out, decisions only); standalone calculations retire per type (formula + unit) after one right answer anywhere; past answers re-checked on rebuild; batch rebuild of stale states | whole-case all-or-nothing kept a calculation chain coming back after one slip; learner and owner: the calculations aren't needed and slow them down |
 | 2026-11-30 | Exam date corrected to Sat 2026-12-05 (default `EXAM_DATE`; page "Jak na to do soboty") | the exam is on Saturday; new material now runs until Thursday, Friday is the review day — all texts derive from the date |
 | 2026-11-29 | One review day before the exam instead of two (`REVIEW_DAYS` = 1): new material until Wednesday for a Friday exam | simulation: ~1 key point of recall for ~15–25 more supplementary points remembered |
+| 2026-12-16 | Maintenance mode (`MAINTENANCE=1`): the proxy shows a sign for every page, closes logins, admin and API (401), clears session cookies; the sign forgets the app's browser data | after the exam: production must stay untouched while the data is reset and the retake version is built; answers queued in a browser must not reach the fresh database |
+| 2026-12-16 | Back to one learner; all study data reset (`pnpm db:reset`; backup first, reports kept); December notices and guide pages removed; `EXAM_DATE` provisional (2027-01-30) | Danča passed, Lucka retakes in January and starts from zero; the exact date is not known yet |
+| 2026-12-16 | e2e exam date = 30 study days ahead (`e2e/exam-date.ts`) | the suite broke when the real exam date passed (20 failures) |

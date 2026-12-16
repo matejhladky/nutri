@@ -150,7 +150,7 @@ export async function getAllStates(learner: LearnerId): Promise<Record<string, P
 
 /**
  * Insert events idempotently, then rebuild the cached state of every affected point. An id that already exists is
- * ignored — also when it belongs to the other learner, whose log therefore can never be changed from here.
+ * ignored — also when it belongs to another learner, whose log therefore can never be changed from here.
  */
 export async function addEvents(learner: LearnerId, events: StudyEvent[]): Promise<Record<string, PointState>> {
   const db = await getDb();
@@ -338,7 +338,7 @@ export async function addReport(learner: LearnerId, r: { pointId: string; exerci
   ]);
 }
 
-/** Items this learner reported (hidden for her only; the other learner still sees them). */
+/** Items this learner reported (hidden for her only). */
 export async function openReports(learner: LearnerId): Promise<OpenReport[]> {
   const db = await getDb();
   const rows = await db.query<{ point_id: string; exercise_id: string | null }>(

@@ -31,7 +31,7 @@ export function AppFrame({ children, pathname: shownPath }: { children: ReactNod
   const { status, error, reload, learner } = useStudy();
   const [now] = useState(() => new Date());
   const focusMode = pathname.startsWith("/studium");
-  // Her "Jak na to do soboty" page sits in the menu until the exam (sidebar label in full, short in the bottom bar).
+  // Her guide page ("Jak na to") sits in the menu until the exam (sidebar label in full, short in the bottom bar).
   const tabs = useMemo(() => {
     const guide = guideInMenu(learner.id, learner.examDate, now);
     // Right under Dnes (sidebar and bottom bar alike).

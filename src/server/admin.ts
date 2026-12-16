@@ -11,7 +11,6 @@ import type { Timing } from "@/engine/planner";
 import type { ActivityRow } from "@/lib/activity";
 import { pointsById } from "@/lib/content";
 import type { ProfileSnapshot } from "@/client/store";
-import { buddySummary } from "./buddy";
 import { getDb, readOnly } from "./db";
 import { getLearner, learnerLabel, learnerPassphrase } from "./learners";
 import { ADMIN_COOKIE, verifyAdminToken } from "./session";
@@ -87,14 +86,13 @@ export async function learnerOverview(id: LearnerId, now = new Date()): Promise<
  */
 export async function learnerSnapshot(id: LearnerId, now = new Date()): Promise<ProfileSnapshot> {
   const db = readOnly(await getDb());
-  const [states, settings, reports, timing, answersByDay, extraToday, buddy] = await Promise.all([
+  const [states, settings, reports, timing, answersByDay, extraToday] = await Promise.all([
     readStates(id, db),
     getSettings(id, db),
     listReports(id, db),
     getObservedTiming(id, typeOf, db),
     getAnswersByDay(id, now, 14, db),
     getExtraAnswersToday(id, now, db),
-    buddySummary(id, now),
   ]);
   return {
     learner: getLearner(id),
@@ -104,6 +102,5 @@ export async function learnerSnapshot(id: LearnerId, now = new Date()): Promise<
     timing,
     answersByDay,
     extraToday,
-    buddy,
   };
 }

@@ -8,7 +8,7 @@ import { pointStatus } from "@/engine/state";
 import { Icon } from "@/components/ui";
 import { ExamPath, KnowledgeMap } from "@/components/TodayVisuals";
 import { NewsCard } from "@/components/NewsCard";
-import { newsContext, newsFor, pendingNews, startedAt } from "@/lib/news";
+import { NEWS, newsContext, pendingNews, startedAt } from "@/lib/news";
 import { dayKey } from "@/engine/time";
 import { plural } from "@/lib/format";
 import { pickQuote } from "@/lib/quotes";
@@ -18,15 +18,14 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString("cs-CZ", { hour:
 
 /**
  * Dnes: greeting, notice, today's plan, exam path and knowledge map. Also the admin profile preview.
- * The comparison line with the other learner (src/lib/buddy.ts buddyLine) is off for the last week before the exam.
  */
 export function TodayView() {
   const router = useRouter();
-  const { learner, states, settings, saveSettings, points, todayCards, answersByDay, buddy, pending, syncError, retrievability, timing, track } = useStudy();
+  const { learner, states, settings, saveSettings, points, todayCards, answersByDay, pending, syncError, retrievability, timing, track } = useStudy();
   // Newest notice she hasn't dismissed (and announced after she started); hidden at once on dismiss, saved to settings.
   const [dismissed, setDismissed] = useState<string[]>([]);
   const since = useMemo(() => startedAt(states), [states]);
-  const news = pendingNews(newsFor(learner.id), [...(settings.seenNews ?? []), ...dismissed], since);
+  const news = pendingNews(NEWS, [...(settings.seenNews ?? []), ...dismissed], since);
   // Closing one notice shows the next waiting one at once, so two closes can follow each other within a second. Each
   // save carries every notice closed so far and waits for the previous one: a later save can never drop an earlier close.
   const savingNews = useRef<Promise<unknown>>(Promise.resolve());
@@ -41,8 +40,8 @@ export function TodayView() {
   };
   const now = useMemo(() => new Date(), []);
   const newsCtx = useMemo(
-    () => newsContext({ points, states, answersByDay, buddy, examDate: learner.examDate, now }),
-    [points, states, answersByDay, buddy, learner.examDate, now],
+    () => newsContext({ points, states, answersByDay, examDate: learner.examDate, now }),
+    [points, states, answersByDay, learner.examDate, now],
   );
   // Random per app load; null on the server so a server render can never mismatch the client.
   const quote = useSyncExternalStore(noSubscribe, pickQuote, () => null);

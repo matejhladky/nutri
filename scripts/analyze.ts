@@ -11,7 +11,7 @@
  *  - key/extra points met; per written-exam criterion: share seen, predicted recall at the exam
  *  - points she struggles with; accuracy per topic
  * With --sim: the days from the export until the day before the exam, learner model calibrated per exercise type from
- * her own review answers, budget = her recent answer-minutes per day (override BUDGET_l1=…, BUDGET_l2=…). Options:
+ * her own review answers, budget = her recent answer-minutes per day (override BUDGET_l1=…). Options:
  *  plan          daily plan, then "Pokračovat dál"
  *  topics-after  daily plan, then topic practice in her thinnest written-exam topics (TOPIC_MIN minutes each, default 20)
  *  topics-first  that topic practice first, then the daily plan
@@ -26,8 +26,10 @@ import { dailyPlan, examMoment, nextCard, type SessionItem, type Timing } from "
 import { dayKey } from "../src/engine/time";
 import { Grade, type PointState, type StudyEvent } from "../src/engine/types";
 import { rng } from "../src/content/formulas";
-import { EXAM_DATE } from "../src/lib/exam";
+import { EXAM_DATE as CURRENT_EXAM_DATE } from "../src/lib/exam";
 import type { ContentBundle, PointWithTopic } from "../src/content/schema";
+/** The exam the backup's run led up to: the current one, or EXAM_DATE=YYYY-MM-DD for an older run (December 2026: 2026-12-05). */
+const EXAM_DATE = process.env.EXAM_DATE ?? CURRENT_EXAM_DATE;
 
 type Backup = {
   exportedAt: string;
@@ -229,7 +231,8 @@ function simulate(states0: Map<string, PointState>, model: ReturnType<typeof cal
   return { days, ...res };
 }
 
-for (const learner of ["l1", "l2"]) {
+// Every learner in the backup (December 2026 backups also hold l2, the second learner of that run).
+for (const learner of [...new Set(backup.tables.events.map((r) => r.learner_id))].sort()) {
   const evs = backup.tables.events
     .filter((r) => r.learner_id === learner)
     .map((r) => r.payload)

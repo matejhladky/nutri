@@ -7,7 +7,7 @@ import { dayDiff, dayKey } from "@/engine/time";
 import type { PointState } from "@/engine/types";
 import { content, pointsById, visiblePoints } from "@/lib/content";
 import { czDayWithWeekday, zOrZe } from "@/lib/format";
-import { newsContext, newsFor, pendingNews, startedAt, text } from "@/lib/news";
+import { NEWS, newsContext, pendingNews, startedAt, text } from "@/lib/news";
 import type { ActivityKind } from "@/lib/activity";
 import type { LearnerOverviewData } from "@/server/admin";
 import { ActivitySection, CompetencyGroups, corePoints, countStatuses, StatusOverview, StatusRow, WeakList } from "../Progress";
@@ -182,11 +182,11 @@ const times = (n: number) => (n > 1 ? ` (${n}×)` : "");
 
 /** Each notice meant for her: is it on her Dnes now, did she see it, follow its link, close it. */
 function NewsStatus({ data, points, states, now }: { data: LearnerOverviewData; points: PointWithTopic[]; states: Map<string, PointState>; now: Date }) {
-  const items = [...newsFor(data.id)].sort((a, b) => b.date.localeCompare(a.date));
+  const items = [...NEWS].sort((a, b) => b.date.localeCompare(a.date));
   const seen = data.settings.seenNews ?? [];
   const since = startedAt(states);
   const showing = pendingNews(items, seen, since);
-  const ctx = newsContext({ points, states, answersByDay: data.answersByDay, buddy: null, examDate: data.examDate, now });
+  const ctx = newsContext({ points, states, answersByDay: data.answersByDay, examDate: data.examDate, now });
   const act = (kind: ActivityKind, ref: string) => data.activity.find((a) => a.kind === kind && a.ref === ref);
   return (
     <section aria-labelledby="novinky" className="flex flex-col gap-1">
@@ -214,7 +214,7 @@ function NewsStatus({ data, points, states, now }: { data: LearnerOverviewData; 
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold ${state.cls}`}>{state.label}</span>
               </span>
               <span className="text-[14px] text-faint tabular-nums">
-                {n.learners ? "jen pro ni" : "pro obě"}, {n.date.split("-").reverse().map(Number).slice(0, 2).join(". ")}.
+                {n.date.split("-").reverse().map(Number).slice(0, 2).join(". ")}.
               </span>
               <ul className="flex flex-col gap-0.5 text-[14.5px] text-muted">
                 <li>

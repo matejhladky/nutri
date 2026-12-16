@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { czDayWithWeekday } from "../src/lib/format";
+import { E2E_DAYS_LEFT, E2E_EXAM_DATE } from "./exam-date";
 
 const PASS = process.env.E2E_PASSPHRASE ?? "e2e-heslo";
-const PASS_2 = process.env.E2E_PASSPHRASE_2 ?? "e2e-heslo-2";
 /** API calls name the learner their page belongs to (see LEARNER_HEADER). */
 const AS_L1 = { headers: { "x-nutri-learner": "l1" } };
-const AS_L2 = { headers: { "x-nutri-learner": "l2" } };
 
 async function login(page: Page, pass = PASS) {
   await page.goto("/");
@@ -446,7 +446,7 @@ test("explain self-check: key points one at a time, then what was missed and the
   await expect(btn("Další")).toBeVisible();
 });
 
-// ---------- Two learners ----------
+// ---------- Her account ----------
 
 type ServerState = {
   states: Record<string, { answers: number }>;
@@ -455,133 +455,21 @@ type ServerState = {
   settings: { dailyMinutes: number };
 };
 const stateAs = async (page: Page, as: typeof AS_L1) => (await (await page.request.get("/api/state", as)).json()) as ServerState;
-const totalAnswers = (s: ServerState) => Object.values(s.states).reduce((n, x) => n + x.answers, 0);
-const stored = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null") as unknown, key);
-const queued = async (page: Page, learner: string) => ((await stored(page, `nutri.outbox.v1.${learner}`)) as unknown[] | null)?.length ?? 0;
 
-/** Answer up to `n` questions (intros don't count). Returns how many answers were given. */
-async function answerSome(page: Page, n: number) {
-  let answered = 0;
-  for (let i = 0; i < n + 4 && answered < n; i++) {
-    const r = await answerCard(page);
-    if (!r) break;
-    if (r !== "intro") answered++;
-  }
-  return answered;
-}
-
-test("each learner has her own greeting, exam date, settings and progress", async ({ browser }) => {
-  const a = await (await browser.newContext()).newPage(); // learner 1's phone
-  const b = await (await browser.newContext()).newPage(); // learner 2's phone
-  await login(a);
-  await login(b, PASS_2);
-  await expect(a.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
-  await expect(b.getByRole("heading", { name: "Ahoj Dančo ☀️" })).toBeVisible();
-  // Each counts down to her own exam (5. 12. vs 10. 12.: five days apart).
-  const daysLeft = async (p: Page) => Number((await p.locator("#cesta").textContent())?.match(/Do zkoušky zbýv\S+ (\d+)/)?.[1]);
-  expect((await daysLeft(b)) - (await daysLeft(a))).toBe(5);
-  // No comparison line with the other learner on Dnes (off for the last week before the exam).
-  await expect(a.getByText("Plán na dnešek")).toBeVisible();
-  await expect(a.getByTestId("buddy")).toHaveCount(0);
-  await expect(b.getByTestId("buddy")).toHaveCount(0);
-  // Only aggregate numbers of the other learner reach the client (her notice can mention her).
-  const buddyOfA = ((await (await a.request.get("/api/state", AS_L1)).json()) as { buddy: Record<string, unknown> }).buddy;
-  expect(Object.keys(buddyOfA).sort()).toEqual(["answers", "days7", "extra", "label", "labelWith", "planDone", "week"]);
-  expect(buddyOfA.label).toBe("Danča");
-
-  const b0 = await stateAs(b, AS_L2);
-  const a0 = await stateAs(a, AS_L1);
-  await a.goto("/studium?navic=1"); // beyond the daily goal: the shared test DB may have used today's plan up
-  const answered = await answerSome(a, 2);
-  expect(answered).toBeGreaterThan(0);
-  await expect.poll(async () => totalAnswers(await stateAs(a, AS_L1))).toBe(totalAnswers(a0) + answered);
-  // Learner 2's account is untouched: same states, same count for today.
-  expect(await stateAs(b, AS_L2)).toMatchObject({ states: b0.states, todayAnswers: b0.todayAnswers, answersByDay: b0.answersByDay });
-
-  // Settings are per learner.
-  const res = await b.request.post("/api/settings", { ...AS_L2, data: { dailyMinutes: b0.settings.dailyMinutes === 90 ? 60 : 90 } });
-  expect(res.ok()).toBe(true);
-  expect((await stateAs(a, AS_L1)).settings).toEqual(a0.settings);
-
-  // A request that names the other learner, or none, is refused: no reading or writing across accounts.
-  expect((await a.request.get("/api/state", AS_L2)).status()).toBe(409);
-  expect((await a.request.get("/api/state")).status()).toBe(409);
-  const forged = { id: "forged-0000001", pointId: "sach.funkce-esencialita", at: new Date().toISOString(), kind: "intro" };
-  expect((await a.request.post("/api/events", { ...AS_L2, data: { events: [forged] } })).status()).toBe(409);
-  expect((await stateAs(b, AS_L2)).states).toEqual(b0.states);
-});
-
-test("switching learners on one device keeps study sessions and queued answers apart", async ({ page, browser }) => {
-  const watcher = await (await browser.newContext()).newPage();
-  await login(watcher, PASS_2);
-  const l2Before = totalAnswers(await stateAs(watcher, AS_L2));
-
-  // Learner 1 studies while her answers cannot reach the server: they stay queued on this device.
+test("her greeting and exam date; a request named for anyone else is refused", async ({ page }) => {
   await login(page);
-  const l1Before = totalAnswers(await stateAs(page, AS_L1));
-  await page.route("**/api/events", (r) => r.fulfill({ status: 503, body: "{}" }));
-  await page.goto("/studium?navic=1");
-  const l1Answered = await answerSome(page, 2);
-  expect(l1Answered).toBeGreaterThan(0);
-  const l1Queued = await queued(page, "l1");
-  expect(l1Queued).toBeGreaterThan(0);
-  const l1Session = JSON.stringify(await stored(page, "nutri.session.v1.l1"));
+  await expect(page.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
+  // Counts down to her exam (LEARNER_1_EXAM_DATE).
+  await expect(page.locator("#cesta")).toContainText(new RegExp(`Do zkoušky zbýv\\S+ ${E2E_DAYS_LEFT}\\b`));
 
-  // She logs out; learner 2 logs in on the same device, with the connection back.
-  await page.goto("/nastaveni");
-  await page.getByRole("button", { name: "Odhlásit se na tomto zařízení" }).click();
-  await expect(page).toHaveURL(/\/login/);
-  await page.unroute("**/api/events");
-  await login(page, PASS_2);
-  await expect(page.getByRole("heading", { name: "Ahoj Dančo ☀️" })).toBeVisible();
-  await page.goto("/studium?navic=1");
-  const l2Answered = await answerSome(page, 1);
-  await expect.poll(() => queued(page, "l2")).toBe(0);
-
-  // Learner 2's account got exactly her own answers; learner 1's queue and session wait untouched for her.
-  await expect.poll(async () => totalAnswers(await stateAs(watcher, AS_L2))).toBe(l2Before + l2Answered);
-  expect(await queued(page, "l1")).toBe(l1Queued);
-  expect(JSON.stringify(await stored(page, "nutri.session.v1.l1"))).toBe(l1Session);
-
-  // Back as learner 1: her queued answers are delivered to her account.
-  await page.goto("/nastaveni");
-  await page.getByRole("button", { name: "Odhlásit se na tomto zařízení" }).click();
-  await expect(page).toHaveURL(/\/login/);
-  await login(page);
-  await expect.poll(() => queued(page, "l1"), { timeout: 20_000 }).toBe(0);
-  await expect.poll(async () => totalAnswers(await stateAs(page, AS_L1))).toBe(l1Before + l1Answered);
-  expect(totalAnswers(await stateAs(watcher, AS_L2))).toBe(l2Before + l2Answered);
-});
-
-test("a tab left open for one learner cannot write into the other learner's account", async ({ browser }) => {
-  const watcher = await (await browser.newContext()).newPage();
-  await login(watcher, PASS_2);
-  const l2Before = await stateAs(watcher, AS_L2);
-
-  const ctx = await browser.newContext();
-  const tab1 = await ctx.newPage();
-  // The reload below can land between two clicks of the answer helper; bounded actions let the helper give up then
-  // instead of waiting for a button that is gone until the test times out.
-  tab1.setDefaultTimeout(8_000);
-  await login(tab1);
-  await tab1.goto("/studium?navic=1");
-  await expect(tab1).toHaveURL(/\/studium/);
-  // Meanwhile learner 2 signs in in another tab of the same browser: the shared cookie now belongs to her.
-  const tab2 = await ctx.newPage();
-  expect((await tab2.request.post("/api/login", { data: { passphrase: PASS_2 } })).ok()).toBe(true);
-
-  // The stale tab (still showing learner 1) records something; the server refuses it and the tab reloads as learner 2.
-  await answerCard(tab1).catch(() => null); // the reload may interrupt the helper mid-card
-  await expect(tab1.getByRole("heading", { name: "Ahoj Dančo ☀️" })).toBeVisible({ timeout: 20_000 });
-  expect(await queued(tab1, "l1")).toBeGreaterThan(0);
-  expect((await stateAs(watcher, AS_L2)).states).toEqual(l2Before.states);
-
-  // When learner 1 is back on this browser, the held event is delivered to her.
-  expect((await tab2.request.post("/api/login", { data: { passphrase: PASS } })).ok()).toBe(true);
-  await tab1.goto("/");
-  await expect(tab1.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
-  await expect.poll(() => queued(tab1, "l1"), { timeout: 20_000 }).toBe(0);
-  expect((await stateAs(watcher, AS_L2)).states).toEqual(l2Before.states);
+  // A request that names another learner, or none, is refused: a stale or forged tab reads and writes nothing.
+  const s0 = await stateAs(page, AS_L1);
+  const OTHER = { headers: { "x-nutri-learner": "l2" } };
+  expect((await page.request.get("/api/state", OTHER)).status()).toBe(409);
+  expect((await page.request.get("/api/state")).status()).toBe(409);
+  const forged = { id: `forged-${Date.now()}`, pointId: "sach.funkce-esencialita", at: new Date().toISOString(), kind: "intro" };
+  expect((await page.request.post("/api/events", { ...OTHER, data: { events: [forged] } })).status()).toBe(409);
+  expect((await stateAs(page, AS_L1)).states).toEqual(s0.states);
 });
 
 // ---------- Admin ----------
@@ -604,7 +492,7 @@ const lastWeek = (byDay: Record<string, number>) => {
   return keys.reduce((n, k) => n + (byDay[k] ?? 0), 0);
 };
 
-test("admin access is separate from both learners, in both directions", async ({ browser }) => {
+test("admin access is separate from the learner's, in both directions", async ({ browser }) => {
   // A learner session does not open the admin area, and a learner passphrase does not log in there.
   const learner = await (await browser.newContext()).newPage();
   await login(learner);
@@ -627,12 +515,10 @@ test("admin access is separate from both learners, in both directions", async ({
   await admin.goto("/");
   await expect(admin).toHaveURL(/\/login$/);
   const ev = { id: "admin-forged-01", pointId: "sach.funkce-esencialita", at: new Date().toISOString(), kind: "intro" };
-  for (const as of [AS_L1, AS_L2]) {
-    expect((await admin.request.get("/api/state", as)).status()).toBe(401);
-    expect((await admin.request.post("/api/events", { ...as, data: { events: [ev] } })).status()).toBe(401);
-    expect((await admin.request.post("/api/settings", { ...as, data: { dailyMinutes: 20 } })).status()).toBe(401);
-    expect((await admin.request.post("/api/reports", { ...as, data: { pointId: ev.pointId, exerciseId: null, message: "x" } })).status()).toBe(401);
-  }
+  expect((await admin.request.get("/api/state", AS_L1)).status()).toBe(401);
+  expect((await admin.request.post("/api/events", { ...AS_L1, data: { events: [ev] } })).status()).toBe(401);
+  expect((await admin.request.post("/api/settings", { ...AS_L1, data: { dailyMinutes: 20 } })).status()).toBe(401);
+  expect((await admin.request.post("/api/reports", { ...AS_L1, data: { pointId: ev.pointId, exerciseId: null, message: "x" } })).status()).toBe(401);
 
   // Admin and learner sessions live side by side in one browser without affecting each other.
   await adminLogin(learner);
@@ -641,38 +527,29 @@ test("admin access is separate from both learners, in both directions", async ({
   expect((await learner.request.get("/api/state", AS_L1)).status()).toBe(200);
 });
 
-test("admin overview switches between the learners and shows each one's own data", async ({ browser }) => {
+test("admin overview shows her own data", async ({ browser }) => {
   const l1 = await (await browser.newContext()).newPage();
-  const l2 = await (await browser.newContext()).newPage();
   await login(l1);
-  await login(l2, PASS_2);
-  // Learner 1 reports something (an exercise id that hides nothing real); learner 2 reports nothing.
+  // She reports something (an exercise id that hides nothing real).
   const msg = `admin-test ${Date.now()}`;
   expect((await l1.request.post("/api/reports", { ...AS_L1, data: { pointId: "sach.funkce-esencialita", exerciseId: "admin-test", message: msg } })).ok()).toBe(true);
-  const [s1, s2] = [await stateAs(l1, AS_L1), await stateAs(l2, AS_L2)];
+  const s1 = await stateAs(l1, AS_L1);
 
   const admin = await (await browser.newContext()).newPage();
   await adminLogin(admin);
   const week = (n: number) => (n ? new RegExp(`odpověděla na ${n} otáz`) : /bez odpovědí|Tady uvidíš/);
   await expect(admin.getByText(week(lastWeek(s1.answersByDay)))).toBeVisible();
-  await expect(admin.getByText("Zkouška v sobotu 5. 12.")).toBeVisible();
+  await expect(admin.getByText(`Zkouška ${czDayWithWeekday(E2E_EXAM_DATE)}`)).toBeVisible();
   await expect(admin.getByText(`„${msg}“`)).toBeVisible();
   await expect(admin.getByText("Zatím nic nenahlásila.")).toHaveCount(0);
-
-  await admin.getByRole("link", { name: "Danča", exact: true }).click();
-  await expect(admin.getByRole("heading", { level: 1, name: "Danča" })).toBeVisible();
-  await expect(admin.getByText(week(lastWeek(s2.answersByDay)))).toBeVisible();
-  await expect(admin.getByText("Zkouška ve čtvrtek 10. 12.")).toBeVisible();
-  await expect(admin.getByText("Zatím nic nenahlásila.")).toBeVisible();
-  await expect(admin.getByText(`„${msg}“`)).toHaveCount(0);
+  // Only her: no switcher to anyone else.
+  await expect(admin.getByRole("link", { name: "Danča", exact: true })).toHaveCount(0);
 });
 
 test("content explorer preview is a sandbox: no requests, no events, no state changes", async ({ browser }) => {
   const l1 = await (await browser.newContext()).newPage();
-  const l2 = await (await browser.newContext()).newPage();
   await login(l1);
-  await login(l2, PASS_2);
-  const before = [await stateAs(l1, AS_L1), await stateAs(l2, AS_L2)];
+  const before = await stateAs(l1, AS_L1);
 
   const admin = await (await browser.newContext()).newPage();
   await adminLogin(admin);
@@ -700,8 +577,7 @@ test("content explorer preview is a sandbox: no requests, no events, no state ch
   expect(api).toEqual([]);
   // Everything learner-related is exactly as before (serverTime aside).
   const data = ({ states, answersByDay, todayAnswers, settings }: ServerState) => ({ states, answersByDay, todayAnswers, settings });
-  expect(data(await stateAs(l1, AS_L1))).toEqual(data(before[0]));
-  expect(data(await stateAs(l2, AS_L2))).toEqual(data(before[1]));
+  expect(data(await stateAs(l1, AS_L1))).toEqual(data(before));
 });
 
 // ---------- Calculations: formula shown, solved cases repeat only the decisions ----------
@@ -772,98 +648,14 @@ test("a case never asks a calculation: the numbers come worked out, only the dec
   await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem("nutri.outbox.v1.l1") ?? "[]") as unknown[]).length)).toBe(0);
 });
 
-// ---------- "Novinka" notices ----------
+// ---------- Admin profile preview ----------
 
-/** She studied since before the notices (they only reach someone who started earlier) and hasn't dismissed any. */
-async function resetNotices(page: Page, as: typeof AS_L1) {
-  const old = { id: `news-intro-${as.headers["x-nutri-learner"]}-${Date.now()}`, pointId: "uv.poradce-temata", at: "2026-11-20T10:00:00.000Z", kind: "intro" };
-  expect((await page.request.post("/api/events", { ...as, data: { events: [old] } })).ok()).toBe(true);
-  expect((await page.request.post("/api/settings", { ...as, data: { seenNews: [] } })).ok()).toBe(true);
-  // The Thursday tips (newest) are closed here; they have their own test below.
-  expect((await page.request.post("/api/settings", { ...as, data: { seenNews: [THURSDAY_TIP[as.headers["x-nutri-learner"]]] } })).ok()).toBe(true);
-}
-const THURSDAY_TIP: Record<string, string> = { l1: "2026-12-03-tip-l1", l2: "2026-12-03-tip-l2" };
-const seenNews = async (page: Page, as: typeof AS_L1) =>
-  ((await (await page.request.get("/api/state", as)).json()) as { settings: { seenNews: string[] } }).settings.seenNews;
-
-test("each learner gets her own notice; its page shows her numbers, and closing it holds on every device", async ({ page, browser }) => {
-  await login(page);
-  await resetNotices(page, AS_L1);
-  await page.reload();
-
-  // Lucka's personal notice (with her live count of key points), not Danča's.
-  const notice = page.getByRole("region", { name: /to chce přidat$/ });
-  await expect(notice).toBeVisible();
-  await expect(notice.getByText("Novinka")).toBeVisible();
-  await expect(notice).toContainText(/chybí ti ještě \d+ klíčov/);
-  await expect(page.getByText("Makáš za tři")).toHaveCount(0);
-
-  // Its main button opens her "Jak na to do soboty" page: where she stands (live), what to do, how the app works.
-  await notice.getByRole("link", { name: "Ukaž mi, co mi chybí" }).click();
-  await expect(page).toHaveURL(/\/jak-na-to\?z=novinka$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Jak na to do soboty" })).toBeVisible();
-  await expect(page.getByText(/^Klíčových poznatků máš za sebou \d+ ze? \d+\.$/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Do zkoušky" })).toBeVisible();
-  await expect(page.getByText("Pro zajímavost", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Jak appka vybírá, co se učíš" })).toBeVisible();
-  // App elements in the text stand out (a chip, not plain words).
-  await expect(page.getByRole("main").locator("[data-chip]", { hasText: "Pokračovat dál" }).first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Jo, dobrý prosimtě" })).toHaveCount(0); // closing happens on Dnes
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
-  await page.getByRole("region", { name: /to chce přidat$/ }).getByRole("button", { name: "Jo, dobrý prosimtě" }).click();
-  await expect(page.getByRole("region", { name: /to chce přidat$/ })).toHaveCount(0);
-  await expect.poll(() => seenNews(page, AS_L1)).toContain("2026-11-29-tempo");
-
-  // The older notice for both comes next; once closed, nothing is left — on another device too.
-  const older = page.getByRole("region", { name: "Vzorce už nemusíš drtit nazpaměť" });
-  await expect(older).toBeVisible();
-  await older.getByRole("button", { name: "Fuck yeah!" }).click();
-  await expect(older).toHaveCount(0);
-  await expect.poll(() => seenNews(page, AS_L1)).toEqual(expect.arrayContaining(["2026-11-29-tempo", "2026-11-25-vzorce"]));
-
-  // Closed by accident? The page stays in the menu (sidebar on a computer, the bottom bar on a phone).
-  await page.getByRole("link", { name: /^Jak na to/ }).click();
-  await expect(page).toHaveURL(/\/jak-na-to$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Jak na to do soboty" })).toBeVisible();
-  await expect(page.getByText(/^Pracuješ správně a efektivně/)).toBeVisible();
-
-  const other = await browser.newPage();
-  await login(other);
-  await expect(other.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
-  await expect(other.getByText("Novinka")).toHaveCount(0);
-  await other.close();
-
-  // Danča gets hers, never Lucka's — and her own page.
-  const danca = await browser.newPage();
-  await login(danca, PASS_2);
-  await resetNotices(danca, AS_L2);
-  await danca.reload();
-  await expect(danca.getByRole("region", { name: "Makáš za tři, ale ne úplně ideálně" })).toBeVisible();
-  await expect(danca.getByText(/to chce přidat/)).toHaveCount(0);
-  await danca.getByRole("link", { name: /^Jak na to/ }).first().click();
-  await expect(danca.getByRole("heading", { level: 1, name: "Jak na to do soboty" })).toBeVisible();
-  await expect(danca.getByText(/^Odpovědí máš spoustu/)).toBeVisible();
-  await expect(danca.getByText(/^Pracuješ správně a efektivně/)).toHaveCount(0);
-  await danca.close();
-});
-
-test("admin sees her Dnes as she does, and whether she saw the notice and followed its link", async ({ browser }) => {
+test("admin sees her Dnes as she does, without touching her data", async ({ browser }) => {
   const learner = await browser.newPage();
+  // Her app reports that she opened it; wait until it has (the admin page is rendered once, on the server).
+  const opened = learner.waitForResponse((r) => r.url().endsWith("/api/activity") && r.status() === 204 && !!r.request().postData()?.includes('"open"'));
   await login(learner);
-  await resetNotices(learner, AS_L1);
-  // Her app reports what she does; wait until it has (the admin page is rendered once, on the server).
-  const reported = (kind: string) =>
-    learner.waitForResponse((r) => r.url().endsWith("/api/activity") && r.status() === 204 && !!r.request().postData()?.includes(`"${kind}"`));
-  const opened = reported("open");
-  const shown = reported("news-shown");
-  await learner.reload();
-  await Promise.all([opened, shown]);
-  await expect(learner.getByRole("region", { name: /to chce přidat$/ })).toBeVisible();
-  const pageOpened = reported("guide-opened");
-  await learner.getByRole("region", { name: /to chce přidat$/ }).getByRole("link", { name: "Ukaž mi, co mi chybí" }).click();
-  await expect(learner.getByRole("heading", { level: 1, name: "Jak na to do soboty" })).toBeVisible();
-  await pageOpened;
+  await opened;
   const before = await (await learner.request.get("/api/state", AS_L1)).json();
 
   const admin = await browser.newPage();
@@ -873,19 +665,12 @@ test("admin sees her Dnes as she does, and whether she saw the notice and follow
     if (path.startsWith("/api/") && !path.startsWith("/api/admin/")) requests.push(`${r.method()} ${path}`);
   });
   await adminLogin(admin);
-  // Her real Dnes, from her data: the notice she has not closed, her plan.
+  // Her real Dnes, from her data.
   const preview = admin.frameLocator('iframe[title="Dnes – Lucka"]');
   await expect(preview.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
-  await expect(preview.getByRole("region", { name: /to chce přidat$/ })).toBeVisible();
   await expect(preview.getByText("Plán na dnešek")).toBeVisible();
-  // What she did with it.
-  const news = admin.getByRole("region", { name: "Novinky" });
-  await expect(news).toContainText("Teď ji má na Dnes");
-  await expect(news).toContainText(/Viděla dnes/);
-  await expect(news).toContainText(/Odkaz „Ukaž mi, co mi chybí“ otevřela dnes/);
   const app = admin.getByRole("region", { name: "V aplikaci" });
   await expect(app).toContainText(/Naposledy v aplikaci\s*dnes/);
-  await expect(app).toContainText(/Jak na to do soboty\s*otevřela \d+×, naposledy dnes \S+ \(z novinky \d+×\)/); // tests share one database
   await expect(admin.getByText(/^Klíčové poznatky: \d+ ze? \d+ probraných$/)).toBeVisible();
   // The preview is a sandbox: no learner API was called and nothing of hers changed.
   expect(requests).toEqual([]);
@@ -894,53 +679,6 @@ test("admin sees her Dnes as she does, and whether she saw the notice and follow
   expect(after.settings).toEqual(before.settings);
   await learner.close();
   await admin.close();
-});
-
-test("closing two notices right after each other keeps both closed", async ({ page }) => {
-  await login(page);
-  await resetNotices(page, AS_L1);
-  await page.reload();
-  // Slow saves: the second close happens while the first is still on its way.
-  await page.route("**/api/settings", async (route) => {
-    await new Promise((r) => setTimeout(r, 400));
-    await route.continue();
-  });
-  await page.getByRole("region", { name: /to chce přidat$/ }).getByRole("button", { name: "Jo, dobrý prosimtě" }).click();
-  await page.getByRole("region", { name: "Vzorce už nemusíš drtit nazpaměť" }).getByRole("button", { name: "Fuck yeah!" }).click();
-  await expect(page.getByText("Novinka")).toHaveCount(0);
-  await expect.poll(() => seenNews(page, AS_L1), { timeout: 10_000 }).toEqual(expect.arrayContaining(["2026-11-29-tempo", "2026-11-25-vzorce"]));
-  await page.unroute("**/api/settings");
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
-  await expect(page.getByText("Novinka")).toHaveCount(0);
-});
-
-test("the Thursday tip: each learner gets hers, either answer closes it for good", async ({ page, browser }) => {
-  await login(page);
-  await resetNotices(page, AS_L1);
-  expect((await page.request.post("/api/settings", { ...AS_L1, data: { seenNews: [] } })).ok()).toBe(true);
-  await page.reload();
-  const tip = page.getByRole("region", { name: "Tip na čtvrtek" });
-  await expect(tip).toContainText("Lidské tělo, Minerální látky a Potraviny");
-  await expect(tip.getByRole("button", { name: "Rozkaz!" })).toBeVisible();
-  await tip.getByRole("button", { name: "Starej se o sebe" }).click();
-  await expect(tip).toHaveCount(0);
-  await expect.poll(() => seenNews(page, AS_L1)).toContain("2026-12-03-tip-l1");
-  // Her older notice comes next, as before.
-  await expect(page.getByRole("region", { name: /to chce přidat$/ })).toBeVisible();
-
-  const danca = await browser.newPage();
-  await login(danca, PASS_2);
-  await resetNotices(danca, AS_L2);
-  expect((await danca.request.post("/api/settings", { ...AS_L2, data: { seenNews: [] } })).ok()).toBe(true);
-  await danca.reload();
-  const hers = danca.getByRole("region", { name: "Tip na čtvrtek" });
-  await expect(hers).toContainText("Minerální látky a pak Potraviny");
-  await expect(hers).not.toContainText("Lidské tělo");
-  await hers.getByRole("button", { name: "Rozkaz!" }).click();
-  await expect(hers).toHaveCount(0);
-  await expect.poll(() => seenNews(danca, AS_L2)).toContain("2026-12-03-tip-l2");
-  await danca.close();
 });
 
 // ---------- Admin greeter ----------

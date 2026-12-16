@@ -1,7 +1,9 @@
-# Deployment runbook (not yet executed — needs the owner's approval and accounts)
+# Deployment runbook
 
-Target: private GitHub repo → Vercel (Hobby) → Neon Postgres (free, via the Vercel Marketplace). Two learners, each
-with her own passphrase. Nothing here costs money on the free tiers; check the current tier limits before creating anything.
+In production since November 2026. Since 2026-12-16 in maintenance mode, for the January retake (see below).
+
+Target: private GitHub repo → Vercel (Hobby) → Neon Postgres (free, via the Vercel Marketplace). One learner, with
+her own passphrase. Nothing here costs money on the free tiers; check the current tier limits before creating anything.
 
 ## Before the first deploy
 
@@ -14,12 +16,12 @@ with her own passphrase. Nothing here costs money on the free tiers; check the c
 4. **Neon:** Vercel → Storage → add Neon (Marketplace) and connect it to the project; it sets `DATABASE_URL`.
    Tables are created automatically on first request (`src/server/db.ts`).
 5. **Environment variables** (Production):
-   - `LEARNER_1_PASSPHRASE`, `LEARNER_2_PASSPHRASE` — one per learner, different, easy to type on a phone but
-     unguessable (e.g. 4 random words). Send each privately to its owner only. Optional: `LEARNER_n_NAME` (greeting,
-     vocative; defaults "Lucko" / "Dančo") and `LEARNER_n_EXAM_DATE` (YYYY-MM-DD, default 2026-12-04).
-   - `ADMIN_PASSPHRASE` — opens `/admin` (read-only overview of both learners, content explorer with a sandboxed
-     preview). Different from both learner passphrases; leave unset to turn the admin area off. Optional
-     `LEARNER_n_LABEL` = the name shown there (nominative; defaults "Lucka" / "Danča").
+   - `LEARNER_1_PASSPHRASE` — easy to type on a phone but unguessable (e.g. 4 random words). Send it privately to her
+     only. Optional: `LEARNER_1_NAME` (greeting, vocative; default "Lucko") and `LEARNER_1_EXAM_DATE` (YYYY-MM-DD,
+     default `EXAM_DATE` in `src/lib/exam.ts`).
+   - `ADMIN_PASSPHRASE` — opens `/admin` (read-only overview of her data, content explorer with a sandboxed preview).
+     Different from her passphrase; leave unset to turn the admin area off. Optional `LEARNER_1_LABEL` = her name
+     shown there (nominative; default "Lucka").
    - `SESSION_SECRET` — `openssl rand -base64 32`.
    - `DATABASE_URL` — set by the Neon integration. Without it the app refuses to start on Vercel (no silent local DB).
 6. Deploy.
@@ -38,14 +40,17 @@ with her own passphrase. Nothing here costs money on the free tiers; check the c
 - **Content fixes:** edit `content/topics/*.yaml` → `pnpm validate` → commit → push → Vercel redeploys. Her progress is
   kept (it is stored per point; exercise edits never lose it; bump an exercise `version` if its meaning changes).
 - **Reports ("Nahlásit chybu"):** Neon SQL editor: `SELECT * FROM reports WHERE NOT resolved ORDER BY created_at;`
-  (`learner_id` says who) — fix the item, deploy, then `UPDATE reports SET resolved = true WHERE id = …;` (the item
+  (`learner_id` says who; `l2` = Danča's, from before 2026-12-16) — fix the item, deploy, then `UPDATE reports SET resolved = true WHERE id = …;` (the item
   reappears for that learner; a report only ever hides the item for the learner who sent it).
 - **Backup / inspection:** Neon keeps point-in-time history (and a branch is an instant copy);
   `DATABASE_URL='…' pnpm db:backup` exports every table to `backups/` locally. The `events` table is the source of
   truth and `point_state` can be rebuilt from it.
   `pnpm analyze backups/nutri-….json [--sim]` turns such a backup into a per-learner report (read-only).
-- **Rotate access:** change a learner's `LEARNER_n_PASSPHRASE` (her new logins) and `SESSION_SECRET` (logs out every
-  device of both), redeploy. Removing a learner's passphrase also ends her existing sessions.
+- **Rotate access:** change `LEARNER_1_PASSPHRASE` (her new logins) and `SESSION_SECRET` (logs out every device),
+  redeploy. Removing her passphrase also ends her existing sessions.
+- **Fresh start** (`pnpm db:reset`): backs up every table, then deletes all study data — events, point states, settings,
+  activity — in one transaction; reports and the schema stay. Without `--yes` it only backs up and shows the counts.
+  Only while maintenance mode is on (no open tab may write during or after it).
 
 ## Maintenance mode (`MAINTENANCE=1`)
 
@@ -61,20 +66,16 @@ ticks) — so nothing from before a data reset comes back later. Locally: `MAINT
 3. While it is on, the app touches nothing in the database: back up, reset or migrate safely.
 4. Off: delete `MAINTENANCE` (with the new passphrases in place), redeploy.
 
-## Upgrade: one learner → two (2026-11-24)
+## Fresh start for the January retake (2026-12-16)
 
-Existing data (events, point states, reports, settings) is assigned to learner 1 automatically on the first request
-after deploying (`src/server/db.ts`, one atomic statement; nothing is deleted). Learner 2 starts empty.
+After the first exam (5 Dec 2026) the app goes back to one learner (Lucka) and starts from zero; the second learner's
+code is gone (her rows stay in backups and in `reports`).
 
-1. **Back up:** Neon console → Branches → create a branch from `main` ("before-two-learners"); optionally also
-   `DATABASE_URL='…' pnpm db:backup` locally.
-2. **Env (Production):** add `LEARNER_1_PASSPHRASE` (a NEW passphrase for Lucka), `LEARNER_2_PASSPHRASE`, optionally
-   `LEARNER_2_NAME` / `LEARNER_2_EXAM_DATE`; replace `SESSION_SECRET` with a new value; delete `APP_PASSPHRASE`.
-3. Push → Vercel deploys (or Redeploy). Old cookies are invalid twice over (new token format, new secret).
-4. **Check** (Neon SQL editor): `SELECT learner_id, count(*) FROM events GROUP BY 1;` → only `l1`, same total as
-   before. Log in with each passphrase: learner 1 sees her progress and "Ahoj Lucko", learner 2 an empty plan.
-5. Rollback if needed: redeploy the previous commit and restore from the branch (the old code cannot read the
-   migrated tables).
+1. Maintenance on (section above), with new `SESSION_SECRET` and passphrases; delete `LEARNER_2_*`.
+2. **Back up:** Neon console → Branches → create a branch from `main` (e.g. "before-reset-2026-12-16").
+3. `DATABASE_URL='…' pnpm db:reset` → backup + counts; then the same with `--yes`. Copy the backup file off this machine.
+4. Push the one-learner code (maintenance stays on). Once the content for the retake is ready: set
+   `LEARNER_1_EXAM_DATE` (or `EXAM_DATE` in code), turn maintenance off, redeploy.
 
 ## Known limits
 

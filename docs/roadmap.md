@@ -369,9 +369,21 @@ app's browser data so queued answers from before the reset are never sent after 
 Checked on a production build: a navigating tab and a tab returned to after 30+ minutes both land on the sign.
 Known: 20 e2e tests fail since the exam date passed (same failures without this change) — fixed with the new date.
 
+## R19 — One learner, fresh start ✅ (code 2026-12-16)
+
+Back to one learner (Lucka) for the January retake: `LEARNER_IDS = ["l1"]`; the second learner's settings, the
+comparison line (`buddy`), the admin switcher and the per-learner notice targeting are gone. The per-learner scoping
+stays (Danča's reports remain in the database, and tests now check they never reach Lucka). The December notices and
+both "Jak na to do soboty" pages are removed; the mechanisms stay (empty), with the general explainer kept for reuse.
+`EXAM_DATE` is provisional (Sat 2027-01-30) until the date is known. `pnpm db:reset`: backup, then delete events,
+point states, settings and activity in one transaction (reports and schema stay). `pnpm analyze` reads old backups
+(every learner in them; `EXAM_DATE=` for an older run). e2e runs with an exam 30 study days ahead, so it no longer breaks
+when the real date passes.
+
 ## Status
 
-All roadmap milestones (M0–M4, R1–R17) are done locally. Not done (owner decision): deployment — runbook in
-`docs/deploy.md`; the Neon path is the one untested component. Remaining known limits: content is AI-authored and
-AI-verified (no human review); the time model is an estimate until calibrated by her own answers; Czech supplement and
-food law changed in 2024–2025 and may change again.
+The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam in January 2027. Production (Vercel +
+Neon) is in maintenance mode (R18) while the app is prepared for her second run. Next: the production data reset
+(runbook: `docs/deploy.md`, "Fresh start"), then her feedback, then the version for the retake. Known limits: content
+is AI-authored and AI-verified (no human review); the time model is an estimate until calibrated by her own answers;
+Czech supplement and food law changed in 2024–2025 and may change again.

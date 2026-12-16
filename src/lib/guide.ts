@@ -1,12 +1,12 @@
 /**
- * "Jak na to do soboty": each learner's own page in the menu until the exam (/jak-na-to) — where she stands (live
- * numbers), what to change, and how the app picks what she studies. Her personal notice links here; closing the
- * notice keeps the page in the menu. Texts may use her live numbers (`NewsContext`, src/lib/news.ts) and the light
+ * Her own page in the menu until the exam (/jak-na-to) — where she stands (live numbers), what to change, and how the
+ * app picks what she studies. A personal notice can link here; closing the notice keeps the page in the menu. Texts
+ * may use her live numbers (`NewsContext`, src/lib/news.ts) and the light
  * markup of src/lib/rich.ts ([[Dnes]] = an app element, **bold**, blank line = paragraph).
  */
 import { daysUntilExam } from "@/engine/time";
 import type { LearnerId } from "./learner";
-import { answers, keyPoints, until, whyUntil, type Text } from "./news";
+import { until, type Text } from "./news";
 
 export const GUIDE_HREF = "/jak-na-to";
 
@@ -21,11 +21,11 @@ export type Guide = {
   more?: { label: string; heading: string; paragraphs: Text[] };
 };
 
-const EXAM_RULE =
+export const EXAM_RULE =
   "Písemka má 75 otázek z celé látky. Potřebuješ 80 % celkem a k tomu aspoň polovinu v každé oblasti – jedna skvěle zvládnutá oblast tu chybějící nevynahradí.";
 
-/** How the app decides what she studies — the same for both, in plain words (src/engine: scheduler + planner). */
-const HOW_IT_WORKS: NonNullable<Guide["more"]> = {
+/** How the app decides what she studies, in plain words (src/engine: scheduler + planner). */
+export const HOW_IT_WORKS: NonNullable<Guide["more"]> = {
   label: "Pro zajímavost",
   heading: "Jak appka vybírá, co se učíš",
   paragraphs: [
@@ -44,67 +44,15 @@ const HOW_IT_WORKS: NonNullable<Guide["more"]> = {
   ],
 };
 
-const GUIDES: Partial<Record<LearnerId, Guide>> = {
-  l1: {
-    title: "Jak na to do soboty",
-    short: "Jak na to",
-    lead: (c) =>
-      `Pracuješ správně a efektivně – appka ti předhazuje poznatky ze všech oblastí tak, jak má. Super práce. Jen je toho zatím málo: za posledních 7 dní ${answers(c.week)}, a některé dny jen pár.`,
-    sections: [
-      {
-        heading: "Proč je to důležité",
-        paragraphs: [EXAM_RULE, "[[Plán na dnešek]] je spočítaný tak, aby ses ke klíčovým poznatkům dostala včas. Jenže jen když ho dojedeš celý."],
-      },
-      {
-        heading: "Co s tím",
-        paragraphs: [
-          (c) =>
-            c.keyLeft
-              ? `Chybí ti ještě **${keyPoints(c.keyLeft)}**. Nové věci appka přidává jen ${until(c)}; ${c.reviewDays} už patří hlavně opakování před ${c.examAdj} zkouškou.`
-              : "Klíčové poznatky máš všechny – teď je hlavně udržet.",
-          "Dojeď každý den celý plán. Když zbude chvilka, [[Pokračovat dál]] ti přidá další klíčové poznatky.",
-          (c) => `Lehčí dny teď stojí nejvíc: co nestihneš ${until(c)}, to se před zkouškou už pořádně neusadí.`,
-        ],
-      },
-      {
-        heading: "Co se změnilo",
-        paragraphs: ["[[Procvičit toto téma]] teď bere nejdřív klíčové poznatky. Kdybys chtěla projet třeba Lidské tělo, dostaneš nejdřív to důležité."],
-      },
-    ],
-    more: HOW_IT_WORKS,
-  },
-  l2: {
-    title: "Jak na to do soboty",
-    short: "Jak na to",
-    lead: "Odpovědí máš spoustu a pamatuješ si je dobře. Jen ses zatím držela hlavně v tématech, která máš celá i s doplňkovými věcmi – a jinde ti klíčové věci chybí.",
-    sections: [
-      {
-        heading: "Proč je to důležité",
-        paragraphs: [EXAM_RULE, "Proto appka bere nové poznatky ze všech oblastí a klíčové napřed. Doplňující přijdou na řadu, až budou klíčové hotové."],
-      },
-      {
-        heading: "Co s tím",
-        paragraphs: [
-          "Nové věci ber přes [[Dnes]] → [[Začít]]. Až máš plán hotový, [[Pokračovat dál]] ti přidá další klíčové poznatky.",
-          "[[Témata]] nech na opakování toho, co už znáš.",
-          (c) =>
-            c.keyLeft
-              ? `S tvým tempem to ${until(c)} v pohodě stihneš. ${whyUntil(c)}`.trim()
-              : "Klíčové poznatky máš všechny – teď je hlavně udržet.",
-        ],
-      },
-      {
-        heading: "Co se změnilo",
-        paragraphs: ["[[Procvičit toto téma]] teď bere nejdřív klíčové poznatky. Doplňující z tématu přijdou na řadu, až uvidíš klíčové ze všech témat."],
-      },
-    ],
-    more: HOW_IT_WORKS,
-  },
-};
+/**
+ * Her own page, if she has one. None at the moment: the December 2026 pages ("Jak na to do soboty", one per learner)
+ * are in git history (before 2026-12-16). EXAM_RULE and HOW_IT_WORKS are ready to reuse in the next one.
+ */
+const GUIDES: Partial<Record<LearnerId, Guide>> = {};
 
 /** Her page, if she has one. */
 export const guideFor = (learner: LearnerId): Guide | null => GUIDES[learner] ?? null;
 
 /** Her page as a menu item: until the day before the exam. */
-export const guideInMenu = (learner: LearnerId, examDate: string, now: Date): Guide | null =>
-  daysUntilExam(now, examDate) > 0 ? guideFor(learner) : null;
+export const guideInMenu = (learner: LearnerId, examDate: string, now: Date, guide = guideFor(learner)): Guide | null =>
+  daysUntilExam(now, examDate) > 0 ? guide : null;

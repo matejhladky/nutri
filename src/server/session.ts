@@ -1,5 +1,5 @@
 /**
- * Two-learner access: each learner's passphrase (LEARNER_n_PASSPHRASE) → signed, httpOnly session cookie that names her.
+ * Learner access: her passphrase (LEARNER_1_PASSPHRASE) → signed, httpOnly session cookie that names her.
  * Token = "<learner>.<expiry>.<HMAC-SHA256(SESSION_SECRET, "<learner>.<expiry>")>". Web Crypto only, so it works in
  * proxy and route handlers. Tokens of the earlier single-learner format ("<expiry>.<sig>") are never accepted.
  */
@@ -75,7 +75,7 @@ export async function verifySessionToken(token: string | undefined, now = Date.n
   }
 }
 
-/** Every configured passphrase (both learners, admin) must be different, or identity would be ambiguous. */
+/** Every configured passphrase (learner, admin) must be different, or identity would be ambiguous. */
 function assertDistinct() {
   const all = [...LEARNER_IDS.map(learnerPassphrase), adminPassphrase()].filter(Boolean);
   if (new Set(all).size !== all.length) throw new Error("Learner and admin passphrases must all differ");

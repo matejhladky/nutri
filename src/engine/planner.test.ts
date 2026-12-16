@@ -356,14 +356,14 @@ describe("dailyPlan pacing", () => {
     expect(plan.newTarget).toBe(5);
   });
 
-  it("with the real exam date (Sat 5 Dec): Thursday still brings new material, Friday only missing tier A", () => {
-    expect(EXAM_DATE).toBe("2026-12-05");
+  it("with a Saturday exam (as on 5 Dec 2026): Thursday still brings new material, Friday only missing tier A", () => {
+    const SATURDAY = "2026-12-05";
     expect(REVIEW_DAYS).toBe(1);
     const pts = [...many(3, "A"), ...many(10, "B")];
-    const thu = dailyPlan({ ...input(pts, new Map()), examDate: EXAM_DATE, now: new Date("2026-12-03T09:00:00Z") });
+    const thu = dailyPlan({ ...input(pts, new Map()), examDate: SATURDAY, now: new Date("2026-12-03T09:00:00Z") });
     expect(thu.daysLeft).toBe(2);
     expect(thu.newTarget).toBeGreaterThan(3);
-    const fri = dailyPlan({ ...input(pts, new Map()), examDate: EXAM_DATE, now: new Date("2026-12-04T09:00:00Z") });
+    const fri = dailyPlan({ ...input(pts, new Map()), examDate: SATURDAY, now: new Date("2026-12-04T09:00:00Z") });
     expect(fri.daysLeft).toBe(1);
     expect(fri.newTarget).toBe(3);
   });

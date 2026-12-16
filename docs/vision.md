@@ -1,7 +1,7 @@
 # Product vision
 
 **Nutri** is a calm, low-friction study companion for one learner preparing for the Czech professional qualification
-*Výživový poradce / výživová poradkyně* (NSK 69-042-N), with about two weeks to go. She attended the lectures and has
+*Výživový poradce / výživová poradkyně* (NSK 69-042-N), retaking it in January 2027 (first attempt on 5 Dec 2026). She attended the lectures and has
 the course script (Nutriční Institut, 259 pages). She should never have to plan, make flashcards or decide what to
 review: she opens the app, presses one button and studies.
 
@@ -33,4 +33,4 @@ analyser, caliper, meal-planning software or live role-play; those need in-perso
 - **Témata** — concise topic library mapped to the script and criteria; practise a single topic (same progress state).
 - **Pokrok** — per competency: not seen / started / recalled / needs attention; weak points; recent activity.
 
-Out of scope for now: exam simulation, settings beyond exam date & daily time, authoring UI, gamification, accounts / more than two learners (two fixed learners since 2026-11-24).
+Out of scope for now: exam simulation, settings beyond exam date & daily time, authoring UI, gamification, accounts / more than one learner (a second fixed learner from 2026-11-24 to 2026-12-16).

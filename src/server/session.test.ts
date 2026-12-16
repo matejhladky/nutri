@@ -6,43 +6,33 @@ const env = process.env as Record<string, string | undefined>;
 beforeEach(() => {
   env.SESSION_SECRET = "test-secret-0123456789abcdef";
   env.LEARNER_1_PASSPHRASE = "jarni louka";
-  env.LEARNER_2_PASSPHRASE = "modra konvice";
 });
 
 describe("learner sessions", () => {
-  it("each passphrase identifies exactly its learner", async () => {
+  it("her passphrase identifies her, nothing else does", async () => {
     expect(await checkPassphrase("jarni louka")).toBe("l1");
-    expect(await checkPassphrase(" modra konvice ")).toBe("l2");
+    expect(await checkPassphrase(" jarni louka ")).toBe("l1");
     expect(await checkPassphrase("jarni")).toBeNull();
     expect(await checkPassphrase("")).toBeNull();
   });
 
-  it("refuses an ambiguous or missing configuration", async () => {
-    env.LEARNER_2_PASSPHRASE = "jarni louka";
-    await expect(checkPassphrase("jarni louka")).rejects.toThrow();
-    delete env.LEARNER_1_PASSPHRASE;
-    delete env.LEARNER_2_PASSPHRASE;
-    await expect(checkPassphrase("cokoli")).rejects.toThrow();
-  });
-
-  it("only learner 2 configured: learner 1 cannot log in, and her old sessions stop working", async () => {
+  it("without her passphrase nobody can log in, and her old sessions stop working", async () => {
     const { token } = await createSessionToken("l1");
     delete env.LEARNER_1_PASSPHRASE;
-    expect(await checkPassphrase("jarni louka")).toBeNull();
+    await expect(checkPassphrase("jarni louka")).rejects.toThrow();
     expect(await verifySessionToken(token)).toBeNull();
   });
 
-  it("the token names its learner and cannot be re-pointed at the other one", async () => {
+  it("the token names its learner and cannot be re-pointed at anyone else", async () => {
     const { token } = await createSessionToken("l1");
     expect(await verifySessionToken(token)).toBe("l1");
-    expect(await verifySessionToken((await createSessionToken("l2")).token)).toBe("l2");
     expect(await verifySessionToken(token.replace(/^l1\./, "l2."))).toBeNull();
     expect(await verifySessionToken(token.replace(/^l1\./, "admin."))).toBeNull();
   });
 
   it("rejects expired tokens, another secret, and the old single-learner format", async () => {
     const now = Date.now();
-    const { token } = await createSessionToken("l2", now);
+    const { token } = await createSessionToken("l1", now);
     expect(await verifySessionToken(token, now + 91 * 86400_000)).toBeNull();
     env.SESSION_SECRET = "a-rotated-secret-0123456789";
     expect(await verifySessionToken(token, now)).toBeNull();

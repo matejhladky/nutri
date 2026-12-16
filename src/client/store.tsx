@@ -14,7 +14,6 @@ import { visiblePoints } from "@/lib/content";
 import type { PointWithTopic } from "@/content/schema";
 import type { Timing } from "@/engine/planner";
 import type { Learner } from "@/lib/learner";
-import type { Buddy } from "@/lib/buddy";
 import type { ActivityKind } from "@/lib/activity";
 import { adoptLegacyStorage } from "./learner-storage";
 import { apiFetch, enqueue, flush, LearnerChangedError, pendingEvents, UnauthorizedError } from "./outbox";
@@ -40,8 +39,6 @@ type Store = {
   answersByDay: Record<string, number>;
   /** Today's answers given after the plan was complete ("nad plán"). */
   extraToday: number;
-  /** The other learner's numbers for today (comparison line); null when there is no other learner. */
-  buddy: Buddy | null;
   timing: Timing;
   record: (ev: StudyEvent) => void;
   saveSettings: (patch: Partial<Settings>) => Promise<void>;
@@ -82,7 +79,7 @@ const withPending = (server: Record<string, number>, learner: Learner["id"]) => 
   return out;
 };
 
-/** The session on this device switched to the other learner: reload so the page is rendered for her (her data only). */
+/** The session on this device switched to another learner: reload so the page is rendered for her (her data only). */
 const reloadAsCurrentLearner = () => window.location.replace("/");
 
 export function StudyProvider({ learner, children }: { learner: Learner; children: ReactNode }) {
@@ -106,7 +103,6 @@ export function StudyProvider({ learner, children }: { learner: Learner; childre
   const [syncError, setSyncError] = useState(false);
   const [answersByDay, setAnswersByDay] = useState<Record<string, number>>({});
   const [extraToday, setExtraToday] = useState(0);
-  const [buddy, setBuddy] = useState<Buddy | null>(null);
   const sched = useRef<Scheduler | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -156,7 +152,6 @@ export function StudyProvider({ learner, children }: { learner: Learner; childre
           timing?: Timing;
           answersByDay?: Record<string, number>;
           extraToday?: number;
-          buddy?: Buddy | null;
         };
         if (cancelled) return;
         const map = new Map(Object.entries(data.states));
@@ -172,7 +167,6 @@ export function StudyProvider({ learner, children }: { learner: Learner; childre
         setAnswersByDay(withPending(data.answersByDay ?? {}, me));
         const today = dayKey(new Date());
         setExtraToday((data.extraToday ?? 0) + pendingEvents(me).filter((e) => e.kind === "answer" && e.extra && dayKey(e.at) === today).length);
-        setBuddy(data.buddy ?? null);
         setPending(pendingEvents(me).length);
         setStatus("ready");
         void sync();
@@ -295,7 +289,6 @@ export function StudyProvider({ learner, children }: { learner: Learner; childre
     todayCards: answersByDay[dayKey(new Date())] ?? 0,
     answersByDay,
     extraToday,
-    buddy,
     timing,
     record,
     saveSettings,
@@ -331,7 +324,6 @@ export function PreviewProvider({ examDate, children }: { examDate: string; chil
     todayCards: 0,
     answersByDay: {},
     extraToday: 0,
-    buddy: null,
     timing: {},
     record: () => {},
     saveSettings: noNetwork,
@@ -353,7 +345,6 @@ export type ProfileSnapshot = {
   timing: Timing;
   answersByDay: Record<string, number>;
   extraToday: number;
-  buddy: Buddy | null;
 };
 
 /**
@@ -385,7 +376,6 @@ export function SnapshotProvider({ data, children }: { data: ProfileSnapshot; ch
     todayCards: data.answersByDay[dayKey(new Date())] ?? 0,
     answersByDay: data.answersByDay,
     extraToday: data.extraToday,
-    buddy: data.buddy,
     timing: data.timing,
     record: () => {},
     saveSettings: noNetwork,

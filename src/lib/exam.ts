@@ -1,2 +1,6 @@
-/** Default exam date (each learner can override it: LEARNER_n_EXAM_DATE). Study days count from 04:00 Europe/Prague. */
-export const EXAM_DATE = "2026-12-05"; // Saturday (corrected 2026-11-30; was Fri 2026-12-04)
+/**
+ * Default exam date (LEARNER_1_EXAM_DATE overrides it). Study days count from 04:00 Europe/Prague.
+ * PROVISIONAL: the retake is in January 2027, exact date not known yet (2026-12-16) — replace it (or set the env var)
+ * as soon as it is. The first attempt was on Sat 2026-12-05.
+ */
+export const EXAM_DATE = "2027-01-30"; // Saturday — placeholder, see above

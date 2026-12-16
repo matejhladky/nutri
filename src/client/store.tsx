@@ -251,14 +251,19 @@ export function StudyProvider({ learner, children }: { learner: Learner; childre
     [],
   );
 
-  /** Activity for the admin overview. Best effort: offline or a switched session simply records nothing. */
+  /**
+   * Activity for the admin overview. Best effort: offline or a switched session simply records nothing. A lost session
+   * (also maintenance) goes to /login like any other call — so a tab she comes back to doesn't keep showing the old app.
+   */
   const track = useCallback(
     (kind: ActivityKind, ref = "") => {
       void apiFetch(me, "/api/activity", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, ref }) }).catch(
-        () => {},
+        (e) => {
+          if (e instanceof UnauthorizedError) toLogin();
+        },
       );
     },
-    [me],
+    [me, toLogin],
   );
 
   // "Opened the app": on load, and when she comes back to a tab left open for a while (phones keep tabs for days).

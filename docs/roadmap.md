@@ -358,6 +358,17 @@ Fix: closed notices accumulate on the server — a tab loaded before a close els
 reopen it. Found while checking why Lucka's close of 30 Nov (logged as activity) was not in her settings; the data don't
 show which way it was lost (a failed save, swallowed by the client, is the other candidate).
 
+## R18 — Maintenance mode ✅ (2026-12-16, after the exam)
+
+The exam is over (Danča passed; Lucka retakes it in January). Before the cleanup for one learner and the data reset,
+production goes into maintenance: `MAINTENANCE=1` makes the proxy show a sign in place of every page ("Nutri se teď
+dusí pod pokličkou", with the app's nutrition declaration), closes both logins, the admin area and the API (401, so an
+open tab goes to /login and so to the sign; nothing is written), clears both session cookies, and the sign forgets the
+app's browser data so queued answers from before the reset are never sent after it. A tab she returns to now goes to
+/login when its "opened the app" call finds no session (before, that error was ignored). Runbook: `docs/deploy.md`.
+Checked on a production build: a navigating tab and a tab returned to after 30+ minutes both land on the sign.
+Known: 20 e2e tests fail since the exam date passed (same failures without this change) — fixed with the new date.
+
 ## Status
 
 All roadmap milestones (M0–M4, R1–R17) are done locally. Not done (owner decision): deployment — runbook in

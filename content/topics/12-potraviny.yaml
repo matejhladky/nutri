@@ -730,7 +730,7 @@ points:
       - id: nepatri
         type: choice
         multiple: true
-        prompt: "Které z těchto látek podle skript NEPATŘÍ mezi aditiva („E“)?"
+        prompt: "Které z těchto látek podle skript nepatří mezi aditiva („E“)?"
         options:
           - text: "Kuchyňská sůl"
             correct: true
@@ -1380,7 +1380,7 @@ points:
             why: "Výživovým tvrzením není „neslazeno“, „bez přídavku cukrů“ ano."
       - id: neni-tvrzeni
         type: choice
-        prompt: "Které z těchto označení podle skript NENÍ výživovým tvrzením?"
+        prompt: "Které z těchto označení podle skript není výživovým tvrzením?"
         options:
           - text: "Neslazeno"
             correct: true

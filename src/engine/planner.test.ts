@@ -294,19 +294,18 @@ describe("nextCard", () => {
     expect(nextCard(input(pts, states, { session }))).toMatchObject({ kind: "exercise", pointId: "a1", reason: "review" });
   });
 
-  it("a point with nothing but a calculation of a type she has got right is not scheduled any more", () => {
+  it("a point with nothing but a calculation is never scheduled — not new, not due, not in topic practice", () => {
     const calc: Exercise = { id: "e1", version: 1, type: "numeric", prompt: "Spočítej", formula: "bmr-harris", params: {}, unit: "kcal", tolerance: { abs: 10 }, decimals: 0 };
     const pts = [pt("harris", "A", 0, { exercises: [calc] }), pt("kaz", "B", 0, { criteria: ["2f"] })];
+    expect(dailyPlan(input(pts, new Map())).remainingNew).toBe(1);
+    expect(nextCard(input(pts, new Map()))).toMatchObject({ pointId: "kaz" });
+    expect(nextCard(input(pts, new Map(), { mode: { kind: "topic", topicId: "A" } }))).toEqual({ kind: "done", reason: "nothing-left" });
+    // Met while calculations were still asked (answered wrong, relearning due): it does not come back.
     const past = new Date(NOW.getTime() - 86400_000 * 3);
-    // Got it wrong: it comes back (its relearning step is due) while the type is not mastered …
-    const base = [intro("harris", past), ans("harris", past, Grade.Again), intro("kaz", past)];
-    expect(dailyPlan(input(pts, withEvents(base))).learningDue).toBe(2); // + the first retrieval of "kaz"
-    expect(nextCard(input(pts, withEvents(base), { session: [{ pointId: "kaz", kind: "exercise", isNew: false }] }))).toMatchObject({ pointId: "harris", exerciseId: "e1" });
-    // … but not once she got Harris-Benedict right anywhere (here: in a case of another point).
-    const done = withEvents([...base, { ...ans("kaz", past, Grade.Good), calcDone: ["bmr-harris|kcal"] }]);
-    expect(dailyPlan(input(pts, done)).learningDue).toBe(0); // "kaz" was answered too
-    expect(nextCard(input(pts, done))).not.toMatchObject({ pointId: "harris" });
-    expect(nextCard(input(pts, done, { mode: { kind: "topic", topicId: "A" } }))).not.toMatchObject({ pointId: "harris" });
+    const old = withEvents([intro("harris", past), ans("harris", past, Grade.Again), intro("kaz", past)]);
+    expect(dailyPlan(input(pts, old)).learningDue).toBe(1); // only the first retrieval of "kaz"
+    expect(nextCard(input(pts, old))).toMatchObject({ pointId: "kaz" });
+    expect(nextCard(input(pts, old, { mode: { kind: "topic", topicId: "A" } }))).toEqual({ kind: "done", reason: "nothing-left" });
   });
 
   it("stops at the daily goal and continues when asked", () => {
@@ -458,12 +457,90 @@ describe("dailyPlan pacing", () => {
 describe("pickExercise", () => {
   it("rotates variants and avoids repeating the last one", () => {
     const exs = [ex("r", "reveal"), ex("c", "choice"), ex("x", "explain")];
-    expect(pickExercise(exs, undefined).id).toBe("c"); // early → recognition first
+    expect(pickExercise({ exercises: exs }, undefined).id).toBe("c"); // early → recognition first
     const st = { exerciseCounts: { c: 1 }, lastExerciseId: "c", answers: 1 } as unknown as PointState;
     // After the first answer: production preferred (explain before reveal), never the same one twice in a row.
-    expect(pickExercise(exs, st).id).toBe("x");
+    expect(pickExercise({ exercises: exs }, st).id).toBe("x");
     const mature = { exerciseCounts: { c: 1, r: 1, x: 1 }, lastExerciseId: "x", answers: 3 } as unknown as PointState;
-    expect(pickExercise(exs, mature).id).toBe("r");
+    expect(pickExercise({ exercises: exs }, mature).id).toBe("r");
+  });
+
+  /** The forms picked for one point over `n` retrievals, answering each. */
+  const rotation = (p: Pick<PointWithTopic, "exercises" | "written">, n: number) => {
+    const counts: Record<string, number> = {};
+    const seq: string[] = [];
+    let st: PointState | undefined;
+    for (let i = 0; i < n; i++) {
+      const e = pickExercise(p, st);
+      seq.push(e.id);
+      counts[e.id] = (counts[e.id] ?? 0) + 1;
+      st = { exerciseCounts: { ...counts }, lastExerciseId: e.id, answers: i + 1 } as unknown as PointState;
+    }
+    return { seq: seq.join(""), counts };
+  };
+
+  it("on a written-test point the test's format (one right answer) comes about twice as often as each other form", () => {
+    const exs = [ex("r", "reveal"), ex("c", "choice"), ex("x", "explain")];
+    const written = rotation({ exercises: exs, written: true }, 12);
+    expect(written.seq[0]).toBe("c");
+    expect(written.seq).not.toMatch(/(.)\1/); // never the same one twice in a row
+    expect(written.counts).toEqual({ c: 6, r: 3, x: 3 });
+    // Other points keep the even rotation, production first after the first answer.
+    expect(rotation({ exercises: exs }, 12).counts).toEqual({ c: 4, r: 4, x: 4 });
+  });
+
+  it("a multiple-answer question is not the test's format: on a written-test point it comes as rarely as the rest", () => {
+    const multi: Exercise = { id: "m", version: 1, type: "choice", prompt: "Které platí? (vyber všechny)", multiple: true, options: [{ text: "a", correct: true }, { text: "b", correct: true }, { text: "c", correct: false }] };
+    const { seq, counts } = rotation({ exercises: [multi, ex("c", "choice"), ex("x", "explain")], written: true }, 12);
+    expect(seq[0]).toBe("c");
+    expect(counts).toEqual({ c: 6, m: 3, x: 3 });
+  });
+});
+
+describe("retake: the written test weighs more, without crowding out the rest", () => {
+  const written = (id: string, topicId: string, criterion: string, opts: Partial<PointWithTopic> = {}) => pt(id, topicId, 0, { criteria: [criterion], written: true, ...opts });
+
+  it("new points: focus areas first, then the rest of the written test, then the oral and practical parts", () => {
+    const pts = [pt("ustni", "U", 0, { criteria: ["7a"] }), written("pisemka", "P", "1c"), written("tezisko", "T", "2a")];
+    const order: string[] = [];
+    const evs: StudyEvent[] = [];
+    for (let i = 0; i < 3; i++) {
+      const c = nextCard(input(pts, withEvents(evs), { beyondGoal: true }));
+      if (c.kind !== "intro") throw new Error(`expected an intro, got ${JSON.stringify(c)}`);
+      order.push(c.pointId);
+      evs.push(intro(c.pointId, NOW));
+    }
+    expect(order).toEqual(["tezisko", "pisemka", "ustni"]);
+  });
+
+  it("not only the written test: an oral key point comes before written extra points once their criterion is under way", () => {
+    // 1c: its key point and 2 of 4 extra points met (40 % uncovered): an extra point scores 0.4 × 3 × 0.9 ≈ 1.1;
+    // the untouched oral key point (7a): 1 × 1.5.
+    const pts = [
+      pt("w0", "W", 0, { criteria: ["1c"], written: true }),
+      ...[1, 2, 3, 4].map((i) => pt(`w${i}`, "W", i, { tier: "B", criteria: ["1c"], written: true })),
+      pt("ustni", "U", 0, { criteria: ["7a"] }),
+    ];
+    const earlier = new Date(NOW.getTime() - 86400_000 * 2);
+    const states = withEvents(["w0", "w1", "w2"].flatMap((id) => [intro(id, earlier), ans(id, earlier, Grade.Good)]));
+    expect(nextCard(input(pts, states, { beyondGoal: true }))).toEqual({ kind: "intro", pointId: "ustni" });
+  });
+
+  it("a short day keeps the written-test reviews and defers oral ones", () => {
+    const old = new Date(NOW.getTime() - 5 * 86400_000);
+    const oral = Array.from({ length: 60 }, (_, i) => pt(`o${i}`, "O", i, { criteria: ["7a"] }));
+    const all = [...oral, written("w1", "W", "1f")];
+    const states = withEvents(all.flatMap((p) => [intro(p.id, old), ans(p.id, old, Grade.Good)]));
+    const plan = dailyPlan(input(all, states, { dailyMinutes: 10 }));
+    expect(plan.deferredReviews).toBeGreaterThan(0);
+    expect(plan.selectedReviewIds).toContain("w1");
+  });
+
+  it("the pre-exam sweep takes a written-test point before an oral one at the same predicted recall", () => {
+    const old = new Date(NOW.getTime() - 5 * 86400_000);
+    const pts = [pt("o1", "O", 0, { criteria: ["7a"] }), written("w1", "W", "1c")];
+    const states = withEvents(pts.flatMap((p) => [intro(p.id, old), ans(p.id, old, Grade.Good)]));
+    expect(sweepPick(input(pts, states), pts, states)?.p.id).toBe("w1");
   });
 });
 

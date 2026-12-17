@@ -80,7 +80,7 @@ points:
         formula: per-kg
         prompt: >-
           Rekreační sportovkyně trénuje 4× týdně a váží {weight} kg. Kolik gramů bílkovin denně
-          odpovídá SPODNÍ hranici doporučení ISSN pro většinu sportujících?
+          odpovídá spodní hranici doporučení ISSN pro většinu sportujících?
         params:
           weight: { min: 50, max: 90, step: 1 }
           perKg: { choices: [{ value: 1.4, label: "1,4" }] }
@@ -208,7 +208,7 @@ points:
         formula: per-kg
         prompt: >-
           Sportovec váží {weight} kg a chce bílkoviny rozložit do dávek každé 3–4 hodiny. Kolik gramů
-          bílkovin odpovídá HORNÍ hranici jednotlivé dávky podle souhrnného aktuálního doporučení ve
+          bílkovin odpovídá horní hranici jednotlivé dávky podle souhrnného aktuálního doporučení ve
           skriptech (dávky každé 3–4 h)?
         params:
           weight: { min: 55, max: 100, step: 1 }
@@ -297,7 +297,7 @@ points:
       - id: fruktoza
         version: 3
         type: choice
-        prompt: "Který sacharid se podle skript jako jediný zdroj NEHODÍ pro rychlou obnovu glykogenu po tréninku?"
+        prompt: "Který sacharid se podle skript jako jediný zdroj nehodí pro rychlou obnovu glykogenu po tréninku?"
         options:
           - { text: "Fruktóza", correct: true }
           - { text: "Glukóza", why: "Glukóza je pro rychlou obnovu glykogenu vhodná." }
@@ -498,7 +498,7 @@ points:
         type: numeric
         formula: per-kg
         prompt: >-
-          Sportovec váží {weight} kg. Kolik ml tekutin odpovídá HORNÍ hranici doporučeného příjmu
+          Sportovec váží {weight} kg. Kolik ml tekutin odpovídá horní hranici doporučeného příjmu
           2–4 hodiny před výkonem?
         params:
           weight: { min: 50, max: 100, step: 1 }

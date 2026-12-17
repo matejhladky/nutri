@@ -21,8 +21,9 @@ export type Guide = {
   more?: { label: string; heading: string; paragraphs: Text[] };
 };
 
+/** The written test's pass rule (content/criteria.yaml): "okruh" = one of the standard's criteria. */
 export const EXAM_RULE =
-  "Písemka má 75 otázek z celé látky. Potřebuješ 80 % celkem a k tomu aspoň polovinu v každé oblasti – jedna skvěle zvládnutá oblast tu chybějící nevynahradí.";
+  "Písemka má 75 otázek z celé látky, z každého okruhu aspoň tři. Potřebuješ 80 % celkem a k tomu v každém okruhu aspoň polovinu – u tří otázek tedy dvě. Jeden skvěle zvládnutý okruh ten chybějící nevynahradí.";
 
 /** How the app decides what she studies, in plain words (src/engine: scheduler + planner). */
 export const HOW_IT_WORKS: NonNullable<Guide["more"]> = {
@@ -37,7 +38,7 @@ export const HOW_IT_WORKS: NonNullable<Guide["more"]> = {
     "**Učí chápat, ne biflovat.** Ke každému poznatku dostaneš krátký výklad, u otázek „Vysvětli“ říkáš věci vlastními slovy, podobné pojmy dostaneš blízko sebe, aby sis je nepletla, a modelové případy tě nechají vědomosti použít jako s opravdovou klientkou.",
     "**Míchá témata.** Střídání je chvíli náročnější než jet kapitolu po kapitole, ale naučí tě rozlišovat podobné věci a vydrží déle. Na zkoušce taky nepřijdou otázky seřazené podle kapitol.",
     (c) =>
-      `**Bere klíčové napřed, ze všech oblastí.** Klíčových poznatků je ${c.keyTotal}. Appka je rozkládá tak, aby žádná oblast nezůstala pozadu, a přednost mají věci, na kterých závisí bezpečnost klienta, a modelové případy. Doplňující přijdou na řadu, až je klíčové hotové.`,
+      `**Písemka napřed, ale ne jen ona.** Písemný test rozhoduje, jestli půjdeš dál, takže dostává víc času – nejvíc trávení, metabolismus, hormony, minerály a bílkoviny – a jeho otázky chodí hlavně tak, jak budou u zkoušky: jedna správná odpověď ze čtyř. Klíčových poznatků je ${c.keyTotal}; appka je rozkládá tak, aby žádný okruh nezůstal pozadu, a ústní a praktickou část drží v chodu.`,
     (c) =>
       `**Plán na dnešek hlídá čas.** Každý den spočítá, kolik opakování je na řadě a kolik nových věcí se vejde, aby ses ${until(c)} dostala ke všemu klíčovému. ${c.reviewDays.charAt(0).toUpperCase()}${c.reviewDays.slice(1)} před ${c.examAdj} zkouškou už patří hlavně opakování toho, co je nejvíc na hraně; nového přibude nanejvýš něco klíčového, co ještě chybí.`,
     "Výsledek: čas jde tam, kde nejvíc pomůže. Neopakuješ zbytečně, co už umíš, chytíš, co by ti jinak uteklo, a pokryješ všechno, co zkouška chce.",

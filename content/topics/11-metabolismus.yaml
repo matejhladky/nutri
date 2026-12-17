@@ -355,7 +355,7 @@ points:
         answer: "Glycerol (z tuků), kyselina mléčná (laktát) a alanin (aminokyselina ze svalu)."
       - id: neni-substrat
         type: choice
-        prompt: "Která látka NENÍ výchozí látkou glukoneogeneze podle skript?"
+        prompt: "Která látka není výchozí látkou glukoneogeneze podle skript?"
         options:
           - { text: "Mastné kyseliny", correct: true, why: "Mastné kyseliny se odbourávají β-oxidací na acetylkoenzym A; zdrojem pro glukoneogenezi je glycerol." }
           - { text: "Glycerol", why: "Glycerol (z tuků) je výchozí látkou glukoneogeneze." }
@@ -376,7 +376,7 @@ points:
       - id: nezavisle
         type: choice
         multiple: true
-        prompt: "Které tkáně přijímají glukózu NEZÁVISLE na inzulinu? (vyber všechny)"
+        prompt: "Které tkáně přijímají glukózu nezávisle na inzulinu? (vyber všechny)"
         options:
           - { text: "Mozek", correct: true }
           - { text: "Červené krvinky", correct: true }

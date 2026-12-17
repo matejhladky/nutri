@@ -380,10 +380,49 @@ point states, settings and activity in one transaction (reports and schema stay)
 (every learner in them; `EXAM_DATE=` for an older run). e2e runs with an exam 30 study days ahead, so it no longer breaks
 when the real date passes.
 
+## R20 — Retake version, step 1: the written test first ✅ (local, 2026-12-17)
+
+Her feedback after 5 Dec: she failed the written test, and that ends the exam there; the oral part felt fine. The test:
+one question, four options, one right; tricky wording — negatives, "nejvíce / především", what is formed, stored,
+acting or absorbed where, absolutes, the same fact asked both ways — "more comprehension than knowledge"; most
+questions on physiology, the digestive tract and metabolism; she asks for no highlighting in questions. Her December
+data (backup of 2026-12-16): multiple choice 69 % right (multi-select 35 %), weakest minerals (1f, 48 %) and proteins
+(1d, 52 %), then 2a–2d 62–65 %; her mistakes on "where" questions swap related things (leptin/ghrelin, α/β cells,
+intrinsic factor/chymosin, portal vein/lymph); her fastest answers were her best (80 % under 10 s), so not rushing;
+half her answer-minutes went to oral/practical content. The official standard (checked 2026-12-17): three questions
+per criterion, ≥ 50 % in each — two of three.
+
+- Exam date Sat 2027-01-16 (`EXAM_DATE`): new material until Thu 14 Jan, Friday for review.
+- Priority: written-test points ×3 (`written`, set by the build: any criterion with method P), focus criteria
+  (2a–2g, 1f, 1d) ×1.25 on top; safety and model cases ×1.5 (were ×3 / ×2.5: with the written weight they opened her
+  first session with pregnancy, vitamin K, bioimpedance and the cases' BMR chain, none of the first 17 new points from
+  the focus areas; now 15 of the first 25 are). It orders new points and weighs reviews on a short day; the pre-exam
+  sweep prefers written-test points. Oral key points still come in among the written extra points.
+- Rotation: on written-test points a single-answer multiple choice counts as used half as much as other forms — about
+  twice as often, recall and explanation in between (multi-select counts as another form).
+- Calculations are never asked; en.bmr-harris (a calculation only) is no longer studied or counted.
+- Questions are plain sentences: 19 capitalised words lowercased (NENÍ, NEtvoří, HORNÍ…); the build rejects capitals
+  and markup in prompts, options and hints (abbreviations listed in `src/content/style.ts`).
+- `pnpm simulate` runs from 2026-12-19 to the exam and reports the written test: time share, share of questions in
+  the test's format, and per written criterion the share of points met and predicted recall.
+
+Simulated (28 days from 19 Dec, model estimates; her real accuracy in December was lower than predicted): at
+60 min/day 70 % of the time on the written test, two thirds of its questions in the test's format, every written
+criterion 88–100 % met (predicted recall 0.83–0.96), 184/186 key points, every safety point and case; a weaker learner
+(accuracy ×0.8) 82–100 % met (recall 0.68–0.90), 179/186; at 90 min/day the weaker learner meets everything (recall
+0.79–0.94, 77 % of the time on the written test). At 45 min/day the bank doesn't fit (fats, vitamins, food technology,
+additives ~60–70 % met, 26 key points missed) — she should study 60–90 min. Compared: written ×2/×3/×4 at 45/60/90
+min, focus ×1/×1.25/×1.5, safety/case ×3/×2.5 vs ×1.5 (`src/engine/priority.ts` keeps the reasoning).
+
+Next (step 2): content batches in her focus order — digestion and absorption, hormones and glands, minerals,
+metabolism, then the rest — each revising the existing points (script check, test-like wording, multi-select and
+three-option questions rewritten as one right answer of four) and adding the trap questions she described. Then a
+practice test (75 questions, 75 minutes, scored by the real rules).
+
 ## Status
 
-The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam in January 2027. Production (Vercel +
-Neon) is in maintenance mode (R18) while the app is prepared for her second run. Next: the production data reset
-(runbook: `docs/deploy.md`, "Fresh start"), then her feedback, then the version for the retake. Known limits: content
-is AI-authored and AI-verified (no human review); the time model is an estimate until calibrated by her own answers;
-Czech supplement and food law changed in 2024–2025 and may change again.
+The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam on Sat 16 Jan 2027. Production (Vercel
++ Neon) is in maintenance mode (R18) with the data reset (R19). Step 1 of the retake version (R20) is built locally;
+next: ship it and reopen, then the step 2 content batches. Known limits: content is AI-authored and AI-verified (no
+human review); the time model is an estimate until calibrated by her own answers; Czech supplement and food law changed
+in 2024–2025 and may change again.

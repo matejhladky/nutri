@@ -1,8 +1,11 @@
 # Official assessment standard: Výživový poradce / výživová poradkyně (69-042-N).
 # Source: https://www.narodnikvalifikace.cz/kvalifikace-1671-Vyzivovy_poradce_vyzivova_poradkyne/hodnotici-standard
 # Labels are concise paraphrases. Methods: P = písemné (written test), U = ústní (oral), PR = praktické předvedení.
-# Written test: 75 questions (comp. 1–4), pass ≥ 80 % overall AND ≥ 50 % per criterion.
-# Every competency must be passed individually.
+# Written test: 75 questions (comp. 1–4), 75 min, drawn at random per candidate from a bank with several questions per
+# criterion. "Každý uchazeč má ve svém testu pro každé kritérium … tři otázky." Pass: ≥ 80 % overall (60 of 75) AND
+# ≥ 50 % in every criterion — with three questions, two of them right. (The standard also sets minimum questions per
+# competency — 1: 18, 2: 21, 3: 18, 4: 18, summing to 75 — so 3 and 4 seem to get more than three per criterion;
+# the standard doesn't say how. Checked 2026-12-17.) Every competency must be passed individually.
 
 competencies:
   - id: "1"

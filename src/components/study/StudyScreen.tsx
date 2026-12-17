@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useStudy } from "@/client/store";
 import { loadSession, newSeed, saveSession, uuid, type StoredSession, type StudyMode } from "@/client/session";
-import { calcDoneIn, calcKey, caseCalcOk, masteredCalcs } from "@/engine/calc";
+import { calcDoneIn, calcKey, caseCalcOk } from "@/engine/calc";
 import { dailyPlan, heldBackInTopic, nextCard, pickExercise, REVIEW_DAYS, type NextCard, type SessionItem } from "@/engine/planner";
 import { dayKey } from "@/engine/time";
 import { topicsById, withoutReported } from "@/lib/content";
@@ -75,7 +75,7 @@ export function StudyScreen({ mode, beyondGoal }: { mode: StudyMode; beyondGoal:
     record({ id: uuid(), pointId: point.id, at: new Date().toISOString(), kind: "intro", skippedIntro: skipped || undefined });
     if (skipped) {
       // Ask right away instead of after the usual gap.
-      const ex = pickExercise(point.exercises, undefined, masteredCalcs(getStates()));
+      const ex = pickExercise(point, undefined);
       setScreen({
         done: null,
         session: {
@@ -126,7 +126,7 @@ export function StudyScreen({ mode, beyondGoal }: { mode: StudyMode; beyondGoal:
       });
       return;
     }
-    // Calculation types she got right here: done everywhere from now on (src/engine/calc.ts).
+    // Calculation types she got right here, kept with the answer (calculations are no longer asked: src/engine/calc.ts).
     const calcDone = exercise ? calcDoneIn(exercise, a.response) : [];
     record({
       id: eventId,

@@ -297,7 +297,7 @@ points:
           - { text: "5", why: "Pět vstupních údajů má index ABSI." }
       - id: rasy
         type: choice
-        prompt: "Která kožní řasa NEpatří mezi čtyři řasy měřené pro Heath-Carter?"
+        prompt: "Která kožní řasa nepatří mezi čtyři řasy měřené pro Heath-Carter?"
         options:
           - { text: "Řasa nad bicepsem", correct: true }
           - { text: "Řasa nad tricepsem", why: "Ta se měří." }

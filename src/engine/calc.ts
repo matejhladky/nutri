@@ -1,36 +1,22 @@
 /**
- * Calculations without drill. Formulas are always shown with the question (formulaText), so nothing here is about
- * memorising them — only about not making her calculate the same thing over and over:
- *  - Client cases never ask a calculation: every calculation step comes worked out ("given", not graded) and only the
- *    decisions are asked. The cases are there for judgement; the methods are practised in their own questions.
- *  - A calculation TYPE (formula + unit: BMR Mifflin in kcal, protein in g per kg, …) counts as mastered once she has
- *    got it right ONCE, anywhere (a standalone question, or a case step answered before cases stopped asking them),
- *    with or without Nápověda. Standalone questions of a mastered type stop being asked while the point has other
- *    questions; a point with nothing but mastered calculations has nothing left to ask.
- * Which types she got right is recorded with each answer (`StudyEvent.calcDone`, derived from the saved response by
- * `calcDoneIn`) and collected per point in `PointState.calcDone`; `masteredCalcs` unions them over all points.
+ * Calculations are not asked any more (since 2026-12-17, the January retake). The written test that gates the exam is
+ * single-answer multiple choice, and calculating was what she complained about most (R10, R14); her owner asked to
+ * drop it. What stays:
+ *  - Client cases show every calculation worked out ("given", not graded) and ask only the decisions.
+ *  - The method in words ("Vysvětli, jak spočítáš…") and the facts behind a formula, in their own questions.
+ *  - Standalone calculations stay in the content (stable ids) but are never picked; a point with nothing else
+ *    (Harris-Benedict) is never scheduled.
+ * Answers saved while calculations were asked keep what she got right (`StudyEvent.calcDone`, derived from the saved
+ * response by `calcDoneIn`; `PointState.calcDone` / `solved`), so old event logs replay unchanged.
  * Pure: shared by the planner, the study screen, the server's replay and the tests.
  */
 import type { CaseExercise, Exercise } from "@/content/schema";
 import { instantiateCase } from "@/content/formulas";
 import { evaluate, evaluateCaseStep } from "./evaluate";
-import type { CaseStepResponse, Evaluation, PointState, Response } from "./types";
-
-export const isSolved = (st: PointState | undefined, exerciseId: string) => (st?.solved?.[exerciseId] ?? 0) >= 1;
-
-/** Calculation types she has got right at least once (from every point's state). */
-export type Mastered = ReadonlySet<string>;
-export const NONE_MASTERED: Mastered = new Set();
+import type { CaseStepResponse, Evaluation, Response } from "./types";
 
 /** The calculation type of a numeric exercise or case step: "bmr-mifflin|kcal", "per-kg|g" (protein), "per-kg|ml" (fluids). */
 export const calcKey = (x: { formula: string; unit: string }) => `${x.formula}|${x.unit}`;
-
-/** Union of the calculation types she got right, over all her points. */
-export function masteredCalcs(states: Iterable<PointState | undefined> | Map<string, PointState>): Set<string> {
-  const out = new Set<string>();
-  for (const st of states instanceof Map ? states.values() : states) for (const k of st?.calcDone ?? []) out.add(k);
-  return out;
-}
 
 /**
  * Calculation types answered right in this answer (value within tolerance; a hint does not matter). Steps shown
@@ -61,19 +47,15 @@ export const givenSteps = (ex: CaseExercise): boolean[] => ex.steps.map((s) => s
 /** Share of a case's steps that are asked (its time relative to a full run): the decisions. */
 export const askedShare = (ex: CaseExercise) => ex.steps.filter((s) => s.type !== "numeric").length / ex.steps.length;
 
-/**
- * Nothing left to practise in this exercise: a calculation solved before or of a mastered type, or a case with
- * nothing but calculations (none in the bank — a content test keeps it so).
- */
-export function isRetired(ex: Exercise, st: PointState | undefined, mastered: Mastered): boolean {
-  if (ex.type === "numeric") return isSolved(st, ex.id) || mastered.has(calcKey(ex));
+/** Never asked: a calculation, or a case with nothing but calculations (none in the bank — a content test keeps it so). */
+export function isRetired(ex: Exercise): boolean {
+  if (ex.type === "numeric") return true;
   if (ex.type === "case") return givenSteps(ex).every(Boolean);
   return false;
 }
 
-/** A point whose every exercise is retired (only a mastered calculation): it is not scheduled any more. */
-export const nothingToAsk = (exercises: Exercise[], st: PointState | undefined, mastered: Mastered) =>
-  exercises.length > 0 && exercises.every((e) => isRetired(e, st, mastered));
+/** A point with nothing to ask (only a calculation): never scheduled. */
+export const nothingToAsk = (exercises: Exercise[]) => exercises.length > 0 && exercises.every(isRetired);
 
 /** Whether this case answer had every calculation step answered (not given) and correct. */
 export function caseCalcOk(ex: Exercise, steps: CaseStepResponse[], evaluation: Evaluation): boolean {

@@ -1,13 +1,13 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { CaseExercise, type Exercise, type PointWithTopic } from "@/content/schema";
 import { content } from "@/lib/content";
-import { askedShare, calcDoneIn, calcKey, caseCalcOk, givenSteps, isSolved, masteredCalcs, NONE_MASTERED, nothingToAsk } from "./calc";
+import { askedShare, calcDoneIn, calcKey, caseCalcOk, givenSteps, isRetired, nothingToAsk } from "./calc";
 import { instantiate, instantiateCase } from "@/content/formulas";
 import { evaluate } from "./evaluate";
 import { pickExercise } from "./planner";
 import { getScheduler, type Scheduler } from "./scheduler";
 import { replay } from "./state";
-import { Grade, type CaseStepResponse, type StudyEvent } from "./types";
+import { Grade, type CaseStepResponse, type PointState, type StudyEvent } from "./types";
 
 let s: Scheduler;
 beforeAll(async () => {
@@ -61,11 +61,11 @@ describe("short cases: calculations given, decisions graded", () => {
   it("a case gives every calculation worked out, from the first time: only the decisions are asked", () => {
     expect(givenSteps(kase)).toEqual([true, true, false]);
     expect(askedShare(kase)).toBeCloseTo(1 / 3);
-    expect(pickExercise([kase], undefined, NONE_MASTERED).id).toBe("pripad");
+    expect(pickExercise({ exercises: [kase] }, undefined).id).toBe("pripad");
   });
 });
 
-describe("each calculation type has to be right only once, anywhere", () => {
+describe("answers saved while calculations were asked keep what she got right (old logs replay unchanged)", () => {
   const seed = 7;
   const inst = instantiateCase(kase, seed);
   const value = (i: number) => String((inst.steps[i] as { answer: number }).answer);
@@ -89,7 +89,7 @@ describe("each calculation type has to be right only once, anywhere", () => {
     expect(calcDoneIn(kase, { type: "dontKnow" })).toEqual([]);
   });
 
-  it("collects the types per point and over all points", () => {
+  it("collects the types per point", () => {
     const states = replay(
       [
         ev("kaz.a", "pripad", "partial", 0, { calcDone: [NEAT] }),
@@ -100,61 +100,52 @@ describe("each calculation type has to be right only once, anywhere", () => {
       s,
     );
     expect(states.get("kaz.a")?.calcDone).toEqual([BMR, NEAT]);
+    expect(states.get("en.b")?.calcDone).toEqual(["bmi|kg/m²"]);
     expect(states.get("en.c")?.calcDone).toEqual([]);
-    expect([...masteredCalcs(states)].sort()).toEqual([BMR, "bmi|kg/m²", NEAT].sort());
   });
 
-  it("'Ukaž výpočet' (an intro marked shownWorked) retires the calculation and its type, and is not an answer", () => {
+  it("'Ukaž výpočet' (an intro marked shownWorked) records the calculation and its type, and is not an answer", () => {
     const before = replay([ev("en.bmr", "kdy", "correct", 0)], s).get("en.bmr")!;
     const shown: StudyEvent = { id: "w1", pointId: "en.bmr", at: "2026-11-30T10:00:00Z", kind: "intro", shownWorked: true, exerciseId: "vypocet", calcDone: [BMR] };
     const after = replay([ev("en.bmr", "kdy", "correct", 0), shown], s).get("en.bmr")!;
-    expect(isSolved(after, "vypocet")).toBe(true);
+    expect(after.solved?.vypocet).toBe(1);
     expect(after.calcDone).toEqual([BMR]);
-    expect(masteredCalcs([after]).has(BMR)).toBe(true);
     // Its memory is untouched: same card, answers, outcomes and status inputs.
     for (const k of ["card", "answers", "correct", "recent", "lastOutcome", "lastAnsweredAt", "lastGrade", "introducedAt"] as const) expect(after[k]).toEqual(before[k]);
     // A plain intro (the explanation card) changes nothing of the kind.
     const intro = replay([{ id: "i1", pointId: "en.x", at: "2026-11-30T10:00:00Z", kind: "intro", exerciseId: "vypocet", calcDone: [BMR] }], s).get("en.x")!;
     expect(intro.calcDone).toEqual([]);
-    expect(isSolved(intro, "vypocet")).toBe(false);
-  });
-
-  it("a standalone calculation of a mastered type is not asked; a point with nothing else has nothing to ask", () => {
-    const calc: Exercise = { id: "vypocet", version: 1, type: "numeric", prompt: "Spočítej BMR", formula: "bmr-mifflin", params: {}, unit: "kcal", tolerance: { abs: 10 }, decimals: 0 };
-    const choice: Exercise = { id: "kdy", version: 1, type: "choice", prompt: "?", multiple: false, options: [{ text: "a", correct: true }, { text: "b", correct: false }] };
-    const st = replay([ev("en.bmr", "kdy", "correct", 0)], s).get("en.bmr");
-    for (let i = 0; i < 5; i++) expect(pickExercise([calc, choice], st, new Set([BMR])).id).toBe("kdy");
-    expect(pickExercise([calc, choice], undefined, NONE_MASTERED).id).toBe("kdy"); // early: recognition first
-    expect(nothingToAsk([calc], st, new Set([BMR]))).toBe(true);
-    expect(nothingToAsk([calc], st, NONE_MASTERED)).toBe(false);
-    expect(nothingToAsk([calc, choice], st, new Set([BMR]))).toBe(false);
+    expect(intro.solved?.vypocet).toBeUndefined();
   });
 });
 
-describe("a calculation solved once gives way to the point's other questions", () => {
+describe("calculations are not asked (since 2026-12-17)", () => {
   const calc: Exercise = { id: "vypocet", version: 1, type: "numeric", prompt: "Spočítej", formula: "bmi", params: {}, unit: "", tolerance: { abs: 0.1 }, decimals: 1 };
   const choice: Exercise = { id: "kategorie", version: 1, type: "choice", prompt: "?", multiple: false, options: [{ text: "a", correct: true }, { text: "b", correct: false }] };
   const explain: Exercise = { id: "vysvetli", version: 1, type: "explain", prompt: "Vysvětli", keyPoints: ["a", "b"], modelAnswer: "Vzor odpovědi" };
 
-  it("keeps asking an unsolved calculation, then stops once it was right", () => {
-    const wrongOnce = replay([ev("p", "kategorie", "correct", 0), ev("p", "vypocet", "wrong", 1)], s).get("p");
-    expect(isSolved(wrongOnce, "vypocet")).toBe(false);
-    // the planner still rotates to it (least used first; last one is skipped)
-    const later = replay([ev("p", "kategorie", "correct", 0), ev("p", "vypocet", "wrong", 1), ev("p", "vysvetli", "correct", 2)], s).get("p");
-    expect(pickExercise([calc, choice, explain], later).id).toBe("vypocet");
-
-    const solved = replay([ev("p", "kategorie", "correct", 0), ev("p", "vypocet", "correct", 1), ev("p", "vysvetli", "correct", 2)], s).get("p");
-    for (let i = 0; i < 5; i++) expect(pickExercise([calc, choice, explain], solved).id).not.toBe("vypocet");
+  it("never picks a calculation while the point has another question, solved or not", () => {
+    expect(isRetired(calc)).toBe(true);
+    expect(isRetired(choice)).toBe(false);
+    const events: StudyEvent[] = [];
+    let st: PointState | undefined;
+    for (let i = 0; i < 8; i++) {
+      const picked = pickExercise({ exercises: [calc, choice, explain] }, st);
+      expect(picked.id).not.toBe("vypocet");
+      events.push(ev("p", picked.id, i % 3 ? "correct" : "wrong", i));
+      st = replay(events, s).get("p");
+    }
   });
 
-  it("counts earlier answers given with the hint (correct, graded Hard) as solved", () => {
+  it("a point with nothing but a calculation has nothing to ask; any other question changes that", () => {
+    expect(nothingToAsk([calc])).toBe(true);
+    expect(nothingToAsk([calc, choice])).toBe(false);
+    expect(nothingToAsk([kase])).toBe(false); // a case still asks its decisions
+  });
+
+  it("still records an earlier answer given with the hint (correct, graded Hard) as solved", () => {
     const st = replay([ev("p", "vypocet", "correct", 0, { grade: Grade.Hard, hintUsed: true })], s).get("p");
-    expect(isSolved(st, "vypocet")).toBe(true);
-  });
-
-  it("still asks a calculation when the point has nothing else", () => {
-    const st = replay([ev("p", "vypocet", "correct", 0)], s).get("p");
-    expect(pickExercise([calc], st).id).toBe("vypocet");
+    expect(st?.solved?.vypocet).toBe(1);
   });
 });
 

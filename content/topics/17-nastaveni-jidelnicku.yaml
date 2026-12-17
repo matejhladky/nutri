@@ -284,7 +284,7 @@ points:
       - id: zvysit
         type: choice
         multiple: true
-        prompt: "Kdy je vhodné zvážit NAVÝŠENÍ energetického příjmu? (vyber všechny)"
+        prompt: "Kdy je vhodné zvážit navýšení energetického příjmu? (vyber všechny)"
         options:
           - { text: "Klient hubne příliš rychle", correct: true }
           - { text: "Klient výrazně zvýšil pohybovou aktivitu", correct: true }

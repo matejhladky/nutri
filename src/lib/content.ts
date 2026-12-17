@@ -1,6 +1,7 @@
 import raw from "@/generated/content.json";
 import type { ContentBundle, Criterion, Competency, PointWithTopic, Topic } from "@/content/schema";
 import { confusablePartners } from "@/engine/planner";
+import { nothingToAsk } from "@/engine/calc";
 
 export const content = raw as unknown as ContentBundle;
 
@@ -18,15 +19,22 @@ const partners = confusablePartners(content.points);
 export const confusablesOf = (id: string): PointWithTopic[] =>
   [...(partners.get(id) ?? [])].flatMap((q) => pointsById.get(q) ?? []);
 
-/** Points with reported (hidden) exercises removed; a point whose whole report is point-level, or with no exercises left, disappears. */
+/** Something to ask: a point with nothing but calculations (no longer asked, src/engine/calc.ts) is not studied. */
+const askable = (exercises: PointWithTopic["exercises"]) => exercises.length > 0 && !nothingToAsk(exercises);
+const studied = content.points.filter((p) => askable(p.exercises));
+
+/**
+ * The points she studies: reported (hidden) exercises removed; a point whose whole report is point-level, or with
+ * nothing left to ask, disappears.
+ */
 export function visiblePoints(reports: { pointId: string; exerciseId: string | null }[]): PointWithTopic[] {
-  if (!reports.length) return content.points;
+  if (!reports.length) return studied;
   const hiddenPoints = new Set(reports.filter((r) => !r.exerciseId).map((r) => r.pointId));
   const hiddenEx = new Set(reports.filter((r) => r.exerciseId).map((r) => `${r.pointId}/${r.exerciseId}`));
-  return content.points.flatMap((p) => {
+  return studied.flatMap((p) => {
     if (hiddenPoints.has(p.id)) return [];
     const exercises = p.exercises.filter((e) => !hiddenEx.has(`${p.id}/${e.id}`));
-    return exercises.length ? [{ ...p, exercises }] : [];
+    return askable(exercises) ? [{ ...p, exercises }] : [];
   });
 }
 
@@ -35,7 +43,7 @@ export function withoutReported(points: PointWithTopic[], r: { pointId: string; 
   return points.flatMap((p) => {
     if (p.id !== r.pointId) return [p];
     const exercises = r.exerciseId ? p.exercises.filter((e) => e.id !== r.exerciseId) : [];
-    return exercises.length ? [{ ...p, exercises }] : [];
+    return askable(exercises) ? [{ ...p, exercises }] : [];
   });
 }
 

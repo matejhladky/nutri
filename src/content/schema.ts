@@ -211,8 +211,11 @@ export type Point = z.infer<typeof Point>;
 export type Topic = z.infer<typeof Topic>;
 export type TopicFile = z.infer<typeof TopicFile>;
 
-/** Compiled bundle consumed by the app (generated/content.json). */
-export type PointWithTopic = Point & { topicId: string; order: number };
+/**
+ * Compiled bundle consumed by the app (generated/content.json). `written` (set by the build): one of the point's
+ * criteria is tested in the written test (method P). Absent = not.
+ */
+export type PointWithTopic = Point & { topicId: string; order: number; written?: boolean };
 export type ContentBundle = {
   builtAt: string;
   competencies: Competency[];

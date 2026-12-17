@@ -351,7 +351,7 @@ points:
           - { text: "V tlustém střevě – bakteriemi", why: "Bakterie fermentují vlákninu; škrob se začíná trávit už v ústech." }
       - id: zaludek
         type: choice
-        prompt: "Který orgán NEtvoří enzymy na trávení sacharidů?"
+        prompt: "Který orgán netvoří enzymy na trávení sacharidů?"
         options:
           - { text: "Žaludek", correct: true }
           - { text: "Slinné žlázy", why: "Tvoří slinnou amylázu (ptyalin)." }

@@ -458,7 +458,7 @@ points:
         type: numeric
         formula: per-kg
         prompt: >-
-          Čtyřleté dítě váží {weight} kg. Kolik ml vody denně odpovídá HORNÍ hranici potřeby podle
+          Čtyřleté dítě váží {weight} kg. Kolik ml vody denně odpovídá horní hranici potřeby podle
           tabulky ESPGHAN/ESPEN ve skriptech?
         params:
           weight: { min: 14, max: 22, step: 1 }
@@ -596,7 +596,7 @@ points:
         version: 2
         formula: per-kg
         prompt: >-
-          Seniorka s chronickým onemocněním váží {weight} kg. Kolik gramů bílkovin denně odpovídá SPODNÍ
+          Seniorka s chronickým onemocněním váží {weight} kg. Kolik gramů bílkovin denně odpovídá spodní
           hranici doporučení pro nemocné seniory?
         params:
           weight: { min: 45, max: 90, step: 1 }

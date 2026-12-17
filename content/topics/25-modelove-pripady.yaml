@@ -467,7 +467,7 @@ points:
             tolerance: { rel: 0.02 }
           - type: numeric
             id: bilkoviny
-            prompt: "Cílový příjem = {cil} kcal. Bílkoviny nastavíš na SPODNÍ hranici rozmezí, které skripta v tabulce fází přípravy uvádějí pro nabírání svalů. Kolik gramů denně to je?"
+            prompt: "Cílový příjem = {cil} kcal. Bílkoviny nastavíš na spodní hranici rozmezí, které skripta v tabulce fází přípravy uvádějí pro nabírání svalů. Kolik gramů denně to je?"
             formula: per-kg
             inputs: { weight: weight, perKg: 1.6 }
             unit: g
@@ -808,7 +808,7 @@ points:
         steps:
           - type: numeric
             id: bilkoviny
-            prompt: "Kolik gramů bílkovin denně odpovídá HORNÍ hranici doporučení pro seniory v jejím zdravotním stavu? Počítej z aktuální hmotnosti."
+            prompt: "Kolik gramů bílkovin denně odpovídá horní hranici doporučení pro seniory v jejím zdravotním stavu? Počítej z aktuální hmotnosti."
             formula: per-kg
             inputs: { weight: weight, perKg: stav }
             unit: g

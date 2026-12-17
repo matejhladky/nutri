@@ -122,6 +122,14 @@ retires the exercise and its type. Answers saved before this (incl. case steps) 
 (`withCalcDone`: the saved response against today's calculation, same seed). STATE_VERSION 5; stale states are
 rebuilt per learner in one go (3 queries) instead of point by point. No schema change.
 
+**No calculations** (2026-12-17, the retake): standalone calculations are never picked (`isRetired`: every
+`numeric` exercise), and a point with nothing else is never scheduled — not new, not due, not in topic practice
+(`nothingToAsk`; en.bmr-harris). The mastered-type machinery (`masteredCalcs`) is gone; answers saved earlier keep
+`calcDone` / `solved`, so old logs replay unchanged (no STATE_VERSION bump). The numeric exercises stay in the content
+(stable ids) and the UI still renders them. Why: the written test that gates the exam is single-answer multiple choice;
+the calculations were the most complained-about part (R10, R14) and the owner asked to drop them. The method in words
+(`explain`) and the facts behind a formula (`choice`) stay; cases keep their worked-out numbers.
+
 **Client cases** (`CaseView.tsx`, `instantiateCase`): numeric steps take formula inputs from the client params or from
 earlier steps' *correct, displayed* results, so one slip doesn't spoil the rest and later prompts can say "BMR = {bmr}".
 The case is recorded as one answer; each repetition is a new seed = a new client with the same procedure.
@@ -135,7 +143,10 @@ scenario questions are written in these four forms; client cases will be sequenc
 - **Events** (`intro`, `answer`) are append-only with client-generated UUIDs (idempotent submit). **Point state is a
   cache** rebuilt by `replay(events)`; the same reducer runs in the browser (optimistic) and on the server.
 - **Scheduling unit = point**, not exercise. Exercises of a point rotate (least used, never the same twice in a row;
-  recognition only for the very first retrieval, production afterwards). Fixing an exercise never loses progress.
+  recognition only for the very first retrieval, production afterwards). On a written-test point (`written`, set by the
+  build: any criterion with method P) a single-answer multiple choice — the test's format — counts as used half as much
+  as any other form: about twice as often, recall and explanation questions in between (2026-12-17). Fixing an
+  exercise never loses progress.
 - **First contact (ask-first policy):** facts and comparisons start with a question (*Nevím* is fine; feedback always
   shows the Výklad for a new point); concepts, procedures/calculations and client cases start with the explanation
   (worked example). A failed first question follows the normal learning steps.
@@ -159,8 +170,13 @@ simulation (360 reviews on day 14). A point due after the exam is already predic
    shown); `dailyPlan` reports `laterToday` / `nextLaterAt` separately from what is due now.
 2. Due reviews (lowest retrievability first) interleaved with new points (≈ 1 new per k reviews).
 3. New points: every prerequisite-ready point competes; score = `tier weight × (0.5 + uncovered fraction of primary
-   criterion) × contrast × priority` (`src/engine/priority.ts`: safety ×3 — hand-tagged `safety: true`; model case
-   ×2.5; foundation ×(1 + 0.06·dependants)). Prerequisites inherit the score of what they unlock. Ranking for review:
+   criterion) × contrast × priority` (`src/engine/priority.ts`: written test ×3 — any criterion with method P, `written`
+   set by the build; on top the retake's focus criteria 2a–2g, 1f, 1d ×1.25; safety ×1.5 — hand-tagged `safety: true`;
+   model case ×1.5 (×3 / ×2.5 until 2026-12-17); foundation ×(1 + 0.06·dependants)). The same factor weighs due
+   reviews (4.), so a short day keeps
+   the written test's. With ×3 an ordinary oral key point (1 × 0.5–1.5) comes in among the written *extra* points
+   (0.4 × 3 × 0.5–1.5) once their criterion is under way, so the oral and practical parts keep a share (simulated,
+   60 min/day: ~70–80 % of the time on the written test, 179–184 of 186 key points, every safety point and case). Prerequisites inherit the score of what they unlock. Ranking for review:
    `reports/priority.md`. The uncovered fraction counts key points for a key point, and key + extra points for an extra
    point (2026-12-01): before, every extra point of a criterion whose key points were met scored the same, so extra
    points came in chapter order. Simulated from a state like Danča's on 30 Nov (4 days left, ~140 answers a day, two
@@ -185,7 +201,8 @@ simulation (360 reviews on day 14). A point due after the exam is already predic
    once every key point has been met (the end screen says so).
 6. Study day = 04:00–04:00 Europe/Prague.
 7. After the goal, "continue" = new points, or (final review day(s) / nothing new left) a **sweep** of introduced points with
-   the lowest predicted recall on exam morning. Time budget counts a client case as ~3 min.
+   the lowest predicted recall on exam morning (at similar recall tier A first, then written-test points: +0.05 / +0.1).
+   Time budget counts a client case as ~3 min.
 8. **Deliberate extra practice** (topic practice, sweep) is separate from scheduled retrieval: only points past their
    learning steps and not answered within the last hour. Practice answers are normal FSRS reviews (FSRS handles
    early reviews; measured effect on review-state cards is negligible).
@@ -237,3 +254,5 @@ until reviewed.
 | 2026-12-16 | Maintenance mode (`MAINTENANCE=1`): the proxy shows a sign for every page, closes logins, admin and API (401), clears session cookies; the sign forgets the app's browser data | after the exam: production must stay untouched while the data is reset and the retake version is built; answers queued in a browser must not reach the fresh database |
 | 2026-12-16 | Back to one learner; all study data reset (`pnpm db:reset`; backup first, reports kept); December notices and guide pages removed; `EXAM_DATE` provisional (2027-01-30) | Danča passed, Lucka retakes in January and starts from zero; the exact date is not known yet |
 | 2026-12-16 | e2e exam date = 30 study days ahead (`e2e/exam-date.ts`) | the suite broke when the real exam date passed (20 failures) |
+| 2026-12-17 | Retake on Sat 2027-01-16; written-test points ×3 and the focus criteria (2a–2g, 1f, 1d) ×1.25 in the priority; the test's format (single-answer multiple choice) about twice as often on written-test points; calculations never asked; no emphasis in questions (build check, `src/content/style.ts`) | she failed the written test, which gates the rest; her feedback (one right answer of four, trap wording, nothing highlighted, most questions on physiology/digestion/metabolism) and December data (minerals 48 %, proteins 52 %, multi-select 35 % right; half her time on oral/practical content). Three questions per criterion, two right in each, so no written criterion may stay thin: simulated, focus ×1.5 left the thinnest at ~0.55 predicted recall, ×1.25 at ≥ 0.62 |
+| 2026-12-17 | Safety ×3 → ×1.5 and model case ×2.5 → ×1.5 in the priority | multiplied by the written-test weight they opened her first session with pregnancy, vitamin K, bioimpedance and the cases' BMR chain — none of the first 17 new points from the focus areas; at ×1.5, 15 of the first 25 are; simulated (60 min, weaker learner) the thinnest written criterion went 0.62 → 0.68, every safety point and case still met |

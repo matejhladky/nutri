@@ -1,7 +1,7 @@
 # Nutri
 
 Study companion for ONE learner (Lucka = `l1`) preparing for her retake of the Czech exam *Výživový poradce* (NSK 69-042-N)
-in January 2027 (first attempt 5 Dec 2026; exact retake date not known yet — `EXAM_DATE` is provisional). Until
+on **Sat 16 Jan 2027** (first attempt 5 Dec 2026: she failed the written test, which gates the oral and practical parts). Until
 2026-12-16 there was a second learner (Danča = `l2`); her code is gone, her rows remain only in backups and `reports`.
 Production is in **maintenance mode** (`MAINTENANCE=1`) until the version for the retake is ready.
 Vision: `docs/vision.md` · Architecture & decisions: `docs/architecture.md` · Roadmap & progress log: `docs/roadmap.md` ·
@@ -40,6 +40,9 @@ Deployment runbook: `docs/deploy.md`.
   set `status: course-disputed` and explain in `note`. Additions beyond the script → `status: supplementary`.
 - Before finalising a point, grep the WHOLE script (`source/pages`) for the key term — contradictions are usually in another chapter.
 - First criterion in `criteria` is the primary one (planner uses it for breadth).
+- Questions are plain sentences: no word in capitals for emphasis, no markup (the build rejects them; abbreviations are
+  listed in `src/content/style.ts`). The written test's format: one question, four options, exactly one right.
+  Calculations are no longer asked (since 2026-12-17) — don't author new `numeric` exercises.
 - Tier A = realistically coverable core (≈ 185 points; per-criterion quotas in `docs/content-audit.md` §3); B = useful,
   still reachable; C = not scheduled in daily flow. `safety: true` (hand-tagged) and model cases always stay A.
 - Disputed notes use the three-part form (Skripta · Současné poznatky / předpisy · Ke zkoušce) and never claim to know

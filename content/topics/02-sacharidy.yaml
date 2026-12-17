@@ -505,7 +505,7 @@ points:
       - id: rozpustna-ucinek
         type: choice
         multiple: true
-        prompt: "Které účinky patří k ROZPUSTNÉ vláknině? (vyber všechny správné)"
+        prompt: "Které účinky patří k rozpustné vláknině? (vyber všechny správné)"
         options:
           - { text: "S vodou vytváří gel", correct: true }
           - { text: "Zpomaluje vstřebávání glukózy", correct: true }
@@ -527,7 +527,7 @@ points:
           vstřebávání glukózy a slouží jako potrava pro střevní bakterie.
       - id: zdroj
         type: choice
-        prompt: "Který zdroj je typický pro NEROZPUSTNOU vlákninu?"
+        prompt: "Který zdroj je typický pro nerozpustnou vlákninu?"
         options:
           - { text: "Pšeničné otruby", correct: true }
           - { text: "Ovesné vločky", why: "Oves je typický zdroj rozpustné vlákniny." }
@@ -725,7 +725,7 @@ points:
       - id: snizuje
         type: choice
         multiple: true
-        prompt: "Které úpravy glykemický index pokrmu SNÍŽÍ? (vyber všechny)"
+        prompt: "Které úpravy glykemický index pokrmu sníží? (vyber všechny)"
         options:
           - { text: "Přidat k přílohám bílkoviny a trochu tuku", correct: true }
           - { text: "Uvařit těstoviny al dente", correct: true }

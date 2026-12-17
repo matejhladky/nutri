@@ -167,7 +167,7 @@ points:
       - id: neesencialni
         version: 2
         type: choice
-        prompt: "Která z těchto látek NENÍ esenciální živinou?"
+        prompt: "Která z těchto látek není esenciální živinou?"
         options:
           - { text: "Cholesterol", correct: true, why: "Tělo si ho vyrobí samo, asi 1 g denně – víc, než sníme (s. 29)." }
           - { text: "Kyselina alfa-linolenová", why: "Je to esenciální n-3 mastná kyselina." }

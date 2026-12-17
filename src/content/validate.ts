@@ -13,8 +13,10 @@ import {
   type TopicFile as TopicFileT,
   type CriteriaFile as CriteriaFileT,
   type CaseExercise,
+  type Exercise,
 } from "./schema";
 import { formulas, instantiate, instantiateCase } from "./formulas";
+import { emphasisIn } from "./style";
 
 export type Issue = { level: "error" | "warn"; where: string; message: string };
 
@@ -98,6 +100,12 @@ export function validateContent(criteria: CriteriaFileT, topics: { file: string;
         const ew = `${where}/${ex.id}`;
         if (exIds.has(ex.id)) err(ew, "duplicate exercise id");
         exIds.add(ex.id);
+        for (const [field, text] of questionTexts(ex)) {
+          const found = emphasisIn(text);
+          if (found.length) {
+            err(ew, `${field}: ${found.map((w) => `"${w}"`).join(", ")} reads as emphasis — write the question as a plain sentence (a real abbreviation goes into src/content/style.ts)`);
+          }
+        }
         if (ex.type === "choice") {
           const correct = ex.options.filter((o) => o.correct).length;
           if (!ex.multiple && correct !== 1) err(ew, `single-choice must have exactly 1 correct option (has ${correct})`);
@@ -153,6 +161,21 @@ export function validateContent(criteria: CriteriaFileT, topics: { file: string;
   for (const id of prereqs.keys()) visit(id, []);
 
   return issues;
+}
+
+/** What she reads before answering — prompts, options and hints, case steps included (src/content/style.ts). */
+function questionTexts(ex: Exercise): [string, string][] {
+  const out: [string, string][] = [["prompt", ex.prompt]];
+  if (ex.hint) out.push(["hint", ex.hint]);
+  if (ex.type === "choice") ex.options.forEach((o, i) => out.push([`option ${i + 1}`, o.text]));
+  if (ex.type === "case") {
+    ex.steps.forEach((st, i) => {
+      out.push([`step ${i + 1}`, st.prompt]);
+      if (st.type === "numeric" && st.hint) out.push([`step ${i + 1} hint`, st.hint]);
+      if (st.type === "choice") st.options.forEach((o, j) => out.push([`step ${i + 1} option ${j + 1}`, o.text]));
+    });
+  }
+  return out;
 }
 
 /** Normalise text for anchor matching: lowercase, strip bullets/zero-width chars, collapse whitespace. */
@@ -259,9 +282,10 @@ export function checkAnchors(topics: { file: string; data: TopicFileT }[], pages
 
 export function bundle(criteria: CriteriaFileT, topics: { file: string; data: TopicFileT }[]): ContentBundle {
   const sorted = [...topics].sort((a, b) => a.data.topic.order - b.data.topic.order);
+  const writtenCriteria = new Set(criteria.competencies.flatMap((c) => c.criteria.filter((k) => k.method.includes("P")).map((k) => k.id)));
   const points: PointWithTopic[] = [];
   for (const { data } of sorted) {
-    data.points.forEach((p, i) => points.push({ ...p, topicId: data.topic.id, order: i }));
+    data.points.forEach((p, i) => points.push({ ...p, topicId: data.topic.id, order: i, written: p.criteria.some((c) => writtenCriteria.has(c)) }));
   }
   return {
     builtAt: new Date().toISOString(),

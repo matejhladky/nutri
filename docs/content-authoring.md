@@ -15,9 +15,10 @@ How to write a topic batch. The verification counterpart is `docs/content-verifi
 ## The learner and the exam
 
 - One adult learner who attended the lectures and has the script.
-- Exam: 2026-12-04 (~11 study days left), Czech national qualification *Výživový poradce*. Every criterion must be
-  passed:
-  - **Written test** (competencies 1–4): 75 MCQs; she needs ≥ 80 % overall and ≥ 50 % in each criterion.
+- Retake: Sat 2027-01-16, Czech national qualification *Výživový poradce*. On 5 Dec 2026 she failed the written test,
+  which gates the other parts. Every criterion must be passed:
+  - **Written test** (competencies 1–4): 75 questions, four options each, exactly one right; three questions per
+    criterion. She needs ≥ 80 % overall and ≥ 50 % in each criterion (two of three).
   - **Oral** (U): explaining topics in her own words.
   - **Practical** (PR): simulated clients.
 - The total bank budget is small (≈ 210–230 tier-A points for the whole syllabus), so each tier-A point must earn its
@@ -52,11 +53,15 @@ How to write a topic batch. The verification counterpart is `docs/content-verifi
 
 ## Exercises (1–4 per point; aim for 2)
 
-- **`choice`:** the main written-exam format.
-  - 3–5 options, exactly 1 correct (or `multiple: true` with ≥ 1 correct; use for "which of these…" lists).
+- **`choice`:** the written test's format: one question, **4 options, exactly 1 correct**.
+  - A plain sentence, capital letter only at the start: no word in capitals for emphasis ("NENÍ"), no bold or
+    underline — the test highlights nothing. The build rejects emphasis; a real abbreviation goes into
+    `src/content/style.ts`.
+  - `multiple: true` only where the list itself is the point (oral, practical); the test never asks for several.
   - Every wrong option has a short `why`.
   - Distractors are plausible: the confusable concept, a wrong number from a neighbouring line of the script, a
-    common misconception. Never "all of the above", never trick wording.
+    common misconception. Never "all of the above". Negations, superlatives ("nejvíce") and absolutes ("vždy") as in
+    the test are fine when the sentence reads naturally; a question is never ambiguous.
   - Avoid option-length giveaways: the correct option must not be the longest and most qualified.
   - Do not put the answer in the stem.
   - Write "podle skript" when the script's answer is idiosyncratic.
@@ -64,8 +69,8 @@ How to write a topic batch. The verification counterpart is `docs/content-verifi
 - **`explain`:** oral rehearsal.
   - `prompt` as an examiner would phrase it, 3–5 `keyPoints` (short, checkable), `modelAnswer` of 2–5 sentences.
   - **Every tier-A point under an oral (U) or practical (PR) criterion gets one.**
-- **`numeric`:** only with a formula already registered in `src/content/formulas.ts` (do NOT edit that file). If you
-  think a new formula is needed, describe it in your final report instead.
+- **`numeric`:** not asked any more (since 2026-12-17) — don't add new ones. The method in words belongs in an
+  `explain`, the facts behind a formula (which data, which method for whom) in a `choice`.
 - **Formulas are shown, not memorised** (numeric exercises and numeric case steps): put the formula in `formulaText`
   ("BMR = 10 × kg + 6,25 × cm − 5 × věk − 161") — it is displayed with the question, no penalty. Use `hint` only when
   the hint is the fact the question checks (a recommended range, which coefficient fits); a hint counts as help. Never

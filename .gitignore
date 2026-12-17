@@ -35,4 +35,4 @@ backups/
 *.zip
 
 # local review pages (content check proposals; never part of the app)
-review/
+/review/

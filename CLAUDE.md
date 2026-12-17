@@ -24,6 +24,8 @@ Deployment runbook: `docs/deploy.md`.
 - `pnpm db:backup` — export all tables to `backups/*.json` (gitignored) without touching the schema
 - `pnpm db:reset [--yes]` — backup, then delete all study data (events, states, settings, activity; reports stay)
 - `pnpm content:flags` — quality flags for inspection (`reports/flags.md`); `pnpm simulate matrix` — planner scenarios
+- `pnpm content:baseline` — record the current content as what the admin's Revize compares against (only to start the
+  review afresh; marks are kept per version, so changed items come back anyway)
 
 ## Hard constraints
 
@@ -31,6 +33,8 @@ Deployment runbook: `docs/deploy.md`.
 - Learner data is **always scoped by `learner_id`** (server queries, browser storage keys, API learner header).
 - Content is **paraphrased**; anchor phrases ≤ 12 words. No long verbatim passages anywhere in the repo.
 - Learner-facing text is **Czech**, informal "ty", feminine forms where addressing her ("Věděla jsem").
+- UI stays **minimal** (learner and admin): no usage instructions or hints, no informative labels or annotations the
+  task doesn't need. Show content the way the app shows it.
 - Do not deploy, push, or create external services without the user's explicit approval. Build locally.
 - Content is "code": YAML in `content/` is the source of truth; never generate content at runtime.
 
@@ -48,6 +52,9 @@ Deployment runbook: `docs/deploy.md`.
 - Disputed notes use the three-part form (Skripta · Současné poznatky / předpisy · Ke zkoušce) and never claim to know
   the examiner's answer; in counselling/safety contexts correctness wins (see `docs/content-audit.md`).
 - Every batch: author → `pnpm content:check` → independent verifier subagent with `docs/content-verification.md` → fix → commit.
+  The owner then reviews it in the admin (Revize) and pastes notes from Připomínky; each names `point › exercise`.
+  Treat them like verifier findings (check the script, fix, bump `version` if the meaning changes, check, commit);
+  the fixed items come back to Revize on their own.
 - Stable ids. Changing an exercise's meaning → bump its `version`. Never reuse an id for a different meaning.
 
 ## Code map

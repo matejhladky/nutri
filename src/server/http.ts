@@ -2,7 +2,7 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { LEARNER_HEADER, type LearnerId } from "@/lib/learner";
-import { SESSION_COOKIE, verifySessionToken } from "./session";
+import { ADMIN_COOKIE, SESSION_COOKIE, verifyAdminToken, verifySessionToken } from "./session";
 
 /**
  * The signed-in learner, or the response to send instead:
@@ -16,6 +16,12 @@ export async function authLearner(): Promise<{ learner: LearnerId } | { denied: 
     return { denied: NextResponse.json({ error: "learner mismatch" }, { status: 409 }) };
   }
   return { learner };
+}
+
+/** For admin API routes (the proxy checks too): null for an admin session, otherwise the 401 to send. */
+export async function authAdmin(): Promise<NextResponse | null> {
+  if (await verifyAdminToken((await cookies()).get(ADMIN_COOKIE)?.value)) return null;
+  return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 }
 
 export function badRequest(message: string) {

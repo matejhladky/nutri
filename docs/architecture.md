@@ -57,17 +57,33 @@ Browser: planner + evaluate + scheduler (same pure engine) ──events──▶
 - **Admin** (`/admin`, `src/server/admin.ts`): own passphrase (`ADMIN_PASSPHRASE`), own cookie `nutri_admin` with token
   `admin.<exp>.<sig>` — never valid as a learner session and vice versa; the proxy and the admin layout both check it.
   Pages are server components that read learner data through `readOnly(db)` (refuses anything but one SELECT; stale
-  caches are replayed in memory, not rewritten). There is no admin data or write API. The exercise preview renders the
+  caches are replayed in memory, not rewritten). The admin's only data of its own is the content review (below); it
+  holds nothing of the learner's. The exercise preview renders the
   real cards inside `PreviewProvider` (empty in-memory store, `record` keeps nothing, reporting hidden, no requests).
   **Profile preview:** `/admin/profil/<learner>` (bare page, shown in an iframe on her overview so the phone layout is
   real) renders her actual Dnes — and `/admin/profil/<learner>/jak-na-to` her guide page — from `learnerSnapshot`
   (the same data `/api/state` returns, read-only) inside `SnapshotProvider`, under `inert`: no requests, nothing
   stored or tracked. Her overview also shows each notice's status, her last app open and last answer, her measured
   pace, key (tier A) points met overall and per topic, and ✓ under the days she finished the plan.
-  **Greeter** ("Kočka dne", `src/lib/cats.ts` + `cats.json`): "Ahoj Mari", and a random cat below it, at the top of each
+  **Greeter** ("Kočka dne", `src/lib/cats.ts` + `cats.json`), hidden since 2026-12-17 (`SHOW_GREETER`; `true` brings
+  it back): "Ahoj Mari", and a random cat below it, at the top of each
   learner overview — the server picks it per page open, never the one in the `nutri_cat` cookie (shown last); it
   changes only with the next page open. 73 images in `public/admin/cats` (WebP ≤ 900 px, shown whole — memes keep
   their captions), so only an admin session loads them.
+- **Content review** (`/admin/revize`, `/admin/pripominky`; `src/lib/review.ts` pure, `src/server/review.ts`): an item
+  is a point's Výklad or one of its exercises (retired ones and points with nothing to ask are left out), keyed
+  `point/exercise` with a hash of its content. `content/review-baseline.json` (`pnpm content:baseline`) holds the
+  hashes the review started from. **Revize** queues every item that is new or changed against it, or changed since the
+  reviewer last looked, and has no mark at its current version — labelled Nové / Upraveno / Upraveno po připomínce; a
+  topic can also be browsed whole. Each item is the real card at the study screen's width, working as in the app
+  (`PreviewProvider`; option order fixed per item, so the server and the browser render the same), with the controls
+  below it; ← → or a swipe moves on. "V pořádku" or a note (tags + text + a snapshot of the item as it was) is a row
+  in `content_review` — the admin's own table, through
+  `POST/PATCH/DELETE /api/admin/review` (admin cookie; the hash must match the current content, else 409). Marking a
+  changed item fine resolves the notes on its earlier versions (`resolved_by`, so undoing the mark reopens them).
+  **Připomínky** lists notes new → handed over → resolved; "Zkopírovat pro Clauda" copies the new ones as plain text
+  (item ids, topic › point, the question with ✓/✗ options, the note) and marks them handed over. `db:reset` leaves the
+  table alone; `db:backup` includes it.
 - **App activity** (`activity` table, `POST /api/activity`, `track()` in the client store): one row per learner, kind
   and reference with first/last time and a count — `open` (app loaded or brought back after 30 min), `news-shown`,
   `news-dismissed`, `guide-opened` (her guide page; ref `novinka` = via the notice, `menu`), `plan-done`
@@ -255,4 +271,5 @@ until reviewed.
 | 2026-12-16 | Back to one learner; all study data reset (`pnpm db:reset`; backup first, reports kept); December notices and guide pages removed; `EXAM_DATE` provisional (2027-01-30) | Danča passed, Lucka retakes in January and starts from zero; the exact date is not known yet |
 | 2026-12-16 | e2e exam date = 30 study days ahead (`e2e/exam-date.ts`) | the suite broke when the real exam date passed (20 failures) |
 | 2026-12-17 | Retake on Sat 2027-01-16; written-test points ×3 and the focus criteria (2a–2g, 1f, 1d) ×1.25 in the priority; the test's format (single-answer multiple choice) about twice as often on written-test points; calculations never asked; no emphasis in questions (build check, `src/content/style.ts`) | she failed the written test, which gates the rest; her feedback (one right answer of four, trap wording, nothing highlighted, most questions on physiology/digestion/metabolism) and December data (minerals 48 %, proteins 52 %, multi-select 35 % right; half her time on oral/practical content). Three questions per criterion, two right in each, so no written criterion may stay thin: simulated, focus ×1.5 left the thinnest at ~0.55 predicted recall, ×1.25 at ≥ 0.62 |
+| 2026-12-17 | Content review in the admin: Revize (new and changed items as real cards, swipe, one tap) and Připomínky (notes copied for Claude as text); `content_review` table + committed baseline; the greeter hidden | the retake needs a content revision; the owner reviews what it changes the way Lucka will see it, fast, and hands notes over as text Claude can act on; review marks are per version, so a fix comes back on its own |
 | 2026-12-17 | Safety ×3 → ×1.5 and model case ×2.5 → ×1.5 in the priority | multiplied by the written-test weight they opened her first session with pregnancy, vitamin K, bioimpedance and the cases' BMR chain — none of the first 17 new points from the focus areas; at ×1.5, 15 of the first 25 are; simulated (60 min, weaker learner) the thinnest written criterion went 0.62 → 0.68, every safety point and case still met |

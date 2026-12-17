@@ -380,7 +380,7 @@ point states, settings and activity in one transaction (reports and schema stay)
 (every learner in them; `EXAM_DATE=` for an older run). e2e runs with an exam 30 study days ahead, so it no longer breaks
 when the real date passes.
 
-## R20 — Retake version, step 1: the written test first ✅ (local, 2026-12-17)
+## R20 — Retake version, step 1: the written test first ✅ (2026-12-17)
 
 Her feedback after 5 Dec: she failed the written test, and that ends the exam there; the oral part felt fine. The test:
 one question, four options, one right; tricky wording — negatives, "nejvíce / především", what is formed, stored,
@@ -419,10 +419,31 @@ metabolism, then the rest — each revising the existing points (script check, t
 three-option questions rewritten as one right answer of four) and adding the trap questions she described. Then a
 practice test (75 questions, 75 minutes, scored by the real rules).
 
+## R21 — Content review in the admin ✅ (2026-12-17)
+
+Before the content revision, so the owner sees each new or changed question the way Lucka will see it and can hand
+notes over quickly.
+
+- **Revize** (`/admin/revize`): the queue of new and changed items — each point's Výklad and each question as the
+  real card, laid out and working as in the app, with the controls below it: ‹ Připomínka · V pořádku › (also ← → and
+  a swipe). A note: tags (Špatná odpověď, Víc správných, Nejasné zadání, Moc snadné, Mimo skripta, Čeština) and text.
+  Labels Nové, Upraveno, Upraveno po připomínce. Any topic can be browsed whole. Nothing else on the page — no usage
+  hints or extra labels (the owner's rule for the UI).
+- **Připomínky** (`/admin/pripominky`): notes new / handed over / resolved; "Zkopírovat pro Clauda" copies the new ones
+  as plain text (ids, topic › point, the question with ✓/✗ options, the note) and marks them handed over. A fixed
+  item comes back to Revize; marking it fine resolves its notes.
+- Stored in `content_review` (the admin's own table; no learner data); baseline `content/review-baseline.json`
+  (1588 items: 490 explanations, 1098 questions) written by `pnpm content:baseline`.
+- The "Ahoj Mari" greeter is hidden (`SHOW_GREETER` in `src/lib/cats.ts`).
+
+The loop from step 2 on: batch → `content:check` → verifier → commit → the owner reviews it in Revize → notes pasted
+from Připomínky → fix, check, commit → the fixed items come back as "Upraveno po připomínce". In production the admin
+works only outside maintenance mode (the proxy closes it with the rest).
+
 ## Status
 
 The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam on Sat 16 Jan 2027. Production (Vercel
-+ Neon) is in maintenance mode (R18) with the data reset (R19). Step 1 of the retake version (R20) is built locally;
-next: ship it and reopen, then the step 2 content batches. Known limits: content is AI-authored and AI-verified (no
-human review); the time model is an estimate until calibrated by her own answers; Czech supplement and food law changed
++ Neon) is in maintenance mode (R18) with the data reset (R19). Step 1 of the retake version (R20) and the content
+review (R21) are deployed behind the maintenance sign; next: reopen (`docs/deploy.md` step 5), then the step 2 content
+batches, each reviewed by the owner in Revize. Known limits: content is AI-authored and AI-verified (the owner's review starts with step 2); the time model is an estimate until calibrated by her own answers; Czech supplement and food law changed
 in 2024–2025 and may change again.

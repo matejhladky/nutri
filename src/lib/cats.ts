@@ -8,6 +8,9 @@ import list from "./cats.json";
 
 export type Cat = { id: string; src: string; width: number; height: number; title?: string };
 
+/** Hidden since 2026-12-17 (the admin is used for content review now); `true` brings the greeter back as it was. */
+export const SHOW_GREETER = false;
+
 export const CATS: Cat[] = list;
 
 /** Remembers the cat shown last (set by the greeter), so the next page open shows a different one. */

@@ -80,6 +80,22 @@ const SCHEMA = [
      count INTEGER NOT NULL DEFAULT 1,
      PRIMARY KEY (learner_id, kind, ref)
    )`,
+  // Content review (admin, src/server/review.ts): each look at a content item — per version (hash) — marked fine (note
+  // NULL) or with a note. The admin's only writable data; no learner data. A note is handed to the author (sent_at) and
+  // resolved by hand or by a later "fine" on a changed version (resolved_by = that row, so undoing it reopens the note).
+  `CREATE TABLE IF NOT EXISTS content_review (
+     id SERIAL PRIMARY KEY,
+     point_id TEXT NOT NULL,
+     exercise_id TEXT NOT NULL DEFAULT '',
+     hash TEXT NOT NULL,
+     note TEXT,
+     tags JSONB NOT NULL DEFAULT '[]',
+     snapshot JSONB,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     sent_at TIMESTAMPTZ,
+     resolved_at TIMESTAMPTZ,
+     resolved_by INTEGER
+   )`,
 ];
 
 /** Create the schema and migrate an older one (idempotent). */
@@ -109,7 +125,8 @@ async function create(): Promise<Db> {
 
 /**
  * A view of the database that can only read: any statement other than a single plain SELECT is refused before it
- * reaches the server. The admin area uses nothing else.
+ * reaches the server. The admin area reads learner data through nothing else; its only writes go to its own
+ * `content_review` table (src/server/review.ts).
  */
 export function readOnly(db: Db): Db {
   return {

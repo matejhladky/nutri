@@ -5,7 +5,12 @@ import type { ReactNode } from "react";
 
 export function AdminFrame({ learners, children }: { learners: { id: string; label: string }[]; children: ReactNode }) {
   const pathname = usePathname();
-  const tabs = [...learners.map((l) => ({ href: `/admin/${l.id}`, label: l.label })), { href: "/admin/obsah", label: "Obsah" }];
+  const tabs = [
+    ...learners.map((l) => ({ href: `/admin/${l.id}`, label: l.label })),
+    { href: "/admin/revize", label: "Revize" },
+    { href: "/admin/pripominky", label: "Připomínky" },
+    { href: "/admin/obsah", label: "Obsah" },
+  ];
   const active = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`) || (href === "/admin/obsah" && pathname.startsWith("/admin/nahled"));
   return (

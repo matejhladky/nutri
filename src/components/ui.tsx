@@ -68,11 +68,12 @@ export function Spinner({ label = "Načítám…" }: { label?: string }) {
 
 /**
  * The actions of a study card. On a phone a bar pinned to the bottom (thumb reach), on wider screens a row at the end
- * of the card, aligned right.
+ * of the card, aligned right. `data-action-bar` lets a page that shows cards inline (admin Revize) keep it in the flow.
  */
 export function ActionBar({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div
+      data-action-bar
       className={`fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 border-t border-line bg-paper/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:z-auto md:mt-2 md:justify-end md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none ${className}`}
     >
       {children}

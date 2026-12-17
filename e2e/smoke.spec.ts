@@ -681,38 +681,109 @@ test("admin sees her Dnes as she does, without touching her data", async ({ brow
   await admin.close();
 });
 
-// ---------- Admin greeter ----------
+// ---------- Admin greeter (hidden) ----------
 
-test("admin greeter: a different cat on every page open, and the cats are served only to the admin", async ({ browser, request }) => {
+test("admin greeter is hidden, and its cats are still served only to the admin", async ({ browser, request }) => {
   const admin = await browser.newPage();
   await adminLogin(admin);
-  const card = () => admin.getByRole("region", { name: "Ahoj Mari" });
-  const loaded = () =>
-    admin.waitForFunction(() => {
-      const img = document.querySelector<HTMLImageElement>('[aria-labelledby="ahoj-mari"] img');
-      return !!img && img.complete && img.naturalWidth > 0;
-    });
-  await expect(card().getByText("Tady je tvoje kočka dne")).toBeVisible();
-  await loaded();
-  // Greeting first, the photo below it; nothing to click — a new cat comes with the next page open.
-  const textBox = (await card().getByRole("heading", { name: "Ahoj Mari" }).boundingBox())!;
-  const imgBox = (await card().getByRole("img").boundingBox())!;
-  expect(imgBox.y).toBeGreaterThan(textBox.y + textBox.height);
-  await expect(card().getByRole("button")).toHaveCount(0);
-  const first = await card().getAttribute("data-cat");
-  // The page remembers the cat it showed (as soon as it has started), so the next open shows another one.
-  await admin.waitForFunction((id) => document.cookie.includes(`nutri_cat=${id}`), first);
-  await admin.reload();
-  await loaded();
-  expect(await card().getAttribute("data-cat")).not.toBe(first);
+  await expect(admin.getByRole("region", { name: "Ahoj Mari" })).toHaveCount(0);
+  await expect(admin.getByText("Tady je tvoje kočka dne")).toHaveCount(0);
 
-  // Not public: without a session, and with a learner's session, the file is not served (login instead).
-  const src = (await card().getByRole("img").getAttribute("src"))!;
-  expect(src).toMatch(/^\/admin\/cats\//);
+  // Not public: without a session, and with a learner's session, a cat is not served (login instead).
+  const src = (JSON.parse(readFileSync("src/lib/cats.json", "utf8")) as { src: string }[])[0].src;
+  expect((await admin.request.get(src)).status()).toBe(200);
   expect((await request.get(src, { maxRedirects: 0 })).status()).toBe(307);
   const learner = await browser.newPage();
   await login(learner);
   expect((await learner.request.get(src, { maxRedirects: 0 })).status()).toBe(307);
   await learner.close();
   await admin.close();
+});
+
+// ---------- Content review ----------
+
+test("content review: step through a topic, mark one fine, note another, copy the notes and resolve them — no learner data touched", async ({ page, browser, request }) => {
+  const l1 = await (await browser.newContext()).newPage();
+  await login(l1);
+  const before = await stateAs(l1, AS_L1);
+  // The review API is the admin's: a learner session and no session are both refused.
+  const probe = { action: "fine", pointId: "min.definice", exerciseId: "", hash: "x" };
+  expect((await l1.request.post("/api/admin/review", { data: probe })).status()).toBe(401);
+  expect((await request.post("/api/admin/review", { data: probe })).status()).toBe(401);
+
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  const api: string[] = [];
+  page.on("request", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.startsWith("/api/")) api.push(path);
+  });
+  await adminLogin(page);
+  await page.getByRole("link", { name: "Revize", exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Co procházet" })).toHaveValue("");
+  await page.getByRole("combobox", { name: "Co procházet" }).selectOption("mineraly");
+  await expect(page).toHaveURL(/tema=mineraly/);
+
+  // The topic starts with a Výklad, as she reads it; the next item is a question with its answer key.
+  const position = page.getByText(/^\d+ \/ \d+$/).first();
+  await expect(page.getByRole("button", { name: "Rozumím" })).toBeVisible();
+  await expect(position).toHaveText(/^1 \/ /);
+  if (test.info().project.name === "mobile") {
+    // A finger swipe to the left moves on.
+    const box = (await page.locator(".touch-pan-y").boundingBox())!;
+    await page.evaluate(
+      ({ x, y }) => {
+        const el = document.elementFromPoint(x, y)!;
+        const t = (cx: number) => new Touch({ identifier: 1, target: el, clientX: cx, clientY: y });
+        el.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [t(x)], changedTouches: [t(x)] }));
+        for (const dx of [-40, -90, -150]) el.dispatchEvent(new TouchEvent("touchmove", { bubbles: true, touches: [t(x + dx)], changedTouches: [t(x + dx)] }));
+        el.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [t(x - 150)] }));
+      },
+      { x: box.x + box.width / 2, y: box.y + 60 },
+    );
+  } else {
+    await page.keyboard.press("ArrowRight");
+  }
+  await expect(position).toHaveText(/^2 \/ /);
+  await expect(page).toHaveURL(/polozka=min\./);
+  // A question works as in the app (nothing recorded): "Nevím" shows the answer.
+  await page.getByRole("button", { name: "Nevím" }).click();
+  await expect(page.getByRole("button", { name: "Nevím" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Potvrdit" })).toHaveCount(0);
+
+  // Fine → the next item; a note → the one after.
+  await page.getByRole("button", { name: "V pořádku" }).click();
+  await expect(position).toHaveText(/^3 \/ /);
+  const note = `e2e připomínka ${Date.now()}`;
+  await page.getByRole("button", { name: "Připomínka", exact: true }).click();
+  await page.getByRole("button", { name: "Nejasné zadání" }).click();
+  await page.getByLabel("Text připomínky").fill(note);
+  await page.getByRole("button", { name: "Uložit" }).click();
+  await expect(position).toHaveText(/^4 \/ /);
+  // Back to it: the note is shown with the item.
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("region", { name: "Připomínky k této položce" })).toContainText(note);
+
+  // Připomínky: copy the new notes for Claude — the text names the item and carries the note; then they are handed over.
+  await page.getByRole("link", { name: "Připomínky", exact: true }).click();
+  const fresh = page.getByRole("region", { name: "Nové" });
+  await expect(fresh.getByText(note)).toBeVisible();
+  await fresh.getByRole("button", { name: "Zkopírovat pro Clauda" }).click();
+  await expect(page.getByText(/^Zkopírováno/)).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/^Připomínky k obsahu Nutri \(\d+, /);
+  // "N. <point> › <exercise> (<type>) — topic › point" (or "› výklad"), what it looked like, then the note.
+  expect(copied).toMatch(new RegExp(`\\d+\\. min\\.[\\w.-]+ › (?:výklad|[\\w-]+ \\([^)]+\\)) — Minerální látky › [^\\n]+\\n(?:.*\\n)*? {3}Připomínka \\[Nejasné zadání\\]: ${note}`));
+  const sent = page.getByRole("region", { name: "Předané Claudovi" });
+  await expect(sent.getByText(note)).toBeVisible();
+  await expect(fresh.getByText(note)).toHaveCount(0);
+  // Resolved by hand, it moves to the resolved list; and it survives a reload.
+  await sent.getByRole("listitem").filter({ hasText: note }).getByRole("button", { name: "Vyřešeno" }).click();
+  await page.reload();
+  await page.getByText(/^Vyřešené/).click();
+  await expect(page.getByRole("listitem").filter({ hasText: note }).getByRole("button", { name: "Znovu otevřít" })).toBeVisible();
+
+  // Only the review API was called, and everything of hers is as it was.
+  expect(api.filter((p) => p !== "/api/admin/review" && p !== "/api/admin/login")).toEqual([]);
+  const data = ({ states, answersByDay, todayAnswers, settings }: ServerState) => ({ states, answersByDay, todayAnswers, settings });
+  expect(data(await stateAs(l1, AS_L1))).toEqual(data(before));
 });

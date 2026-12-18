@@ -12,6 +12,7 @@ import { NEWS, newsContext, pendingNews, startedAt } from "@/lib/news";
 import { dayKey } from "@/engine/time";
 import { plural } from "@/lib/format";
 import { pickQuote } from "@/lib/quotes";
+import { Narwhal } from "./Narwhal";
 
 const noSubscribe = () => () => {};
 const clock = (iso: string) => new Date(iso).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Prague" });
@@ -107,9 +108,11 @@ export function TodayView() {
 
       <section
         aria-labelledby="plan"
-        className="mt-6 flex flex-col gap-[18px] rounded-[18px] bg-sage-700 p-[22px] text-cream lg:mt-7 lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:items-end lg:gap-10 lg:rounded-[20px] lg:px-9 lg:py-8"
+        className="mt-6 flex flex-col gap-[18px] rounded-[18px] bg-sage-700 p-[22px] text-cream lg:mt-7 lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:grid-rows-[1fr_auto] lg:items-end lg:gap-x-10 lg:gap-y-4 lg:rounded-[20px] lg:px-9 lg:py-8"
       >
-        <div className="flex flex-col gap-[18px] lg:gap-[22px]">
+        {/* The card is the narwhal's sea: a strip at its top on a phone, the space above the button on a wide screen. */}
+        <Narwhal className="h-14 lg:col-start-2 lg:row-start-1 lg:h-auto lg:min-h-[72px] lg:self-stretch" />
+        <div className="flex flex-col gap-[18px] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-[22px]">
           <div className="flex flex-col gap-2 lg:gap-2.5">
             <span id="plan" className="text-[13.5px] font-semibold text-sage-200">
               Plán na dnešek
@@ -149,7 +152,7 @@ export function TodayView() {
             <button
               type="button"
               onClick={() => router.push("/studium?navic=1")}
-              className="min-h-14 rounded-2xl border border-cream/40 px-5 py-3 text-[16px] font-semibold leading-snug hover:bg-cream/10 lg:min-h-[60px]"
+              className="min-h-14 rounded-2xl border border-cream/40 px-5 py-3 text-[16px] font-semibold leading-snug hover:bg-cream/10 lg:col-start-2 lg:row-start-2 lg:min-h-[60px]"
             >
               {sweepOnly ? "Procvičit nejslabší místa" : "Pokračovat dál"}
             </button>
@@ -159,7 +162,7 @@ export function TodayView() {
             type="button"
             autoFocus
             onClick={() => router.push("/studium")}
-            className="h-14 rounded-[14px] bg-cream text-[18px] font-bold text-sage-700 hover:bg-white lg:h-[60px] lg:rounded-2xl"
+            className="h-14 rounded-[14px] bg-cream text-[18px] font-bold text-sage-700 hover:bg-white lg:col-start-2 lg:row-start-2 lg:h-[60px] lg:rounded-2xl"
           >
             {started ? "Pokračovat" : "Začít"}
           </button>

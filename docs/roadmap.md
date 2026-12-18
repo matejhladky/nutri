@@ -440,6 +440,12 @@ The loop from step 2 on: batch → `content:check` → verifier → commit → t
 from Připomínky → fix, check, commit → the fixed items come back as "Upraveno po připomínce". In production the admin
 works only outside maintenance mode (the proxy closes it with the rest).
 
+## R22 — A narwhal on Dnes ✅ (2026-12-18)
+
+A narwhal lives in the plan card (`src/components/today/Narwhal.tsx`, SVG + CSS, `narwhal-*` in globals.css): it
+swims from side to side, stops at each end to blow bubbles, turns and swims back; it bobs, flicks its tail and blinks.
+Phone: a strip at the top of the card; wide screen: the space above the button. Still with reduced motion.
+
 ## Status
 
 The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam on Sat 16 Jan 2027. Production (Vercel

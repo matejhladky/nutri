@@ -75,6 +75,106 @@
       transform: translateY(-10px);
     }
   }
+  /* Dnes: the narwhal in the plan card (Narwhal.tsx). One 22 s cycle: at the left end, facing left, it blows
+     bubbles (0–7 %), turns quickly (12–14.5 %; never thinner than a quarter, so it doesn't vanish mid-turn), swims
+     right (16–50 %); at the right end the same, mirrored. */
+  --animate-narwhal-swim: narwhal-swim 22s ease-in-out infinite;
+  --animate-narwhal-turn: narwhal-turn 22s ease-in-out infinite;
+  --animate-narwhal-bubble: narwhal-bubble 22s linear infinite;
+  --animate-narwhal-bob: narwhal-bob 1.8s ease-in-out infinite alternate;
+  --animate-narwhal-tail: narwhal-tail 0.7s ease-in-out infinite alternate;
+  --animate-narwhal-fin: narwhal-fin 1.4s ease-in-out infinite alternate;
+  --animate-narwhal-blink: narwhal-blink 4.6s ease-in-out infinite;
+  @keyframes narwhal-swim {
+    0%,
+    16%,
+    100% {
+      transform: translateX(0);
+    }
+    50%,
+    66% {
+      transform: translateX(calc(100cqw - 100%));
+    }
+  }
+  @keyframes narwhal-turn {
+    0%,
+    12% {
+      transform: scaleX(-1);
+    }
+    13% {
+      transform: scaleX(-0.25);
+    }
+    13.01% {
+      transform: scaleX(0.25);
+    }
+    14.5%,
+    62% {
+      transform: scaleX(1);
+    }
+    63% {
+      transform: scaleX(0.25);
+    }
+    63.01% {
+      transform: scaleX(-0.25);
+    }
+    64.5%,
+    100% {
+      transform: scaleX(-1);
+    }
+  }
+  @keyframes narwhal-bubble {
+    0%,
+    7.01%,
+    50%,
+    57.01%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.5);
+    }
+    1%,
+    51% {
+      opacity: 0.9;
+    }
+    7%,
+    57% {
+      opacity: 0;
+      transform: translate(2px, -34px) scale(1.1);
+    }
+  }
+  @keyframes narwhal-bob {
+    from {
+      transform: translateY(1.5px);
+    }
+    to {
+      transform: translateY(-1.5px);
+    }
+  }
+  @keyframes narwhal-tail {
+    from {
+      transform: rotate(-10deg);
+    }
+    to {
+      transform: rotate(12deg);
+    }
+  }
+  @keyframes narwhal-fin {
+    from {
+      transform: rotate(-6deg);
+    }
+    to {
+      transform: rotate(14deg);
+    }
+  }
+  @keyframes narwhal-blink {
+    0%,
+    92%,
+    100% {
+      transform: scaleY(1);
+    }
+    95% {
+      transform: scaleY(0.1);
+    }
+  }
   @keyframes rise {
     from {
       opacity: 0;

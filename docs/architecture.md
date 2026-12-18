@@ -34,10 +34,9 @@ Browser: planner + evaluate + scheduler (same pure engine) ──events──▶
   (kept in `nutri.rejected.v1`), so one bad event cannot block the queue; the client also skips unappliable queued
   events instead of failing to load.
   No ORM — four tables don't justify Drizzle + migrations tooling.
-- **One learner** (`l1` = Lucka; `LEARNER_IDS` in `src/lib/learner.ts`), no accounts: her passphrase
-  (`LEARNER_1_PASSPHRASE`), greeting name and optional exam date (`src/server/learners.ts`). From 2026-11-24 to
-  2026-12-16 there was a second learner (`l2` = Danča); her code is gone, the per-learner scoping below stays (her
-  reports remain in the database and must never reach Lucka). Login → httpOnly cookie
+- **Two learners** (`l1` = Lucka, `l2` = Danča; `LEARNER_IDS` in `src/lib/learner.ts`), no accounts: each has her
+  own passphrase (`LEARNER_n_PASSPHRASE`), greeting name and optional exam date (`src/server/learners.ts`). Danča's
+  login was off from 2026-12-16 to 2026-12-18, between the two exam runs. Login → httpOnly cookie
   `<learner>.<exp>.HMAC(SESSION_SECRET, "<learner>.<exp>")`, 90 days; a learner without a passphrase cannot log in and
   her sessions stop working. `src/proxy.ts` redirects pages to `/login`; the `(app)` layout renders for the cookie's
   learner; every API route checks the session again (`authLearner`).
@@ -272,4 +271,5 @@ until reviewed.
 | 2026-12-16 | e2e exam date = 30 study days ahead (`e2e/exam-date.ts`) | the suite broke when the real exam date passed (20 failures) |
 | 2026-12-17 | Retake on Sat 2027-01-16; written-test points ×3 and the focus criteria (2a–2g, 1f, 1d) ×1.25 in the priority; the test's format (single-answer multiple choice) about twice as often on written-test points; calculations never asked; no emphasis in questions (build check, `src/content/style.ts`) | she failed the written test, which gates the rest; her feedback (one right answer of four, trap wording, nothing highlighted, most questions on physiology/digestion/metabolism) and December data (minerals 48 %, proteins 52 %, multi-select 35 % right; half her time on oral/practical content). Three questions per criterion, two right in each, so no written criterion may stay thin: simulated, focus ×1.5 left the thinnest at ~0.55 predicted recall, ×1.25 at ≥ 0.62 |
 | 2026-12-17 | Content review in the admin: Revize (new and changed items as real cards, swipe, one tap) and Připomínky (notes copied for Claude as text); `content_review` table + committed baseline; the greeter hidden | the retake needs a content revision; the owner reviews what it changes the way Lucka will see it, fast, and hands notes over as text Claude can act on; review marks are per version, so a fix comes back on its own |
+| 2026-12-18 | Second learner back (Danča, `l2`): her login, settings, progress and admin tab; the comparison line and per-learner notices stay out | she wants to use the app again; the per-learner scoping never left, so only the learner list, her defaults, the tests and the docs return. The teasing comparison line was off in the last week before the first exam, and now one of them has passed: back only if the owner asks |
 | 2026-12-17 | Safety ×3 → ×1.5 and model case ×2.5 → ×1.5 in the priority | multiplied by the written-test weight they opened her first session with pregnancy, vitamin K, bioimpedance and the cases' BMR chain — none of the first 17 new points from the focus areas; at ×1.5, 15 of the first 25 are; simulated (60 min, weaker learner) the thinnest written criterion went 0.62 → 0.68, every safety point and case still met |

@@ -1,5 +1,5 @@
 /**
- * Learner access: her passphrase (LEARNER_1_PASSPHRASE) → signed, httpOnly session cookie that names her.
+ * Learner access: each learner's passphrase (LEARNER_n_PASSPHRASE) → signed, httpOnly session cookie that names her.
  * Token = "<learner>.<expiry>.<HMAC-SHA256(SESSION_SECRET, "<learner>.<expiry>")>". Web Crypto only, so it works in
  * proxy and route handlers. Tokens of the earlier single-learner format ("<expiry>.<sig>") are never accepted.
  */
@@ -49,7 +49,7 @@ export async function checkPassphrase(input: string): Promise<LearnerId | null> 
     const p = learnerPassphrase(id);
     return p ? [{ id, p }] : [];
   });
-  if (!configured.length) throw new Error("LEARNER_1_PASSPHRASE is not configured");
+  if (!configured.length) throw new Error("No learner passphrase is configured (LEARNER_n_PASSPHRASE)");
   assertDistinct();
   const hits = await Promise.all(configured.map((c) => safeEqual(input.trim(), c.p)));
   return configured.find((_, i) => hits[i])?.id ?? null;

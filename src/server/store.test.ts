@@ -1,9 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { StudyEvent } from "@/engine/types";
 import { Grade } from "@/engine/types";
-import type { LearnerId } from "@/lib/learner";
-
-const L2 = "l2" as LearnerId; // December's second learner (see "another learner's rows")
 
 // In-memory embedded Postgres; must be set before the store opens the database.
 process.env.PGLITE_DIR = "memory://";
@@ -210,17 +207,13 @@ describe("answers per day", () => {
   });
 });
 
-/**
- * Rows of another learner id: until December 2026 there was a second learner, l2, and her reports stay in the
- * database — they must never reach Lucka (a report hides its item for the learner who sent it only).
- */
-describe("another learner's rows", () => {
+describe("two learners", () => {
   const sum = (st: Record<string, { answers: number }>) => Object.values(st).reduce((n, s) => n + s.answers, 0);
 
   it("keep separate states for the same point, and neither sees the other's points", async () => {
     await store.addEvents("l1", [answer("p.both", 1), answer("p.both", 2), answer("p.both", 4)]);
-    await store.addEvents(L2, [{ ...answer("p.both", 1), id: "l2-p.both-1" }]);
-    const [a, b] = [await store.getAllStates("l1"), await store.getAllStates(L2)];
+    await store.addEvents("l2", [{ ...answer("p.both", 1), id: "l2-p.both-1" }]);
+    const [a, b] = [await store.getAllStates("l1"), await store.getAllStates("l2")];
     expect(a["p.both"].answers).toBe(3);
     expect(b["p.both"].answers).toBe(1);
     expect(b["p.race"]).toBeUndefined(); // written by l1 earlier in this file
@@ -231,41 +224,41 @@ describe("another learner's rows", () => {
     const own = answer("p.mine", 1);
     await store.addEvents("l1", [own]);
     const before1 = await store.getAllStates("l1");
-    const before2 = await store.getAllStates(L2);
+    const before2 = await store.getAllStates("l2");
     // Same id, replayed by l2 (stale queue / forged): different point and outcome.
-    const states = await store.addEvents(L2, [{ ...own, pointId: "p.mine", outcome: "wrong", grade: Grade.Again }]);
+    const states = await store.addEvents("l2", [{ ...own, pointId: "p.mine", outcome: "wrong", grade: Grade.Again }]);
     expect(states).toEqual({}); // nothing of l2's was derived from it
     expect(await store.getAllStates("l1")).toEqual(before1);
-    expect(await store.getAllStates(L2)).toEqual(before2);
+    expect(await store.getAllStates("l2")).toEqual(before2);
   });
 
   it("today's answers, observed timing, settings and reports are per learner", async () => {
     const now = new Date("2026-11-27T10:00:00Z");
     const before1 = await store.getAnswersByDay("l1", now);
-    await store.addEvents(L2, [{ ...answer("p.t2", 1), id: "l2-today-1", at: "2026-11-27T09:00:00Z" }]);
+    await store.addEvents("l2", [{ ...answer("p.t2", 1), id: "l2-today-1", at: "2026-11-27T09:00:00Z" }]);
     expect(await store.getAnswersByDay("l1", now)).toEqual(before1);
-    expect((await store.getAnswersByDay(L2, now))["2026-11-27"]).toBe(1);
+    expect((await store.getAnswersByDay("l2", now))["2026-11-27"]).toBe(1);
 
     // l1 has ≥ 30 timed answers from the timing test above; l2 has too few for any calibration.
     const typeOf = () => "choice";
     expect((await store.getObservedTiming("l1", typeOf)).successRate).toBeDefined();
-    expect(await store.getObservedTiming(L2, typeOf)).toEqual({});
+    expect(await store.getObservedTiming("l2", typeOf)).toEqual({});
 
-    await store.saveSettings(L2, { dailyMinutes: 90 });
-    expect((await store.getSettings(L2)).dailyMinutes).toBe(90);
+    await store.saveSettings("l2", { dailyMinutes: 90 });
+    expect((await store.getSettings("l2")).dailyMinutes).toBe(90);
     expect((await store.getSettings("l1")).dailyMinutes).toBe(45);
 
-    await store.addReport(L2, { pointId: "p.rep", exerciseId: "e1", message: "" });
-    expect(await store.openReports(L2)).toEqual([{ pointId: "p.rep", exerciseId: "e1" }]);
+    await store.addReport("l2", { pointId: "p.rep", exerciseId: "e1", message: "" });
+    expect(await store.openReports("l2")).toEqual([{ pointId: "p.rep", exerciseId: "e1" }]);
     expect(await store.openReports("l1")).toEqual([]);
   });
 
   it("a full rebuild keeps each learner's states", async () => {
-    const [a, b] = [await store.getAllStates("l1"), await store.getAllStates(L2)];
+    const [a, b] = [await store.getAllStates("l1"), await store.getAllStates("l2")];
     await store.rebuildAllStates();
     expect(sum(await store.getAllStates("l1"))).toBe(sum(a));
-    expect(sum(await store.getAllStates(L2))).toBe(sum(b));
-    expect(await store.getAllStates(L2)).toEqual(b);
+    expect(sum(await store.getAllStates("l2"))).toBe(sum(b));
+    expect(await store.getAllStates("l2")).toEqual(b);
   });
 });
 
@@ -289,8 +282,8 @@ describe("admin: read-only", () => {
     const { getDb } = await import("./db");
     const { learnerOverview } = await import("./admin");
     const db = await getDb();
-    await store.addEvents(L2, [{ ...answer("p.adm", 1), id: "l2-adm-1" }]);
-    await store.addReport(L2, { pointId: "p.adm", exerciseId: "e1", message: "nejasné" });
+    await store.addEvents("l2", [{ ...answer("p.adm", 1), id: "l2-adm-1" }]);
+    await store.addReport("l2", { pointId: "p.adm", exerciseId: "e1", message: "nejasné" });
     await db.query("UPDATE point_state SET state = state - 'v' WHERE learner_id = 'l2' AND point_id = 'p.adm'"); // stale cache row
     const snapshot = async () =>
       JSON.stringify(
@@ -299,7 +292,7 @@ describe("admin: read-only", () => {
         ),
       );
     const before = await snapshot();
-    const view = await learnerOverview(L2);
+    const view = await learnerOverview("l2");
     expect(await snapshot()).toBe(before);
     expect(view.states["p.adm"].answers).toBe(1); // replayed in memory
     expect(view.reports.map((r) => r.message)).toContain("nejasné");
@@ -346,7 +339,7 @@ describe("settings: dismissed notices", () => {
     await store.saveSettings("l1", { seenNews: ["2026-11-25-vzorce"] });
     await store.saveSettings("l1", { dailyMinutes: 60 });
     expect(await store.getSettings("l1")).toMatchObject({ dailyMinutes: 60, seenNews: ["2026-11-25-vzorce"] });
-    expect((await store.getSettings(L2)).seenNews).not.toContain("2026-11-25-vzorce");
+    expect((await store.getSettings("l2")).seenNews).not.toContain("2026-11-25-vzorce");
     await store.saveSettings("l1", { dailyMinutes: 45 });
   });
 
@@ -368,7 +361,7 @@ describe("app activity (admin overview)", () => {
     await store.recordActivity("l1", "news-shown", "2026-11-29-tempo", new Date("2026-11-29T09:30:00Z"));
     await store.recordActivity("l1", "news-shown", "2026-11-29-tempo", new Date("2026-11-29T09:00:00Z")); // late arrival: last stays 9:30
     await store.recordActivity("l1", "open", "", new Date("2026-11-29T07:55:00Z"));
-    await store.recordActivity(L2, "open", "", new Date("2026-11-29T10:00:00Z"));
+    await store.recordActivity("l2", "open", "", new Date("2026-11-29T10:00:00Z"));
     const l1 = await store.listActivity("l1", db);
     expect(l1.find((a) => a.kind === "news-shown")).toEqual({
       kind: "news-shown",
@@ -378,7 +371,7 @@ describe("app activity (admin overview)", () => {
       count: 3,
     });
     expect(l1.filter((a) => a.kind === "open")).toHaveLength(1);
-    expect((await store.listActivity(L2, db)).map((a) => a.kind)).toEqual(["open"]);
+    expect((await store.listActivity("l2", db)).map((a) => a.kind)).toEqual(["open"]);
   });
 
   it("accepts only known kinds and plain references", () => {

@@ -1,11 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { czDayWithWeekday } from "../src/lib/format";
-import { E2E_DAYS_LEFT, E2E_EXAM_DATE } from "./exam-date";
+import { E2E_DAYS_LEFT, E2E_DAYS_LEFT_2, E2E_EXAM_DATE, E2E_EXAM_DATE_2 } from "./exam-date";
 
 const PASS = process.env.E2E_PASSPHRASE ?? "e2e-heslo";
+const PASS_2 = process.env.E2E_PASSPHRASE_2 ?? "e2e-heslo-2";
 /** API calls name the learner their page belongs to (see LEARNER_HEADER). */
 const AS_L1 = { headers: { "x-nutri-learner": "l1" } };
+const AS_L2 = { headers: { "x-nutri-learner": "l2" } };
 
 async function login(page: Page, pass = PASS) {
   await page.goto("/");
@@ -446,7 +448,7 @@ test("explain self-check: key points one at a time, then what was missed and the
   await expect(btn("Další")).toBeVisible();
 });
 
-// ---------- Her account ----------
+// ---------- Two learners ----------
 
 type ServerState = {
   states: Record<string, { answers: number }>;
@@ -455,21 +457,125 @@ type ServerState = {
   settings: { dailyMinutes: number };
 };
 const stateAs = async (page: Page, as: typeof AS_L1) => (await (await page.request.get("/api/state", as)).json()) as ServerState;
+const totalAnswers = (s: ServerState) => Object.values(s.states).reduce((n, x) => n + x.answers, 0);
+const stored = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null") as unknown, key);
+const queued = async (page: Page, learner: string) => ((await stored(page, `nutri.outbox.v1.${learner}`)) as unknown[] | null)?.length ?? 0;
 
-test("her greeting and exam date; a request named for anyone else is refused", async ({ page }) => {
-  await login(page);
-  await expect(page.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
-  // Counts down to her exam (LEARNER_1_EXAM_DATE).
-  await expect(page.locator("#cesta")).toContainText(new RegExp(`Do zkoušky zbýv\\S+ ${E2E_DAYS_LEFT}\\b`));
+/** Answer up to `n` questions (intros don't count). Returns how many answers were given. */
+async function answerSome(page: Page, n: number) {
+  let answered = 0;
+  for (let i = 0; i < n + 4 && answered < n; i++) {
+    const r = await answerCard(page);
+    if (!r) break;
+    if (r !== "intro") answered++;
+  }
+  return answered;
+}
 
-  // A request that names another learner, or none, is refused: a stale or forged tab reads and writes nothing.
-  const s0 = await stateAs(page, AS_L1);
-  const OTHER = { headers: { "x-nutri-learner": "l2" } };
-  expect((await page.request.get("/api/state", OTHER)).status()).toBe(409);
-  expect((await page.request.get("/api/state")).status()).toBe(409);
+test("each learner has her own greeting, exam date, settings and progress", async ({ browser }) => {
+  const a = await (await browser.newContext()).newPage(); // learner 1's phone
+  const b = await (await browser.newContext()).newPage(); // learner 2's phone
+  await login(a);
+  await login(b, PASS_2);
+  await expect(a.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
+  await expect(b.getByRole("heading", { name: "Ahoj Dančo ☀️" })).toBeVisible();
+  // Each counts down to her own exam (LEARNER_n_EXAM_DATE).
+  await expect(a.locator("#cesta")).toContainText(new RegExp(`Do zkoušky zbýv\\S+ ${E2E_DAYS_LEFT}\\b`));
+  await expect(b.locator("#cesta")).toContainText(new RegExp(`Do zkoušky zbýv\\S+ ${E2E_DAYS_LEFT_2}\\b`));
+
+  const b0 = await stateAs(b, AS_L2);
+  const a0 = await stateAs(a, AS_L1);
+  await a.goto("/studium?navic=1"); // beyond the daily goal: the shared test DB may have used today's plan up
+  const answered = await answerSome(a, 2);
+  expect(answered).toBeGreaterThan(0);
+  await expect.poll(async () => totalAnswers(await stateAs(a, AS_L1))).toBe(totalAnswers(a0) + answered);
+  // Learner 2's account is untouched: same states, same count for today.
+  expect(await stateAs(b, AS_L2)).toMatchObject({ states: b0.states, todayAnswers: b0.todayAnswers, answersByDay: b0.answersByDay });
+
+  // Settings are per learner.
+  const res = await b.request.post("/api/settings", { ...AS_L2, data: { dailyMinutes: b0.settings.dailyMinutes === 90 ? 60 : 90 } });
+  expect(res.ok()).toBe(true);
+  expect((await stateAs(a, AS_L1)).settings).toEqual(a0.settings);
+
+  // A request that names the other learner, or none, is refused: no reading or writing across accounts.
+  expect((await a.request.get("/api/state", AS_L2)).status()).toBe(409);
+  expect((await a.request.get("/api/state")).status()).toBe(409);
   const forged = { id: `forged-${Date.now()}`, pointId: "sach.funkce-esencialita", at: new Date().toISOString(), kind: "intro" };
-  expect((await page.request.post("/api/events", { ...OTHER, data: { events: [forged] } })).status()).toBe(409);
-  expect((await stateAs(page, AS_L1)).states).toEqual(s0.states);
+  expect((await a.request.post("/api/events", { ...AS_L2, data: { events: [forged] } })).status()).toBe(409);
+  expect((await stateAs(b, AS_L2)).states).toEqual(b0.states);
+});
+
+test("switching learners on one device keeps study sessions and queued answers apart", async ({ page, browser }) => {
+  const watcher = await (await browser.newContext()).newPage();
+  await login(watcher, PASS_2);
+  const l2Before = totalAnswers(await stateAs(watcher, AS_L2));
+
+  // Learner 1 studies while her answers cannot reach the server: they stay queued on this device.
+  await login(page);
+  const l1Before = totalAnswers(await stateAs(page, AS_L1));
+  await page.route("**/api/events", (r) => r.fulfill({ status: 503, body: "{}" }));
+  await page.goto("/studium?navic=1");
+  const l1Answered = await answerSome(page, 2);
+  expect(l1Answered).toBeGreaterThan(0);
+  const l1Queued = await queued(page, "l1");
+  expect(l1Queued).toBeGreaterThan(0);
+  const l1Session = JSON.stringify(await stored(page, "nutri.session.v1.l1"));
+
+  // She logs out; learner 2 logs in on the same device, with the connection back.
+  await page.goto("/nastaveni");
+  await page.getByRole("button", { name: "Odhlásit se na tomto zařízení" }).click();
+  await expect(page).toHaveURL(/\/login/);
+  await page.unroute("**/api/events");
+  await login(page, PASS_2);
+  await expect(page.getByRole("heading", { name: "Ahoj Dančo ☀️" })).toBeVisible();
+  await page.goto("/studium?navic=1");
+  const l2Answered = await answerSome(page, 1);
+  await expect.poll(() => queued(page, "l2")).toBe(0);
+
+  // Learner 2's account got exactly her own answers; learner 1's queue and session wait untouched for her.
+  await expect.poll(async () => totalAnswers(await stateAs(watcher, AS_L2))).toBe(l2Before + l2Answered);
+  expect(await queued(page, "l1")).toBe(l1Queued);
+  expect(JSON.stringify(await stored(page, "nutri.session.v1.l1"))).toBe(l1Session);
+
+  // Back as learner 1: her queued answers are delivered to her account.
+  await page.goto("/nastaveni");
+  await page.getByRole("button", { name: "Odhlásit se na tomto zařízení" }).click();
+  await expect(page).toHaveURL(/\/login/);
+  await login(page);
+  await expect.poll(() => queued(page, "l1"), { timeout: 20_000 }).toBe(0);
+  await expect.poll(async () => totalAnswers(await stateAs(page, AS_L1))).toBe(l1Before + l1Answered);
+  expect(totalAnswers(await stateAs(watcher, AS_L2))).toBe(l2Before + l2Answered);
+});
+
+test("a tab left open for one learner cannot write into the other learner's account", async ({ browser }) => {
+  const watcher = await (await browser.newContext()).newPage();
+  await login(watcher, PASS_2);
+  const l2Before = await stateAs(watcher, AS_L2);
+
+  const ctx = await browser.newContext();
+  const tab1 = await ctx.newPage();
+  // The reload below can land between two clicks of the answer helper; bounded actions let the helper give up then
+  // instead of waiting for a button that is gone until the test times out.
+  tab1.setDefaultTimeout(8_000);
+  await login(tab1);
+  await tab1.goto("/studium?navic=1");
+  await expect(tab1).toHaveURL(/\/studium/);
+  // Meanwhile learner 2 signs in in another tab of the same browser: the shared cookie now belongs to her.
+  const tab2 = await ctx.newPage();
+  expect((await tab2.request.post("/api/login", { data: { passphrase: PASS_2 } })).ok()).toBe(true);
+
+  // The stale tab (still showing learner 1) records something; the server refuses it and the tab reloads as learner 2.
+  await answerCard(tab1).catch(() => null); // the reload may interrupt the helper mid-card
+  await expect(tab1.getByRole("heading", { name: "Ahoj Dančo ☀️" })).toBeVisible({ timeout: 20_000 });
+  expect(await queued(tab1, "l1")).toBeGreaterThan(0);
+  expect((await stateAs(watcher, AS_L2)).states).toEqual(l2Before.states);
+
+  // When learner 1 is back on this browser, the held event is delivered to her.
+  expect((await tab2.request.post("/api/login", { data: { passphrase: PASS } })).ok()).toBe(true);
+  await tab1.goto("/");
+  await expect(tab1.getByRole("heading", { name: "Ahoj Lucko ☀️" })).toBeVisible();
+  await expect.poll(() => queued(tab1, "l1"), { timeout: 20_000 }).toBe(0);
+  expect((await stateAs(watcher, AS_L2)).states).toEqual(l2Before.states);
 });
 
 // ---------- Admin ----------
@@ -492,7 +598,7 @@ const lastWeek = (byDay: Record<string, number>) => {
   return keys.reduce((n, k) => n + (byDay[k] ?? 0), 0);
 };
 
-test("admin access is separate from the learner's, in both directions", async ({ browser }) => {
+test("admin access is separate from both learners, in both directions", async ({ browser }) => {
   // A learner session does not open the admin area, and a learner passphrase does not log in there.
   const learner = await (await browser.newContext()).newPage();
   await login(learner);
@@ -515,10 +621,12 @@ test("admin access is separate from the learner's, in both directions", async ({
   await admin.goto("/");
   await expect(admin).toHaveURL(/\/login$/);
   const ev = { id: "admin-forged-01", pointId: "sach.funkce-esencialita", at: new Date().toISOString(), kind: "intro" };
-  expect((await admin.request.get("/api/state", AS_L1)).status()).toBe(401);
-  expect((await admin.request.post("/api/events", { ...AS_L1, data: { events: [ev] } })).status()).toBe(401);
-  expect((await admin.request.post("/api/settings", { ...AS_L1, data: { dailyMinutes: 20 } })).status()).toBe(401);
-  expect((await admin.request.post("/api/reports", { ...AS_L1, data: { pointId: ev.pointId, exerciseId: null, message: "x" } })).status()).toBe(401);
+  for (const as of [AS_L1, AS_L2]) {
+    expect((await admin.request.get("/api/state", as)).status()).toBe(401);
+    expect((await admin.request.post("/api/events", { ...as, data: { events: [ev] } })).status()).toBe(401);
+    expect((await admin.request.post("/api/settings", { ...as, data: { dailyMinutes: 20 } })).status()).toBe(401);
+    expect((await admin.request.post("/api/reports", { ...as, data: { pointId: ev.pointId, exerciseId: null, message: "x" } })).status()).toBe(401);
+  }
 
   // Admin and learner sessions live side by side in one browser without affecting each other.
   await adminLogin(learner);
@@ -527,13 +635,15 @@ test("admin access is separate from the learner's, in both directions", async ({
   expect((await learner.request.get("/api/state", AS_L1)).status()).toBe(200);
 });
 
-test("admin overview shows her own data", async ({ browser }) => {
+test("admin overview switches between the learners and shows each one's own data", async ({ browser }) => {
   const l1 = await (await browser.newContext()).newPage();
+  const l2 = await (await browser.newContext()).newPage();
   await login(l1);
-  // She reports something (an exercise id that hides nothing real).
+  await login(l2, PASS_2);
+  // Learner 1 reports something (an exercise id that hides nothing real); learner 2 reports nothing.
   const msg = `admin-test ${Date.now()}`;
   expect((await l1.request.post("/api/reports", { ...AS_L1, data: { pointId: "sach.funkce-esencialita", exerciseId: "admin-test", message: msg } })).ok()).toBe(true);
-  const s1 = await stateAs(l1, AS_L1);
+  const [s1, s2] = [await stateAs(l1, AS_L1), await stateAs(l2, AS_L2)];
 
   const admin = await (await browser.newContext()).newPage();
   await adminLogin(admin);
@@ -542,14 +652,21 @@ test("admin overview shows her own data", async ({ browser }) => {
   await expect(admin.getByText(`Zkouška ${czDayWithWeekday(E2E_EXAM_DATE)}`)).toBeVisible();
   await expect(admin.getByText(`„${msg}“`)).toBeVisible();
   await expect(admin.getByText("Zatím nic nenahlásila.")).toHaveCount(0);
-  // Only her: no switcher to anyone else.
-  await expect(admin.getByRole("link", { name: "Danča", exact: true })).toHaveCount(0);
+
+  await admin.getByRole("link", { name: "Danča", exact: true }).click();
+  await expect(admin.getByRole("heading", { level: 1, name: "Danča" })).toBeVisible();
+  await expect(admin.getByText(week(lastWeek(s2.answersByDay)))).toBeVisible();
+  await expect(admin.getByText(`Zkouška ${czDayWithWeekday(E2E_EXAM_DATE_2)}`)).toBeVisible();
+  await expect(admin.getByText("Zatím nic nenahlásila.")).toBeVisible();
+  await expect(admin.getByText(`„${msg}“`)).toHaveCount(0);
 });
 
 test("content explorer preview is a sandbox: no requests, no events, no state changes", async ({ browser }) => {
   const l1 = await (await browser.newContext()).newPage();
+  const l2 = await (await browser.newContext()).newPage();
   await login(l1);
-  const before = await stateAs(l1, AS_L1);
+  await login(l2, PASS_2);
+  const before = [await stateAs(l1, AS_L1), await stateAs(l2, AS_L2)];
 
   const admin = await (await browser.newContext()).newPage();
   await adminLogin(admin);
@@ -577,7 +694,8 @@ test("content explorer preview is a sandbox: no requests, no events, no state ch
   expect(api).toEqual([]);
   // Everything learner-related is exactly as before (serverTime aside).
   const data = ({ states, answersByDay, todayAnswers, settings }: ServerState) => ({ states, answersByDay, todayAnswers, settings });
-  expect(data(await stateAs(l1, AS_L1))).toEqual(data(before));
+  expect(data(await stateAs(l1, AS_L1))).toEqual(data(before[0]));
+  expect(data(await stateAs(l2, AS_L2))).toEqual(data(before[1]));
 });
 
 // ---------- Calculations: formula shown, solved cases repeat only the decisions ----------

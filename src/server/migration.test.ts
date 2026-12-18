@@ -27,7 +27,7 @@ const ev = (pointId: string, i: number): StudyEvent => ({
 });
 
 describe("migration from the single-learner schema", () => {
-  it("assigns all existing data to l1, and is idempotent", async () => {
+  it("assigns all existing data to l1, leaves l2 empty, and is idempotent", async () => {
     const pg = new PGlite("memory://");
     const db: Db = { query: async (text, params = []) => (await pg.query(text, params)).rows as never };
     for (const s of LEGACY_SCHEMA) await db.query(s);
@@ -61,7 +61,15 @@ describe("migration from the single-learner schema", () => {
     const l1 = await store.getAllStates("l1");
     expect(l1["p.a"]).toEqual(replayed.get("p.a"));
     expect(l1["p.b"].answers).toBe(1);
+    expect(await store.getAllStates("l2")).toEqual({});
     expect((await store.getSettings("l1")).dailyMinutes).toBe(60);
+    expect((await store.getSettings("l2")).dailyMinutes).toBe(45);
     expect(await store.openReports("l1")).toEqual([{ pointId: "p.a", exerciseId: "e1" }]);
+    expect(await store.openReports("l2")).toEqual([]);
+
+    // l2 can now study the same point independently (composite key on the cache).
+    await store.addEvents("l2", [{ ...ev("p.a", 9), id: "l2-first-answer" }]);
+    expect((await store.getAllStates("l2"))["p.a"].answers).toBe(1);
+    expect((await store.getAllStates("l1"))["p.a"]).toEqual(replayed.get("p.a"));
   }, 30_000); // starts its own embedded Postgres: slow when test files run in parallel
 });

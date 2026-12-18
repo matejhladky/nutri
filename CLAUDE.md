@@ -1,8 +1,8 @@
 # Nutri
 
-Study companion for ONE learner (Lucka = `l1`) preparing for her retake of the Czech exam *Výživový poradce* (NSK 69-042-N)
-on **Sat 16 Jan 2027** (first attempt 5 Dec 2026: she failed the written test, which gates the oral and practical parts). Until
-2026-12-16 there was a second learner (Danča = `l2`); her code is gone, her rows remain only in backups and `reports`.
+Study companion for two learners. Lucka (`l1`) prepares for her retake of the Czech exam *Výživový poradce* (NSK 69-042-N)
+on **Sat 16 Jan 2027** (first attempt 5 Dec 2026: she failed the written test, which gates the oral and practical parts).
+Danča (`l2`) passed in December and uses the app too (her login was off from 2026-12-16 to 2026-12-18).
 Production is in **maintenance mode** (`MAINTENANCE=1`) until the version for the retake is ready.
 Vision: `docs/vision.md` · Architecture & decisions: `docs/architecture.md` · Roadmap & progress log: `docs/roadmap.md` ·
 Deployment runbook: `docs/deploy.md`.

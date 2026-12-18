@@ -1,15 +1,15 @@
 /**
- * Learner configuration from the environment:
- *   LEARNER_1_PASSPHRASE / LEARNER_1_NAME (vocative, default "Lucko") / LEARNER_1_EXAM_DATE (default EXAM_DATE)
- *   LEARNER_1_LABEL — her name in the nominative ("Lucka"; NAME is the vocative) — admin area
+ * Learner configuration from the environment (n = 1 Lucka, 2 Danča):
+ *   LEARNER_n_PASSPHRASE / LEARNER_n_NAME (vocative, defaults "Lucko", "Dančo") / LEARNER_n_EXAM_DATE (default EXAM_DATE)
+ *   LEARNER_n_LABEL — her name in the nominative ("Lucka", "Danča"; NAME is the vocative) — admin area
  * A learner without a passphrase cannot log in, and her existing sessions stop working.
  */
 import { EXAM_DATE } from "@/lib/exam";
 import type { Learner, LearnerId } from "@/lib/learner";
 
-const PREFIX: Record<LearnerId, string> = { l1: "LEARNER_1" };
-const DEFAULT_NAME: Record<LearnerId, string> = { l1: "Lucko" };
-const DEFAULT_LABEL: Record<LearnerId, string> = { l1: "Lucka" };
+const PREFIX: Record<LearnerId, string> = { l1: "LEARNER_1", l2: "LEARNER_2" };
+const DEFAULT_NAME: Record<LearnerId, string> = { l1: "Lucko", l2: "Dančo" };
+const DEFAULT_LABEL: Record<LearnerId, string> = { l1: "Lucka", l2: "Danča" };
 
 const env = (id: LearnerId, key: string) => process.env[`${PREFIX[id]}_${key}`]?.trim() || undefined;
 

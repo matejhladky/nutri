@@ -16,12 +16,13 @@ her own passphrase. Nothing here costs money on the free tiers; check the curren
 4. **Neon:** Vercel → Storage → add Neon (Marketplace) and connect it to the project; it sets `DATABASE_URL`.
    Tables are created automatically on first request (`src/server/db.ts`).
 5. **Environment variables** (Production):
-   - `LEARNER_1_PASSPHRASE` — easy to type on a phone but unguessable (e.g. 4 random words). Send it privately to her
-     only. Optional: `LEARNER_1_NAME` (greeting, vocative; default "Lucko") and `LEARNER_1_EXAM_DATE` (YYYY-MM-DD,
-     default `EXAM_DATE` in `src/lib/exam.ts`).
-   - `ADMIN_PASSPHRASE` — opens `/admin` (read-only overview of her data, content explorer with a sandboxed preview).
-     Different from her passphrase; leave unset to turn the admin area off. Optional `LEARNER_1_LABEL` = her name
-     shown there (nominative; default "Lucka").
+   - `LEARNER_1_PASSPHRASE` (Lucka), `LEARNER_2_PASSPHRASE` (Danča) — easy to type on a phone but unguessable (e.g.
+     4 random words), all different. Send each privately to its learner only; an unset passphrase turns that login
+     off. Optional: `LEARNER_n_NAME` (greeting, vocative; defaults "Lucko", "Dančo") and `LEARNER_n_EXAM_DATE`
+     (YYYY-MM-DD, default `EXAM_DATE` in `src/lib/exam.ts`).
+   - `ADMIN_PASSPHRASE` — opens `/admin` (read-only overview of each learner's data, content review, content explorer
+     with a sandboxed preview). Different from both learner passphrases; leave unset to turn the admin area off.
+     Optional `LEARNER_n_LABEL` = the name shown there (nominative; defaults "Lucka", "Danča").
    - `SESSION_SECRET` — `openssl rand -base64 32`.
    - `DATABASE_URL` — set by the Neon integration. Without it the app refuses to start on Vercel (no silent local DB).
 6. Deploy.
@@ -40,14 +41,14 @@ her own passphrase. Nothing here costs money on the free tiers; check the curren
 - **Content fixes:** edit `content/topics/*.yaml` → `pnpm validate` → commit → push → Vercel redeploys. Her progress is
   kept (it is stored per point; exercise edits never lose it; bump an exercise `version` if its meaning changes).
 - **Reports ("Nahlásit chybu"):** Neon SQL editor: `SELECT * FROM reports WHERE NOT resolved ORDER BY created_at;`
-  (`learner_id` says who; `l2` = Danča's, from before 2026-12-16) — fix the item, deploy, then `UPDATE reports SET resolved = true WHERE id = …;` (the item
+  (`learner_id` says who: `l1` Lucka, `l2` Danča) — fix the item, deploy, then `UPDATE reports SET resolved = true WHERE id = …;` (the item
   reappears for that learner; a report only ever hides the item for the learner who sent it).
 - **Backup / inspection:** Neon keeps point-in-time history (and a branch is an instant copy);
   `DATABASE_URL='…' pnpm db:backup` exports every table to `backups/` locally. The `events` table is the source of
   truth and `point_state` can be rebuilt from it.
   `pnpm analyze backups/nutri-….json [--sim]` turns such a backup into a per-learner report (read-only).
-- **Rotate access:** change `LEARNER_1_PASSPHRASE` (her new logins) and `SESSION_SECRET` (logs out every device),
-  redeploy. Removing her passphrase also ends her existing sessions.
+- **Rotate access:** change a `LEARNER_n_PASSPHRASE` (that learner's new logins) and `SESSION_SECRET` (logs out every
+  device), redeploy. Removing a passphrase also ends that learner's existing sessions.
 - **Fresh start** (`pnpm db:reset`): backs up every table, then deletes all study data — events, point states, settings,
   activity — in one transaction; reports and the schema stay. Without `--yes` it only backs up and shows the counts.
   Only while maintenance mode is on (no open tab may write during or after it).
@@ -79,6 +80,15 @@ code is gone (her rows stay in backups and in `reports`).
 5. Reopening (R20, exam Sat 2027-01-16, now `EXAM_DATE` in code): push step 1; in Vercel delete `LEARNER_1_EXAM_DATE`
    if set (or set it to `2027-01-16`), then delete `MAINTENANCE` (or set it to `0`) and redeploy. Give her the new
    passphrase. Her settings were reset: the daily minutes default to 45 — the bank needs 60–90 (Nastavení).
+
+## Danča back (2026-12-18)
+
+1. Vercel → Environment Variables (Production): set `LEARNER_2_PASSPHRASE` — a new one, different from Lucka's and the
+   admin's. Optional `LEARNER_2_EXAM_DATE` (default: the same `EXAM_DATE` as Lucka; she passed, so it only sets her
+   pace).
+2. Push the code, or redeploy if it is already live (a changed variable needs a new deployment).
+3. Give her the passphrase. She starts from zero (her study data was reset on 2026-12-16): daily minutes default to 45.
+   Her reports from before are still in `reports`; the open ones keep hiding those items for her until resolved.
 
 ## Known limits
 

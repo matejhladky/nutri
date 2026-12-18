@@ -446,9 +446,18 @@ A narwhal lives in the plan card (`src/components/today/Narwhal.tsx`, SVG + CSS,
 swims from side to side, stops at each end to blow bubbles, turns and swims back; it bobs, flicks its tail and blinks.
 Phone: a strip at the top of the card; wide screen: the space above the button. Still with reduced motion.
 
+## R23 — Danča back ✅ (2026-12-18)
+
+The second learner returns (`LEARNER_IDS` = l1, l2): her own passphrase (`LEARNER_2_PASSPHRASE`), greeting, exam date
+(default the same as Lucka's), settings and progress, and her tab in the admin. The two-learner tests are back (unit:
+sessions, migration, store; e2e: separate greetings, dates, settings and progress, switching learners on one device,
+a stale tab, admin access and overview; the e2e server runs her exam five days after Lucka's). Not back: the comparison
+line on Dnes and per-learner notices (none are planned). Steps in Vercel: `docs/deploy.md` "Danča back".
+
 ## Status
 
-The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam on Sat 16 Jan 2027. Production (Vercel
+The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam on Sat 16 Jan 2027; Danča uses the
+app again (R23). Production (Vercel
 + Neon) is in maintenance mode (R18) with the data reset (R19). Step 1 of the retake version (R20) and the content
 review (R21) are deployed behind the maintenance sign; next: reopen (`docs/deploy.md` step 5), then the step 2 content
 batches, each reviewed by the owner in Revize. Known limits: content is AI-authored and AI-verified (the owner's review starts with step 2); the time model is an estimate until calibrated by her own answers; Czech supplement and food law changed

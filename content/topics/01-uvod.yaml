@@ -14,13 +14,14 @@ points:
     kind: concept
     tier: A
     criteria: [1a]
-    source: { pages: [8], anchor: "Jednotlivé živiny dělíme podle jejich funkce a chemické struktury" }
+    source: { pages: [8, 13, 14, 56], anchor: "Jednotlivé živiny dělíme podle jejich funkce a chemické struktury" }
     explanation: >-
       Podle funkce a chemické struktury skripta dělí složky potravy do čtyř skupin:
       makronutrienty (zdroj energie – sacharidy, tuky, bílkoviny), mikronutrienty (biochemické
       procesy, životaschopnost – vitaminy, minerální látky), seminutrienty (dlouhodobá kvalita
       života – vláknina, fytochemikálie) a nenutriční složky (pozitivní vliv na zdraví – probiotika,
-      symbiotika).
+      symbiotika). Minerální látky jsou mikronutrienty, i když se některým (např. vápníku) říká
+      makroelementy. Vláknina je chemicky polysacharid, v tomto dělení ale patří mezi seminutrienty.
     exercises:
       - id: ctyri-skupiny
         type: reveal
@@ -33,7 +34,7 @@ points:
         prompt: "Do které skupiny živin řadí skripta vlákninu?"
         options:
           - { text: "Seminutrienty", correct: true }
-          - { text: "Makronutrienty", why: "Ty jsou hlavním zdrojem energie – sacharidy, tuky, bílkoviny." }
+          - { text: "Makronutrienty", why: "Vláknina je sice chemicky polysacharid, ale v dělení živin ji skripta řadí mezi seminutrienty." }
           - { text: "Mikronutrienty", why: "Sem patří vitaminy a minerální látky." }
           - { text: "Nenutriční složky", why: "Sem skripta řadí probiotika a symbiotika." }
       - id: vyznam
@@ -44,6 +45,14 @@ points:
           - { text: "Zdroj energie", why: "To je význam makronutrientů." }
           - { text: "Dlouhodobá kvalita života", why: "To je význam seminutrientů." }
           - { text: "Pozitivní vliv na zdraví bez nutriční funkce", why: "Tak skripta popisují nenutriční složky." }
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o dělení živin podle skript neplatí?"
+        options:
+          - { text: "Minerální látky patří mezi makronutrienty.", correct: true, why: "Neplatí: minerální látky jsou mikronutrienty, a to i ty, kterým se říká makroelementy (např. vápník)." }
+          - { text: "Probiotika patří mezi nenutriční složky.", why: "Platí – nenutriční složky jsou probiotika a symbiotika." }
+          - { text: "Fytochemikálie patří spolu s vlákninou mezi seminutrienty.", why: "Platí – seminutrienty jsou vláknina a fytochemikálie." }
+          - { text: "Makronutrienty jsou zdrojem energie.", why: "Platí – sacharidy, tuky a bílkoviny jsou zdrojem energie." }
 
   - id: uv.makro-mikro
     title: Makronutrienty vs. mikronutrienty
@@ -51,7 +60,7 @@ points:
     tier: B
     criteria: [1a]
     prereqs: [uv.deleni-zivin]
-    confusableWith: [uv.seminutrienty]
+    confusableWith: [uv.seminutrienty, alk.charakteristika]
     source: { pages: [8, 9], anchor: "Makronutrienty jsou zdrojem energie, ale ne všechny mají stejnou nutriční hodnotu" }
     explanation: >-
       Makronutrienty (sacharidy, tuky, bílkoviny) přijímáme ve velkém množství a jsou zdrojem
@@ -60,23 +69,22 @@ points:
       sice energii dodává, ale skripta ho vedou jako „další nositel energie“, ne jako makroživinu.
     exercises:
       - id: ktere-makro
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které z látek patří podle skript mezi makronutrienty?"
+        prompt: "Která z těchto látek podle skript nepatří mezi makronutrienty?"
         options:
-          - { text: "Bílkoviny", correct: true }
-          - { text: "Tuky", correct: true }
-          - { text: "Sacharidy", correct: true }
-          - { text: "Minerální látky", why: "Minerální látky jsou mikronutrienty." }
-          - { text: "Alkohol", why: "Alkohol je ve skriptech „další nositel energie“, ne makroživina." }
+          - { text: "Alkohol", correct: true, why: "Nepatří: alkohol sice dodává energii, ale skripta ho vedou zvlášť jako „další nositel energie“." }
+          - { text: "Bílkoviny", why: "Patří – i když je jejich hlavní funkce stavební, jsou také zdrojem energie." }
+          - { text: "Sacharidy", why: "Patří – sacharidy jsou rychlým zdrojem energie." }
+          - { text: "Tuky", why: "Patří – tuky mají ze všech makronutrientů nejvíc energie." }
       - id: energie
         type: choice
-        prompt: "Která skupina živin je zdrojem energie?"
+        prompt: "Která skupina živin je hlavním zdrojem energie?"
         options:
           - { text: "Makronutrienty", correct: true }
           - { text: "Mikronutrienty", why: "Vitaminy a minerální látky energii nedodávají." }
-          - { text: "Seminutrienty", why: "Ty slouží dlouhodobé kvalitě života (vláknina, fytochemikálie), energii nedodávají." }
-          - { text: "Nenutriční složky", why: "Probiotika a symbiotika mají pozitivní vliv na zdraví, zdrojem energie nejsou." }
+          - { text: "Seminutrienty", why: "Seminutrienty (vláknina, fytochemikálie) mají podle skript význam pro dlouhodobou kvalitu života; hlavním zdrojem energie jsou makronutrienty." }
+          - { text: "Nenutriční složky", why: "Probiotika a symbiotika mají pozitivní vliv na zdraví, hlavním zdrojem energie nejsou." }
       - id: rozdil
         type: reveal
         prompt: "Čím se liší makronutrienty od mikronutrientů? Uveď zástupce obou skupin."
@@ -92,11 +100,11 @@ points:
     criteria: [1a]
     prereqs: [uv.deleni-zivin]
     confusableWith: [uv.nenutricni-slozky, uv.makro-mikro]
-    source: { pages: [8], anchor: "Dlouhodobá kvalita života" }
+    source: { pages: [8, 64], anchor: "Dlouhodobá kvalita života" }
     explanation: >-
-      Seminutrienty jsou látky, které nejsou zdrojem energie ani klasickou esenciální živinou, ale
-      ovlivňují dlouhodobou kvalitu života a zdraví. Skripta sem řadí vlákninu a fytochemikálie
-      (sekundární rostlinné látky, např. polyfenoly).
+      Seminutrienty nejsou hlavním zdrojem energie; podle skript ovlivňují dlouhodobou kvalitu života
+      a zdraví. Skripta sem řadí vlákninu a fytochemikálie (sekundární metabolity rostlin, např.
+      fenolické látky). Probiotika a symbiotika mezi ně nepatří – skripta je řadí mezi nenutriční složky.
     exercises:
       - id: vymezeni
         type: choice
@@ -109,7 +117,15 @@ points:
       - id: vyznam
         type: reveal
         prompt: "Co jsou seminutrienty, jaký mají podle skript význam a kdo do nich patří?"
-        answer: "Látky pro dlouhodobou kvalitu života (ne zdroj energie): vláknina a fytochemikálie."
+        answer: "Látky pro dlouhodobou kvalitu života (nejsou hlavním zdrojem energie): vláknina a fytochemikálie."
+      - id: nepatri
+        type: choice
+        prompt: "Co z toho podle skript nepatří mezi seminutrienty?"
+        options:
+          - { text: "Probiotika", correct: true, why: "Nepatří: skripta řadí probiotika spolu se symbiotiky mezi nenutriční složky." }
+          - { text: "Vláknina", why: "Patří – vláknina je seminutrient." }
+          - { text: "Fytochemikálie", why: "Patří – fytochemikálie jsou seminutrienty stejně jako vláknina." }
+          - { text: "Fenolické látky", why: "Patří – fenolické látky jsou skupina fytochemikálií, a tedy seminutrientů." }
 
   - id: uv.nenutricni-slozky
     title: Nenutriční složky potravy
@@ -136,6 +152,14 @@ points:
         type: reveal
         prompt: "Co jsou symbiotika?"
         answer: "Kombinace probiotik (živých bakterií) s prebiotiky, která jim slouží jako zdroj energie."
+      - id: symbiotika-volba
+        type: choice
+        prompt: "Co jsou podle skript symbiotika?"
+        options:
+          - { text: "Probiotika spojená s prebiotiky", correct: true }
+          - { text: "Bakterie žijící v symbióze s člověkem", why: "Tak lze popsat střevní bakterie obecně; symbiotika jsou podle skript probiotika spojená s prebiotiky." }
+          - { text: "Rostlinné látky s antioxidačním účinkem", why: "To jsou fytochemikálie – ty patří podle skript mezi seminutrienty." }
+          - { text: "Doplňky s trávicími enzymy", why: "Trávicí enzymy nejsou živé bakterie; symbiotika jsou probiotika spojená s prebiotiky." }
 
   - id: uv.esencialni-zivina
     title: Esenciální živina
@@ -143,27 +167,27 @@ points:
     tier: A
     criteria: [1a]
     prereqs: [uv.deleni-zivin]
-    source: { pages: [6, 10, 23, 29, 38, 46], anchor: "esenciálních živin (například mastné kyseliny, aminokyseliny, fosfor, vápník, vitamin D" }
+    source: { pages: [6, 10, 24, 25, 29, 38, 39, 56, 92], anchor: "esenciálních živin (například mastné kyseliny, aminokyseliny, fosfor, vápník, vitamin D" }
     explanation: >-
       Esenciální živina je látka, kterou si tělo neumí vytvořit (nebo v dostatečném množství), a
-      musí ji proto přijímat stravou. Patří sem některé mastné kyseliny (linolová, alfa-linolenová),
-      esenciální aminokyseliny, vitaminy a minerální látky. Sacharidy esenciální nejsou (glukózu
-      tělo vyrobí glukoneogenezí), ani cholesterol (tělo si ho vyrobí asi 1 g denně).
+      musí ji proto přijímat stravou. Patří sem kyselina linolová a alfa-linolenová, esenciální
+      aminokyseliny (např. lysin, tryptofan), vitaminy a minerální látky. Esenciální nejsou
+      sacharidy (glukózu tělo vyrobí glukoneogenezí), nasycené mastné kyseliny (např. palmitová), neesenciální
+      aminokyseliny (např. alanin) ani cholesterol (tělo si ho vyrobí asi 1 g denně).
     exercises:
       - id: definice
         type: reveal
         prompt: "Co znamená, že je živina esenciální?"
         answer: "Tělo si ji neumí samo vytvořit (dostatečně), takže ji musí přijímat ve stravě."
       - id: ktere
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které z uvedených patří mezi esenciální živiny?"
+        prompt: "Která z těchto látek je esenciální živinou?"
         options:
-          - { text: "Kyselina linolová", correct: true }
           - { text: "Lysin", correct: true }
-          - { text: "Vápník", correct: true }
           - { text: "Glukóza", why: "Sacharidy nejsou esenciální – tělo si glukózu vytvoří glukoneogenezí." }
-          - { text: "Kyselina palmitová", why: "Nasycené MK si tělo umí vytvořit samo." }
+          - { text: "Kyselina palmitová", why: "Nasycené mastné kyseliny si tělo vytvoří samo; esenciální jsou kyselina linolová a alfa-linolenová." }
+          - { text: "Alanin", why: "Alanin je neesenciální aminokyselina – tělo si ho vytvoří samo." }
       - id: neesencialni
         version: 2
         type: choice

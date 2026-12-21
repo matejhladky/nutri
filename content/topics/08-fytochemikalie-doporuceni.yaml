@@ -15,7 +15,7 @@ points:
     tier: A
     criteria: [1a]
     prereqs: [uv.seminutrienty]
-    source: { pages: [8, 64], anchor: "Jde o sekundární metabolity rostlin" }
+    source: { pages: [8, 64, 29], anchor: "Jde o sekundární metabolity rostlin" }
     explanation: >-
       Fytochemikálie jsou sekundární metabolity rostlin – přirozeně se vyskytují v rostlinných
       potravinách. Rostlinu chrání (stres, mikroby, škůdci) a dávají jí chuť, barvu a vůni. U člověka
@@ -23,7 +23,8 @@ points:
       k prevenci nemocí srdce či rakoviny. Ve třídění
       živin patří s vlákninou mezi seminutrienty. Dělení podle chemické struktury: karotenoidy,
       flavonoidy, glukosinoláty, fytosteroly; podle zastoupení ve stravě: fenolické látky,
-      karotenoidy, fytosteroly, sirné sloučeniny (zvlášť imunomodulační polysacharidy).
+      karotenoidy, fytosteroly, sirné sloučeniny (zvlášť imunomodulační polysacharidy). Fosfolipidy
+      (lecitin) mezi fytochemikálie nepatří.
     exercises:
       - id: seminutrienty
         type: choice
@@ -34,16 +35,14 @@ points:
           - { text: "Nenutriční složky (spolu s probiotiky)", why: "Nenutriční složky jsou probiotika a symbiotika." }
           - { text: "Makronutrienty", why: "Makronutrienty jsou zdrojem energie – sacharidy, tuky, bílkoviny." }
       - id: skupiny
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které skupiny patří podle zastoupení ve stravě mezi fytochemikálie?"
+        prompt: "Co z toho nepatří mezi fytochemikálie?"
         options:
-          - { text: "Fenolické látky", correct: true }
-          - { text: "Karotenoidy", correct: true }
-          - { text: "Fytosteroly", correct: true }
-          - { text: "Sirné sloučeniny", correct: true }
-          - { text: "Tokoferoly", why: "Tokoferol je vitamin E." }
-          - { text: "Polyoly", why: "Polyoly jsou cukerné alkoholy (sladidla)." }
+          - { text: "Fosfolipidy", correct: true, why: "Nepatří: fosfolipidy (např. lecitin) jsou látky tukové povahy, které má každá buňka, i živočišná (hojně ve vaječném žloutku); nejsou to sekundární metabolity rostlin." }
+          - { text: "Fytosteroly", why: "Patří – fytosteroly jsou jednou ze skupin fytochemikálií." }
+          - { text: "Karotenoidy", why: "Patří – karotenoidy jsou rostlinné pigmenty, jedna ze skupin fytochemikálií." }
+          - { text: "Sirné sloučeniny", why: "Patří – např. sulfidy v cibuli a česneku nebo glukosinoláty v brukvovité zelenině." }
       - id: definice
         type: reveal
         prompt: "Co jsou fytochemikálie a jaký mají význam pro rostlinu a pro člověka?"
@@ -51,6 +50,14 @@ points:
           Sekundární metabolity rostlin. Rostlinu chrání (stres, mikroby, škůdci) a dávají jí chuť,
           barvu, vůni. Pro člověka: antioxidanty, antikarcinogeny, fytoncidy – možná prevence
           civilizačních nemocí.
+      - id: ucinky
+        type: choice
+        prompt: "Jak podle skript fytochemikálie obecně působí v lidském těle?"
+        options:
+          - { text: "Jako antioxidanty, antikarcinogeny a fytoncidy", correct: true }
+          - { text: "Jako koenzymy nezbytné pro metabolismus živin", why: "Jako koenzymy působí hlavně vitaminy skupiny B (mikronutrienty); fytochemikálie jsou seminutrienty." }
+          - { text: "Jako hlavní zdroj energie pro střevní bakterie", why: "Zdrojem energie pro bakterie jsou prebiotika, např. rozpustná vláknina, ne fytochemikálie." }
+          - { text: "Jako stavební látky buněčných membrán", why: "Hlavní součástí membrán jsou fosfolipidy (spolu s cholesterolem a bílkovinami)." }
 
   - id: dop.fenolicke-latky
     title: Fenolické látky – zástupci a zdroje
@@ -62,33 +69,41 @@ points:
       paradoxu“; kap. 5 (s. 46) a kap. 13 (s. 144) ale píší, že jeho význam je přeceňován (nízká
       biologická dostupnost) a lze ho získat bez alkoholu. Současné poznatky: WHO (2023) uvádí, že
       neexistuje bezpečná míra pití alkoholu; přínos resveratrolu z vína pro zdraví není prokázán.
-      Ke zkoušce: zařazení resveratrolu mezi stilbenoidy a fytoestrogeny (isoflavonoidy, lignany)
-      platí podle obou zdrojů; víno jako zdroj „zdravých“ látek klientům nedoporučuj.
+      Ke zkoušce: resveratrol řadí mezi stilbenoidy a isoflavonoidy s lignany mezi fytoestrogeny
+      oba zdroje; víno jako zdroj „zdravých“ látek klientům nedoporučuj.
     criteria: [1a]
     prereqs: [dop.fytochemikalie]
+    confusableWith: [dop.karotenoidy]
     source: { pages: [64, 46, 144], anchor: "isoflavonoidy, kterým se také říká fytoestrogeny" }
     explanation: >-
       Fenolické látky mají ve struktuře fenolické jádro. Zástupci: katechiny (čaj), flavanony
       (citrusy), isoflavonoidy = fytoestrogeny (hlavně sója), anthokyany (fialové a růžové zbarvení
       plodů), třísloviny se svíravou chutí (víno, obiloviny), lignany – také fytoestrogeny (lněné
       semínko), stilbenoidy jako resveratrol (červené víno). Kvercetin působí jako přírodní
-      antihistaminikum.
+      antihistaminikum. Karotenoidy, např. lykopen, mezi fenolické látky nepatří.
     exercises:
       - id: fytoestrogeny
         type: choice
-        version: 2
-        multiple: true
-        prompt: "Které z těchto fenolických látek patří mezi fytoestrogeny?"
+        version: 3
+        prompt: "Která z těchto skupin fenolických látek patří podle skript mezi fytoestrogeny?"
         options:
-          - { text: "Isoflavonoidy – hlavně v sóje", correct: true }
-          - { text: "Lignany – hlavně ve lněném semínku", correct: true }
-          - { text: "Katechiny – hlavně v čaji", why: "Katechiny nejsou fytoestrogeny." }
-          - { text: "Anthokyany – hlavně v borůvkách", why: "Anthokyany dávají plodům fialovou barvu." }
-          - { text: "Flavanony – hlavně v citrusech", why: "Flavanony nejsou fytoestrogeny." }
+          - { text: "Lignany", correct: true, why: "Lignany (hlavně lněné semínko) jsou podle skript fytoestrogeny stejně jako isoflavonoidy ze sóji." }
+          - { text: "Katechiny", why: "Katechiny jsou fenolické látky z čaje, fytoestrogeny nejsou." }
+          - { text: "Flavanony", why: "Flavanony jsou fenolické látky z citrusů; fytoestrogeny jsou isoflavonoidy a lignany." }
+          - { text: "Anthokyany", why: "Anthokyany barví plody fialově a růžově, fytoestrogeny nejsou." }
       - id: priradit
+        version: 2
         type: reveal
-        prompt: "Kde najdeš katechiny, flavanony, anthokyany a lignany?"
-        answer: "Katechiny – čaj; flavanony – citrusy; anthokyany – fialové a růžové plody; lignany – lněné semínko."
+        prompt: "Kde najdeš katechiny, flavanony, isoflavonoidy, anthokyany a lignany?"
+        answer: "Katechiny – čaj; flavanony – citrusy; isoflavonoidy (fytoestrogeny) – hlavně sója; anthokyany – fialové a růžové plody; lignany (také fytoestrogeny) – lněné semínko."
+      - id: nepatri
+        type: choice
+        prompt: "Co z toho nepatří mezi fenolické látky?"
+        options:
+          - { text: "Lykopen", correct: true, why: "Nepatří: lykopen je karotenoid – červené barvivo hlavně z rajčat." }
+          - { text: "Resveratrol", why: "Patří – resveratrol je stilbenoid, hlavně z červeného vína." }
+          - { text: "Katechiny", why: "Patří – katechiny z čaje jsou fenolické látky." }
+          - { text: "Anthokyany", why: "Patří – anthokyany barví plody fialově a růžově." }
 
   - id: dop.karotenoidy
     title: Karotenoidy – beta-karoten, lykopen, lutein
@@ -104,7 +119,7 @@ points:
       jako jistý účinek neprezentuj. Beta-karoten jako hlavní provitamin A platí podle obou zdrojů.
     criteria: [1a, 1e]
     prereqs: [dop.fytochemikalie]
-    confusableWith: [vit.a]
+    confusableWith: [vit.a, dop.fenolicke-latky]
     source: { pages: [64, 65], anchor: "Některé mají roli provitaminu" }
     explanation: >-
       Karotenoidy jsou červené, oranžové a žluté pigmenty (karoteny a xanthofyly) s antioxidačním
@@ -127,12 +142,20 @@ points:
         options:
           - { text: "U kuřáků zvyšují riziko rakoviny plic.", correct: true }
           - { text: "Způsobují šeroslepost.", why: "Šeroslepost je z nedostatku vitaminu A." }
-          - { text: "Blokují vstřebávání cholesterolu.", why: "To dělají fytosteroly." }
-          - { text: "Snižují vstřebávání železa.", why: "To dělají fytáty a polyfenoly." }
+          - { text: "Způsobují močové kameny.", why: "Močové kameny hrozí u predisponovaných lidí při vysokých dávkách vitaminu C, ne karotenoidů." }
+          - { text: "Snižují vstřebávání železa z rostlinné stravy.", why: "To dělají fytáty a polyfenoly." }
       - id: lykopen
         type: reveal
         prompt: "Kde je hodně lykopenu a jak ho nejlépe využít?"
         answer: "V rajčatech; lépe se využije z tepelně upravených rajčat."
+      - id: zastupce
+        type: choice
+        prompt: "Co z toho patří mezi karotenoidy?"
+        options:
+          - { text: "Lutein", correct: true }
+          - { text: "Kvercetin", why: "Kvercetin je fenolická látka – přírodní antihistaminikum." }
+          - { text: "Anthokyany", why: "Anthokyany jsou fenolické látky, které barví plody fialově a růžově." }
+          - { text: "Sitosterol", why: "Sitosterol je fytosterol – brzdí vstřebávání cholesterolu." }
 
   - id: dop.fytosteroly
     title: Fytosteroly a cholesterol
@@ -234,6 +257,7 @@ points:
     tier: A
     criteria: [7c, 10d]
     prereqs: [dop.doporuceni-kdo]
+    confusableWith: [dop.pyramida-talir]
     source: { pages: [66], anchor: "výživová doporučení shrnutá do tzv. Zdravé 13" }
     explanation: >-
       Zdravá 13 (Společnost pro výživu, obr. 9.1) – potraviny: pestrá strava v 3–5 jídlech denně,
@@ -334,6 +358,7 @@ points:
       brambor na talíři jsou v otázkách výslovně vázány na daný obrázek.
     criteria: [7c, 1a]
     prereqs: [dop.doporuceni-kdo]
+    confusableWith: [dop.zdrava13]
     source: { pages: [66, 67], anchor: "Potravinová pyramida Ministerstva zdravotnictví ČR" }
     explanation: >-
       Pyramida MZ ČR (obr. 9.2) ukazuje porce denně odspodu: obiloviny, rýže, těstoviny, pečivo 3–6;
@@ -346,10 +371,10 @@ points:
         type: choice
         prompt: "Co tvoří základnu potravinové pyramidy MZ ČR (nejvíce porcí denně)?"
         options:
-          - { text: "Obiloviny, rýže, těstoviny, pečivo (3–6 porcí)", correct: true }
-          - { text: "Zelenina (3–5 porcí)", why: "Zelenina je ve druhém patře." }
-          - { text: "Mléko a mléčné výrobky (2–3 porce)", why: "Mléčné výrobky jsou ve třetím patře." }
-          - { text: "Ryby, maso, vejce, luštěniny (1–2 porce)", why: "Jsou ve třetím patře (1–2 porce); základnu tvoří obiloviny." }
+          - { text: "Obiloviny, rýže, těstoviny, pečivo", correct: true }
+          - { text: "Zelenina", why: "Zelenina (3–5 porcí) je ve druhém patře; základnu tvoří obiloviny (3–6 porcí)." }
+          - { text: "Mléko a mléčné výrobky", why: "Mléčné výrobky (2–3 porce) jsou ve třetím patře." }
+          - { text: "Ryby, maso, drůbež, vejce, luštěniny", why: "Jsou ve třetím patře (1–2 porce); základnu tvoří obiloviny." }
       - id: brambory
         type: choice
         prompt: "Kam řadí výživový talíř ve skriptech brambory a hranolky?"

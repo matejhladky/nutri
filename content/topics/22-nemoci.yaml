@@ -63,23 +63,17 @@ points:
       Metabolický syndrom je rizikový stav, který zvyšuje pravděpodobnost aterosklerózy a cukrovky.
       Tvoří ho pět znaků: zvětšený obvod pasu (viscerální tuk), nízký HDL cholesterol, vysoké
       triacylglyceroly, zvýšená glykémie a zvýšený krevní tlak. U dospělého o něm mluvíme, pokud má
-      alespoň tři z pěti. Je hlavním aterogenním syndromem; často ho doprovází i zvýšená kyselina močová.
+      alespoň tři z pěti (LDL mezi ně nepatří). Je hlavním aterogenním syndromem; často ho doprovází i zvýšená kyselina močová.
     exercises:
       - id: kriteria
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které z uvedených znaků patří podle skript mezi znaky metabolického syndromu?"
+        prompt: "Co podle skript nepatří mezi znaky metabolického syndromu?"
         options:
-          - text: "Zvětšený obvod pasu"
-            correct: true
-          - text: "Snížená hladina HDL cholesterolu"
-            correct: true
-          - text: "Zvýšená hladina triacylglycerolů"
-            correct: true
-          - text: "Zvýšená hladina HDL cholesterolu"
-            why: "Rizikový je naopak nízký HDL."
-          - text: "Snížená hladina TSH"
-            why: "TSH souvisí se štítnou žlázou, mezi znaky metabolického syndromu nepatří."
+          - { text: "Zvýšená hladina HDL cholesterolu", correct: true, why: "Nepatří: znakem je naopak snížená hladina HDL cholesterolu." }
+          - { text: "Zvětšený obvod pasu", why: "Patří: souvisí s viscerálním tukem." }
+          - { text: "Zvýšená hladina triacylglycerolů", why: "Patří: je jedním z pěti znaků." }
+          - { text: "Zvýšená hladina krevního cukru", why: "Patří: je jedním z pěti znaků, stejně jako zvýšený krevní tlak." }
       - id: kolik
         type: reveal
         prompt: "Vyjmenuj pět znaků metabolického syndromu. Kolik jich musí být přítomno?"
@@ -492,20 +486,14 @@ points:
           - text: "Nad 160/100 mm Hg"
             why: "Hranice hypertenze je podle skript 140/90."
       - id: opatreni
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Která opatření patří podle skript k nefarmakologické léčbě hypertenze?"
+        prompt: "Které opatření podle skript nepatří k nefarmakologické léčbě hypertenze?"
         options:
-          - text: "Omezení soli a slaných polotovarů"
-            correct: true
-          - text: "Redukce hmotnosti při nadváze"
-            correct: true
-          - text: "Více zeleniny a ovoce"
-            correct: true
-          - text: "Úplné vyřazení kávy u každého hypertonika"
-            why: "Káva je problémem spíš jen při nadměrné konzumaci."
-          - text: "Vyřazení ovoce kvůli cukru"
-            why: "Ovoce a zelenina se naopak doporučují."
+          - { text: "Vyřazení ovoce kvůli obsahu cukru", correct: true, why: "Nepatří: ovoce a zelenina se naopak doporučují, a k nim i zdroje omega-3." }
+          - { text: "Omezení soli a slaných polotovarů", why: "Patří: sůl a slané potraviny mohou ke vzniku hypertenze přispívat." }
+          - { text: "Redukce hmotnosti při nadváze", why: "Patří: skripta ji uvádějí mezi základními opatřeními." }
+          - { text: "Úplná abstinence od alkoholu", why: "Patří: abstinenci skripta uvádějí mezi základními opatřeními, spolu s pravidelným aerobním pohybem a snížením stresu." }
       - id: vysvetli
         type: explain
         prompt: "Klient má vysoký krevní tlak. Jaká režimová a výživová opatření mu doporučíš?"

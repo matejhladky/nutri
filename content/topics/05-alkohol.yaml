@@ -15,7 +15,8 @@ points:
     tier: A
     criteria: [1a]
     prereqs: [uv.deleni-zivin]
-    source: { pages: [46, 9, 176], anchor: "Tvoří samostatnou skupinu a nepatří mezi sacharidy" }
+    confusableWith: [uv.makro-mikro]
+    source: { pages: [46, 9, 176, 47], anchor: "Tvoří samostatnou skupinu a nepatří mezi sacharidy" }
     explanation: >-
       Alkohol je především zdrojem energie: 1 g dodá asi 29 kJ / 7 kcal – víc než sacharidy
       a bílkoviny, méně než tuky. Tvoří samostatnou skupinu, nepatří mezi sacharidy. Není
@@ -45,6 +46,14 @@ points:
         answer: >-
           Přínos resveratrolu je přeceňovaný a lze ho získat z jiných potravin bez alkoholu. Alkohol
           není esenciální a čím méně ho člověk pije, tím nižší je zdravotní riziko.
+      - id: hlavne
+        type: choice
+        prompt: "Čím je alkohol z hlediska výživy podle skript především?"
+        options:
+          - { text: "Zdrojem energie", correct: true }
+          - { text: "Zdrojem antioxidantů, jako je resveratrol", why: "Význam resveratrolu je podle skript značně přeceňovaný a lze ho získat i z jiných potravin bez alkoholu." }
+          - { text: "Zdrojem tekutin do pitného režimu", why: "Alkoholické nápoje se do pitného režimu nepočítají – tělo spíš odvodňují." }
+          - { text: "Zdrojem vitaminů skupiny B", why: "Naopak – při závislosti na alkoholu často chybí vitamin B1." }
 
   - id: alk.metabolismus
     title: Alkohol a metabolismus tuků
@@ -68,6 +77,14 @@ points:
           - { text: "Zrychluje oxidaci tuků, protože zvyšuje tepelné ztráty těla.", why: "Naopak – oxidaci tuků dočasně tlumí." }
           - { text: "Mění se přímo na ketolátky, které tělo hned spálí jako tuk.", why: "Skripta popisují tlumení oxidace tuků, ne tvorbu ketolátek." }
           - { text: "Odbourává se až po tucích, takže jejich spalování nebrzdí.", why: "Je to naopak – odbourávání alkoholu má přednost a spalování tuků dočasně brzdí." }
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o metabolismu alkoholu neplatí?"
+        options:
+          - { text: "Po dobu svého odbourávání zrychluje oxidaci tuků.", correct: true, why: "Neplatí: odbourávání alkoholu má přednost a oxidaci tuků dočasně tlumí." }
+          - { text: "Tělo ho odbourává přednostně.", why: "Platí – metabolismus alkoholu má v těle přednost." }
+          - { text: "Při jeho odbourávání vzniká toxický acetaldehyd.", why: "Platí – acetaldehyd může poškozovat DNA." }
+          - { text: "Při vyšším a dlouhodobém pití se může tuk hromadit v játrech.", why: "Platí – hrozí ztučnění jater." }
       - id: hubnuti
         type: explain
         prompt: "Proč je pravidelné pití alkoholu problém pro klienta, který chce zhubnout?"
@@ -96,15 +113,14 @@ points:
       a změnám metabolismu vitaminů. Nedostatek thiaminu může mít vážné neurologické následky.
     exercises:
       - id: mineraly
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které minerální látky se podle skript ztrácejí s močí při pití alkoholu?"
+        prompt: "Pití alkoholu může zvyšovat ztráty minerálních látek močí. Kterou z těchto látek skripta mezi nimi neuvádějí?"
         options:
-          - { text: "Hořčík", correct: true }
-          - { text: "Zinek", correct: true }
-          - { text: "Vápník", correct: true }
-          - { text: "Jód", why: "Ztráty jódu skripta u alkoholu neuvádějí." }
-          - { text: "Železo", why: "Železo skripta mezi ztrácenými látkami neuvádějí." }
+          - { text: "Železo", correct: true, why: "Skripta uvádějí ztráty vápníku, hořčíku, manganu, fosforu, draslíku a zinku; železo mezi nimi není. Železo se močí prakticky nevylučuje; tělo o ně přichází hlavně krvácením (s. 60)." }
+          - { text: "Hořčík", why: "Skripta uvádějí hořčík mezi látkami, které se mohou ztrácet močí." }
+          - { text: "Zinek", why: "Skripta uvádějí zinek mezi látkami, které se mohou ztrácet močí." }
+          - { text: "Draslík", why: "Skripta uvádějí draslík mezi látkami, které se mohou ztrácet močí." }
       - id: b1
         type: choice
         prompt: "Nedostatek kterého vitaminu je typický pro závislost na alkoholu?"
@@ -135,6 +151,7 @@ points:
       skript je 20 g ženy / 30 g muži; správně podle obou zdrojů je, že nejde o bezpečné množství.
     criteria: [10d, 7a]
     prereqs: [alk.charakteristika]
+    confusableWith: [dop.zdrava13-limity]
     source: { pages: [46, 47], anchor: "Podle WHO nelze stanovit množství alkoholu bez zdravotního rizika" }
     explanation: >-
       Tzv. tolerovatelný příjem se uvádí jako max. 20 g alkoholu denně pro ženy a max. 30 g pro

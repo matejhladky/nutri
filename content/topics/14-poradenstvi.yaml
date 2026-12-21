@@ -52,7 +52,7 @@ points:
     kind: concept
     tier: A
     criteria: [10a]
-    source: { pages: [147, 231], anchor: "Jde o obraz vlastního těla, který si vytváříme" }
+    source: { pages: [147, 230], anchor: "Jde o obraz vlastního těla, který si vytváříme" }
     explanation: >-
       Body image jsou myšlenky, pocity a celkové vnímání estetiky či sexuální přitažlivosti vlastního
       těla – obraz těla, který si sami vytváříme. Nemusí odpovídat skutečnosti: člověk se může cítit
@@ -188,7 +188,9 @@ points:
       Somatotypy jsou historický model postavy podle Sheldona (1940): ektomorf, mezomorf, endomorf.
       Člověk má obvykle jeden hlavní typ a částečně zasahuje do dalších dvou. Somatotyp je z velké
       části dědičný, ovlivňuje ho ale i pohyb a strava v dětství. Kritika: model spojuje postavu s
-      osobností a zjednodušuje (stereotypizuje); dnes slouží jen jako orientační pomůcka.
+      osobností a zjednodušuje (stereotypizuje). Konstituční psychologie, ze které vychází, se v
+      klinické praxi už nepoužívá; v poradenství se s ním ale jako s orientační pomůckou pro popis
+      postavy stále běžně pracuje.
     exercises:
       - id: ovlivnitelnost
         type: choice
@@ -212,6 +214,14 @@ points:
         type: reveal
         prompt: "Má člověk vždy jen jeden čistý somatotyp?"
         answer: "Ne. Obvykle má jeden hlavní typ a více či méně zasahuje i do zbylých dvou."
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o Sheldonově modelu somatotypů neplatí?"
+        options:
+          - { text: "Dnes se běžně používá v klinické praxi.", correct: true, why: "Neplatí: konstituční psychologie, ze které model vychází, se v klinické praxi už nepoužívá; v poradenství se s ním ale jako s orientační pomůckou pro popis postavy stále běžně pracuje." }
+          - { text: "Hodnotí tělesnou i psychickou stránku člověka.", why: "Platí: právě zjednodušené spojení postavy s osobností je hlavní výtka k modelu." }
+          - { text: "Somatotyp se z velké části dědí.", why: "Platí: ovlivňuje ho ale i pohyb a strava v dětství." }
+          - { text: "Člověk má obvykle jeden hlavní typ a zasahuje i do dalších.", why: "Platí: do zbývajících dvou typů přesahuje více či méně." }
 
   - id: por.somatotypy-znaky
     title: Znaky ektomorfa, mezomorfa a endomorfa
@@ -250,6 +260,14 @@ points:
           Ektomorf – vysoký, štíhlý, tenké kosti, málo tuku, těžko nabírá. Mezomorf – svalnatý,
           široká ramena, snadno nabírá svaly. Endomorf – mohutné kosti, sklon k tuku a nadváze,
           dobře buduje svaly.
+      - id: neplati
+        type: choice
+        prompt: "Který popis somatotypu je chybný?"
+        options:
+          - { text: "Ektomorf snadno nabírá svaly i hmotnost.", correct: true, why: "Neplatí: ektomorf nabírá svalovou hmotu i hmotnost těžko; svaly snadno nabírá mezomorf." }
+          - { text: "Endomorf dobře buduje svalovou hmotu.", why: "Platí: má sklon k tuku a nadváze, ale svaly buduje dobře." }
+          - { text: "Mezomorf má široká ramena a silné kosti.", why: "Platí: typický je i trup do tvaru trojúhelníku." }
+          - { text: "Ektomorf mívá úzká ramena a tenké kosti.", why: "Platí: bývá vyšší a štíhlý, s dlouhými končetinami a krkem." }
 
   - id: por.somatotypy-trenink
     title: Trénink podle somatotypu
@@ -309,6 +327,14 @@ points:
         answer: >-
           Hmotnost a výška; šířka lokte a kolene; obvod zatnuté paže a lýtka; 4 kožní řasy (triceps,
           pod lopatkou, nad kyčelní kostí, lýtko).
+      - id: metoda
+        type: choice
+        prompt: "Jak se podle skript určuje somatotyp?"
+        options:
+          - { text: "Výpočtem podle Heath-Cartera", correct: true, why: "Z 10 tělesných parametrů dosazených do rovnic." }
+          - { text: "Kaliperací podle Durnina", why: "Metoda Durnin odhaduje podíl tuku ze 4 kožních řas, somatotyp neurčuje." }
+          - { text: "Bioimpedanční analýzou", why: "Bioimpedance odhaduje složení těla (vodu, tuk, svaly), somatotyp neurčuje." }
+          - { text: "Indexem z hmotnosti a výšky", why: "Z hmotnosti a výšky se počítá BMI, které somatotyp neurčuje." }
 
   - id: por.skinny-fat
     title: Skinny fat postava
@@ -334,13 +360,13 @@ points:
           - { text: "Zvýšit příjem cukrů pro energii", why: "Strava s hodně cukry a tuky skinny fat podporuje." }
       - id: rizika
         type: choice
-        multiple: true
-        prompt: "Která rizika skripta uvádějí u skinny fat postavy?"
+        version: 2
+        prompt: "Který výrok o skinny fat postavě neplatí?"
         options:
-          - { text: "Vyšší riziko inzulinové rezistence", correct: true }
-          - { text: "Horší držení těla", correct: true }
-          - { text: "Menší podíl svalů", correct: true }
-          - { text: "Příliš vysoké BMI", why: "BMI bývá normální nebo nízké – proto je riziko skryté." }
+          - { text: "Pozná se podle vysokého BMI.", correct: true, why: "Neplatí: BMI bývá normální nebo nízké, proto je riziko skryté." }
+          - { text: "Zvyšuje riziko inzulinové rezistence.", why: "Platí: mezi riziky skripta uvádějí i zhoršený metabolismus a menší podíl svalů." }
+          - { text: "Bývá spojená s horším držením těla.", why: "Platí: skripta ho uvádějí mezi riziky skinny fat postavy." }
+          - { text: "Typicky se objevuje při sedavém životním stylu.", why: "Platí: spolu s nevyváženou stravou s hodně cukry a tuky." }
       - id: co-je
         type: reveal
         prompt: "Co je skinny fat postava, proč je riziková a co pomáhá?"
@@ -354,6 +380,7 @@ points:
     kind: fact
     tier: A
     criteria: [3a, 3b]
+    confusableWith: [por.tuk-normy, por.telesna-voda]
     source: { pages: [160], anchor: "pokud hovoříme o podílu kosterní svalové hmoty u průměrné dospělé populace" }
     explanation: >-
       Svalová hmota na bioimpedanci zahrnuje kosterní svaly, svalovinu orgánů (srdce, trávicí trakt)
@@ -373,6 +400,14 @@ points:
         type: reveal
         prompt: "Co všechno zahrnuje údaj „svalová hmota“ na bioimpedanční váze?"
         answer: "Kosterní svalstvo, svalovinu orgánů (např. srdce, trávicí trakt) a vodu obsaženou ve svalech."
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o svalové hmotě podle skript neplatí?"
+        options:
+          - { text: "Zdravý podíl kosterní svaloviny je u mužů 25–35 %.", correct: true, why: "Neplatí: 25–35 % je zdravé rozmezí pro ženy; u mužů je to 33–43 %." }
+          - { text: "Svalová hmota z bioimpedance zahrnuje i vodu ve svalech.", why: "Platí: zahrnuje kosterní svaly, svalovinu orgánů a vodu v nich." }
+          - { text: "Svaly jsou motorem energetického výdeje.", why: "Platí: čím víc svalů, tím vyšší spotřeba energie." }
+          - { text: "Údaje kolem 40–50 % zahrnují i svalovinu orgánů.", why: "Platí: jde o celkovou svalovou hmotu včetně orgánů a vody, ne jen o kosterní svaly." }
 
   - id: por.svaly-vek
     title: Úbytek svalů s věkem a dopad na výdej
@@ -406,6 +441,14 @@ points:
         type: reveal
         prompt: "Kolik kcal denně spotřebuje 1 kg svalů netrénovaného člověka (podle kap. 14 skript) a proč na tom záleží?"
         answer: "Asi 11–12 kcal (jinde se uvádí kolem 13 kcal). Úbytek svalů proto zpomaluje bazální metabolismus a snižuje energetickou potřebu."
+      - id: neplati
+        type: choice
+        prompt: "Které tvrzení o změnách svalové hmoty je chybné?"
+        options:
+          - { text: "Atrofie znamená nárůst svalové hmoty.", correct: true, why: "Neplatí: atrofie je úbytek svalové hmoty, nárůst se nazývá hypertrofie." }
+          - { text: "Po padesátce ubývá svalů rychleji než po třicítce.", why: "Platí: po třicítce v průměru 0,2 kg ročně, po padesátce až 0,4 kg." }
+          - { text: "Úbytek svalů zpomaluje bazální metabolismus.", why: "Platí: snižuje se tím i energetická potřeba." }
+          - { text: "Při příliš nízkém příjmu energie se hubne i ze svalů.", why: "Platí: skripta to uvádějí u nesprávné diety s nízkým příjmem." }
 
   - id: por.narust-svalu
     title: Tři faktory nárůstu svalové hmoty
@@ -461,6 +504,14 @@ points:
         answer: >-
           Tělem prochází slabý střídavý proud; voda vede, tuk klade odpor. Z naměřené odezvy (fázového
           úhlu) přístroj dopočítá celkovou vodu (TBW), % tuku, buněčnou hmotu (BCM) aj.
+      - id: neplati
+        type: choice
+        prompt: "Co o principu bioimpedance neplatí?"
+        options:
+          - { text: "Čím víc tuku v těle, tím menší odpor proti proudu.", correct: true, why: "Neplatí: tuk vede proud špatně (funguje jako izolant), takže s přibývajícím tukem odpor roste." }
+          - { text: "Měří se odezva těla na slabý střídavý proud.", why: "Platí: proud nízké intenzity prochází tělem přes elektrody." }
+          - { text: "Proud se do těla vede přes dvě a více elektrod.", why: "Platí: profesionální přístroje mívají elektrod víc." }
+          - { text: "Z naměřené odezvy se dopočítá i celková tělesná voda.", why: "Platí: regresní rovnice z ní odhadnou TBW, % tuku, BCM a další." }
 
   - id: por.bia-pristroje
     title: Profesionální vs. domácí bioimpedanční váhy
@@ -501,31 +552,39 @@ points:
       obecně s implantovaným elektronickým přístrojem – jde o citlivé skupiny a bezpečnost nelze
       ověřit studiemi. U dětí záleží na věku, výšce a typu
       váhy (např. od 5 let a 90 cm, jinde od 7 let a 100 cm). U kloubní náhrady mohou být výsledky
-      zkreslené – zeptej se předem. Tyto klienty jen klasicky zvážíš.
+      zkreslené – zeptej se předem. Tyto klienty jen klasicky zvážíš. U otoků či dehydratace se metoda
+      nepoužívá (ukázala by víc tuku).
     exercises:
       - id: komu
         type: choice
-        multiple: true
-        prompt: "U koho bioimpedanční měření podle skript nedoporučujeme?"
+        version: 2
+        prompt: "Komu se bioimpedanční měření nedoporučuje?"
         options:
-          - { text: "Těhotná žena", correct: true }
-          - { text: "Klient s kardiostimulátorem", correct: true }
-          - { text: "Klient s implantovaným defibrilátorem (ICD)", correct: true }
-          - { text: "Rekreační sportovec", why: "U sportovce jen zvolíš správný mód přístroje." }
-          - { text: "Klient s diabetem 2. typu", why: "Diabetes skripta jako důvod nevylučují." }
+          - { text: "Klientovi s kardiostimulátorem", correct: true, why: "I velmi malý proud pro něj může teoreticky představovat riziko; jen ho klasicky zvážíš. Totéž platí pro těhotné a pro lidi s ICD." }
+          - { text: "Klientovi s diabetem 2. typu", why: "Diabetes mezi důvody nepatří, měřit ho lze." }
+          - { text: "Klientovi s vysokým cholesterolem", why: "Porucha lipidů mezi důvody nepatří, měřit ho lze." }
+          - { text: "Rekreačnímu sportovci", why: "Měřit ho lze; atletický mód je až pro ty, kdo sportují aspoň 10 hodin týdně po dobu roku." }
       - id: tehotna
         type: reveal
         prompt: "Těhotná klientka chce změřit složení těla. Jak postupuješ?"
         answer: "Bioimpedanci neprovádím (citlivá skupina, bezpečnost nelze ověřit); klientku jen klasicky zvážím."
       - id: deti
         type: choice
-        version: 2
-        prompt: "Od kdy lze podle skript měřit bioimpedancí děti?"
+        version: 3
+        prompt: "Od jakého věku a výšky lze podle skript měřit dítě na některých bioimpedančních vahách?"
         options:
-          - { text: "Podle typu váhy, zhruba od 5–7 let a 90–100 cm", correct: true }
-          - { text: "U všech typů vah shodně od 3 let a 80 cm", why: "Limity se liší podle typu váhy a začínají až od 5 let a 90 cm." }
-          - { text: "Od 10 let věku, na výšce dítěte nezáleží", why: "Rozhoduje věk i výška a některé váhy měří už od 5 let." }
-          - { text: "Od 15 let a výšky 150 cm, dřív ne", why: "Tak vysoké limity skripta neuvádějí; některé váhy měří už od 5 let a 90 cm." }
+          - { text: "Od 5 let a 90 cm", correct: true, why: "Záleží na věku, výšce dítěte a typu váhy; jiné váhy uvádějí třeba 7 let a 100 cm." }
+          - { text: "Od 2 let a 80 cm", why: "Tak nízké limity skripta neuvádějí; nejníž je to 5 let a 90 cm." }
+          - { text: "Od 10 let a 130 cm", why: "Skripta uvádějí nižší limity: 5 let a 90 cm, jinde 7 let a 100 cm." }
+          - { text: "Od 15 let a 150 cm", why: "Skripta uvádějí nižší limity: 5 let a 90 cm, jinde 7 let a 100 cm." }
+      - id: lze
+        type: choice
+        prompt: "Koho z těchto klientů můžeš změřit bioimpedancí?"
+        options:
+          - { text: "Klientku s nadváhou", correct: true, why: "Nadváha měření nebrání." }
+          - { text: "Těhotnou klientku", why: "Těhotným se měření nedoporučuje: jsou citlivá skupina a bezpečnost nelze ověřit studiemi." }
+          - { text: "Klientku s výraznými otoky", why: "Nepoužívá se: u otoků i dehydratace by přístroj ukázal falešně vyšší podíl tuku." }
+          - { text: "Klienta s implantovaným defibrilátorem", why: "Nedoporučuje se: implantovaný defibrilátor (ICD) uvádějí skripta spolu s kardiostimulátorem." }
 
   - id: por.bia-zasady
     title: Zásady vážení a bioimpedančního měření
@@ -571,6 +630,14 @@ points:
           nepije, 8–12 hodin nepije alkohol a 2 hodiny necvičí. Neměla by přijít během menstruace.
           Bude stát naboso a ve spodním prádle nebo lehkém oblečení a před měřením chvíli odpočine.
           Kontrolní měření pak děláme ve stejnou denní dobu a za stejných podmínek.
+      - id: neplati
+        type: choice
+        prompt: "Který pokyn k bioimpedančnímu měření je chybný?"
+        options:
+          - { text: "Klient může stát na váze v tenkých ponožkách.", correct: true, why: "Neplatí: měří se vždy naboso, vadí i tenké ponožky nebo punčochy; zpocená chodidla klient otře." }
+          - { text: "Kontrolní měření se dělá ve stejnou denní dobu.", why: "Platí: nejlépe ráno a za stejných podmínek." }
+          - { text: "Paže jsou při měření mírně oddálené od trupu.", why: "Platí: končetiny se navzájem nemají dotýkat." }
+          - { text: "Před měřením má klient aspoň 5 minut odpočívat.", why: "Platí: a aspoň 2 hodiny předtím nemá sportovat." }
 
   - id: por.bia-hydratace
     title: Vliv hydratace a menstruace na bioimpedanci
@@ -645,7 +712,7 @@ points:
     tier: A
     status: course-disputed
     criteria: [3b]
-    confusableWith: [por.obvod-pasu, por.bmi]
+    confusableWith: [por.obvod-pasu, por.bmi, por.podkozni-visceralni]
     source: { pages: [152, 153], anchor: "hodnota WHR nad 0,90 u mužů a nad 0,85 u žen" }
     note: >-
       Skripta: kap. 14 (s. 152–153) uvádí podle WHO zvýšené riziko nad 0,90 u mužů a nad 0,85 u žen;
@@ -659,8 +726,8 @@ points:
     explanation: >-
       WHR = obvod pasu / obvod boků (cm). Pas měř v nejužším místě (pod posledním žebrem nebo asi
       2 cm nad pupkem), ne přes pupek; boky v nejširším místě pánve. Riziko podle WHO: nad 0,90 u
-      mužů, nad 0,85 u žen. Androidní typ (jablko, centrální) ukládá tuk na břiše – rizikovější
-      (viscerální tuk). Gynoidní typ (hruška) ukládá tuk na hýždích a stehnech.
+      mužů, nad 0,85 u žen. Androidní typ (jablko, centrální, vyšší WHR) ukládá tuk na břiše – rizikovější
+      (viscerální tuk). Gynoidní typ (hruška, periferní, nižší WHR) ukládá tuk na hýždích a stehnech.
     exercises:
       - id: vypocet
         type: numeric
@@ -692,6 +759,14 @@ points:
           - { text: "Androidní – víc podkožního tuku na břiše", why: "Riziko plyne z viscerálního tuku v břišní dutině, ne z podkožního." }
           - { text: "Gynoidní – víc tuku na hýždích a stehnech", why: "Gynoidní typ je méně rizikový, týká se spíš lymfatického systému." }
           - { text: "Oba stejně – rozhoduje jen celkové množství tuku", why: "Rozložení tuku riziko mění; androidní (centrální) typ je rizikovější." }
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o WHR neplatí?"
+        options:
+          - { text: "Hruškovitá postava má vysoké WHR.", correct: true, why: "Neplatí: hruškovitý (gynoidní) typ ukládá tuk na hýždích a stehnech, takže má poměr pasu a boků spíš nízký; vysoké WHR má jablkovitý (androidní) typ." }
+          - { text: "Pas se měří v nejužším místě, boky v nejširším.", why: "Platí: pas pod posledním žebrem nebo asi 2 cm nad pupkem, boky v nejširším místě pánve." }
+          - { text: "Podle WHO je hranice rizika u mužů vyšší než u žen.", why: "Platí: podle WHO nad 0,90 u mužů a nad 0,85 u žen." }
+          - { text: "Počítá se jako obvod pasu dělený obvodem boků.", why: "Platí: oba obvody se dosazují v centimetrech." }
 
   - id: por.obvod-pasu
     title: Obvod pasu a zdravotní riziko
@@ -700,7 +775,7 @@ points:
     status: course-disputed
     criteria: [3b]
     prereqs: [por.whr]
-    confusableWith: [por.whr]
+    confusableWith: [por.whr, por.bmi]
     source: { pages: [152], anchor: "Ideální místo je pod posledním žebrem, nebo cca 2 cm nad pupíkem" }
     note: >-
       Skripta (tab. 14.1, s. 152): ženy 81–85 cm zvýšené, nad 85 cm vysoké riziko; muži 90–102 cm
@@ -731,13 +806,21 @@ points:
           - { text: "Nad 90 cm", why: "Od 90 cm je riziko zvýšené." }
           - { text: "Nad 85 cm", why: "To je hranice vysokého rizika u žen podle skript (WHO uvádí 88 cm)." }
           - { text: "Nad 120 cm", why: "Vysoké riziko začíná už nad 102 cm." }
+      - id: vysoke
+        type: choice
+        prompt: "Kdo má podle tabulky ve skriptech vysoké zdravotní riziko?"
+        options:
+          - { text: "Žena s obvodem pasu 90 cm", correct: true, why: "U žen je riziko vysoké už nad 85 cm (WHO uvádí nad 88 cm)." }
+          - { text: "Muž s obvodem pasu 98 cm", why: "U muže je to riziko zvýšené; vysoké je až nad 102 cm." }
+          - { text: "Žena s obvodem pasu 78 cm", why: "U žen je do 80 cm riziko žádné." }
+          - { text: "Muž s obvodem pasu 88 cm", why: "U mužů je do 90 cm riziko žádné." }
 
   - id: por.bmi
     title: BMI – výpočet, kategorie a limity
     kind: procedure
     tier: A
     criteria: [3b]
-    confusableWith: [por.whr]
+    confusableWith: [por.whr, por.obvod-pasu]
     source: { pages: [153], anchor: "BMI nezohledňuje pohlaví a věk" }
     explanation: >-
       BMI = hmotnost (kg) / výška² (m). Kategorie (dospělí od 20 let, stejné pro muže i ženy):
@@ -773,6 +856,14 @@ points:
           - { text: "U sportovců se BMI počítá z obvodu pasu a boků.", why: "BMI se počítá vždy jen z hmotnosti a výšky." }
           - { text: "U svalnatých ukáže spíš falešnou podváhu.", why: "Svalnatí sportovci mívají BMI naopak vyšší – falešnou nadváhu." }
           - { text: "Pro sportovce platí jiné hranice BMI než pro ostatní.", why: "Hranice BMI jsou pro dospělé jednotné; problém je, že BMI nerozliší svaly a tuk." }
+      - id: neplati
+        type: choice
+        prompt: "Co o BMI neplatí?"
+        options:
+          - { text: "Ukáže, jak je tuk v těle rozložen.", correct: true, why: "Neplatí: BMI počítá jen s hmotností a výškou; rozložení tuku posoudíš z WHR nebo obvodu pasu." }
+          - { text: "Hranice kategorií jsou pro muže i ženy stejné.", why: "Platí: dřívější dělení podle pohlaví se už nepoužívá." }
+          - { text: "I při BMI v normě může mít klient hodně tuku.", why: "Platí: když má málo svalů, BMI to neodhalí." }
+          - { text: "Normální rozmezí je 18,5–24,9.", why: "Platí: od 25 je nadváha, od 30 obezita." }
 
   - id: por.easo-obezita
     title: Definice obezity podle EASO
@@ -825,7 +916,7 @@ points:
     tier: B
     criteria: [3b]
     prereqs: [por.bia-princip]
-    confusableWith: [por.svalova-hmota]
+    confusableWith: [por.svalova-hmota, por.telesna-voda, por.podkozni-visceralni]
     source: { pages: [158], anchor: "Orientační rozmezí pro běžnou populaci" }
     explanation: >-
       Orientačně (ACE) mají ženy 20–30 % tuku, muži 10–20 %; rozmezí se mění s věkem a trénovaností.
@@ -841,6 +932,14 @@ points:
           - { text: "10–20 %", why: "To je rozmezí pro muže." }
           - { text: "25–35 %", why: "To je zdravý podíl kosterní svaloviny u žen." }
           - { text: "Alespoň 50 %", why: "To je optimální podíl vody u žen." }
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o tělesném tuku podle skript neplatí?"
+        options:
+          - { text: "Muži mají orientačně 20–30 % tuku.", correct: true, why: "Neplatí: 20–30 % je orientační rozmezí pro ženy; u mužů je to 10–20 %." }
+          - { text: "Rozmezí se mění s věkem a trénovaností.", why: "Platí: uvedená čísla jsou orientační pro běžnou populaci." }
+          - { text: "Podkožní tuk slouží jako zásoba energie.", why: "Platí: je to hlavní způsob, jak tělo ukládá energii." }
+          - { text: "Podkožní tuk chrání svaly a kosti před nárazy.", why: "Platí: funguje jako polštář." }
       - id: ffm
         type: numeric
         formula: ffm
@@ -859,11 +958,11 @@ points:
     tier: B
     criteria: [3b]
     prereqs: [por.tuk-normy]
-    confusableWith: [por.whr]
+    confusableWith: [por.whr, por.tuk-normy]
     source: { pages: [158, 159], anchor: "Viscerální tuk nelze odstranit ani liposukcí" }
     explanation: >-
-      Podkožní tuk je pod kůží, viscerální v břišní dutině kolem orgánů. S věkem se tuk víc ukládá na
-      břiše, hlavně u žen v menopauze. Viscerální tuk nejde odstranit liposukcí, jen dietou a pohybem.
+      Podkožní tuk je pod kůží, viscerální v břišní dutině kolem orgánů. S věkem se víc tuku ukládá
+      v oblasti břicha, i viscerálně, hlavně u žen v menopauze. Viscerální tuk nejde odstranit liposukcí, jen dietou a pohybem.
       Rizika: inzulinová rezistence, metabolický syndrom, porucha lipidů, vysoký tlak, ateroskleróza,
       infarkt, mrtvice, ztučnění jater, některé nádory. Klinická hranice: VFA < 100 cm².
     exercises:
@@ -877,13 +976,13 @@ points:
           - { text: "Nelze ho snížit vůbec", why: "Dietou a pohybem ho snížit lze." }
       - id: rizika
         type: choice
-        multiple: true
-        prompt: "Která rizika skripta spojují s nadbytkem viscerálního tuku?"
+        version: 2
+        prompt: "Co o viscerálním tuku neplatí?"
         options:
-          - { text: "Inzulinová rezistence a metabolický syndrom", correct: true }
-          - { text: "Ztučnění jater", correct: true }
-          - { text: "Vysoký krevní tlak a ateroskleróza", correct: true }
-          - { text: "Problémy s lymfatickým systémem", why: "Ty skripta spojují s gynoidním (hruškovitým) ukládáním tuku." }
+          - { text: "Ukládá se pod kůží.", correct: true, why: "Neplatí: viscerální tuk je v břišní dutině kolem vnitřních orgánů; pod kůží je tuk podkožní." }
+          - { text: "Zvyšuje riziko inzulinové rezistence.", why: "Platí: i metabolického syndromu, poruchy lipidů, vysokého tlaku a aterosklerózy." }
+          - { text: "Souvisí se ztučněním jater.", why: "Platí: skripta uvádějí jaterní steatózu." }
+          - { text: "U žen v menopauze se ho ukládá víc.", why: "Platí: s věkem se tuk čím dál víc ukládá na břiše, hlavně u žen v menopauze." }
 
   - id: por.visceralni-skaly
     title: Hodnocení viscerálního tuku na různých přístrojích
@@ -912,6 +1011,7 @@ points:
     tier: B
     criteria: [3b]
     prereqs: [por.bia-princip]
+    confusableWith: [por.tuk-normy, por.svalova-hmota]
     source: { pages: [161, 162], anchor: "Optimální množství vody je pro ženy alespoň 50 %" }
     explanation: >-
       TBW = veškerá voda v těle. Intracelulární tekutina (v buňkách) tvoří asi 2/3 vody (asi 40 %
@@ -931,6 +1031,14 @@ points:
         type: reveal
         prompt: "Jak se dělí celková tělesná voda a v jakém poměru?"
         answer: "Intracelulární (v buňkách) asi 2/3, extracelulární (tkáňový mok, plazma, další tekutiny) asi 1/3."
+      - id: vetsina
+        type: choice
+        prompt: "Kde je v těle uložena většina vody?"
+        options:
+          - { text: "Uvnitř buněk", correct: true, why: "Intracelulární tekutina (ICT) tvoří asi dvě třetiny tělesné vody." }
+          - { text: "V krevní plazmě", why: "Plazma patří k extracelulární tekutině (ECT), která tvoří jen asi třetinu vody." }
+          - { text: "V tkáňovém moku", why: "Tkáňový mok je součástí extracelulární tekutiny, tedy asi třetiny vody." }
+          - { text: "V lymfě a mozkomíšním moku", why: "Patří k ostatním extracelulárním tekutinám; většina vody je v buňkách." }
 
   - id: por.kaliper
     title: Měření tuku kaliperem (metoda Durnin)

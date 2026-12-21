@@ -39,6 +39,14 @@ points:
           - { text: "Hemoglobin", why: "Hemoglobin je bílkovina červených krvinek, která váže kyslík." }
           - { text: "Inzulin", why: "Inzulin se na membránu jen váže přes receptor, její stavební složkou není." }
           - { text: "Mucin", why: "Mucin je hlen chránící sliznice (např. žaludku)." }
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o plazmatické membráně neplatí?"
+        options:
+          - { text: "Hydrofobní části fosfolipidů míří k vodě.", correct: true, why: "Neplatí: k vodě míří hydrofilní části, hydrofobní se k sobě obracejí dovnitř dvojvrstvy." }
+          - { text: "Její vlastnosti ovlivňuje cholesterol.", why: "Platí: cholesterol je důležitou součástí membrány." }
+          - { text: "Bílkoviny v ní zajišťují transport látek.", why: "Platí: membránové bílkoviny slouží i jako receptory a při imunitních reakcích." }
+          - { text: "Popisuje se modelem tekuté mozaiky.", why: "Platí: membrána má tekutý charakter a dynamický metabolismus." }
       - id: stavba
         type: reveal
         prompt: "Popiš stavbu plazmatické membrány: jakým modelem se popisuje a co ji tvoří?"
@@ -52,6 +60,7 @@ points:
     tier: B
     criteria: [2b]
     prereqs: [telo.membrana]
+    confusableWith: [telo.mitochondrie]
     source: { pages: [68, 69], anchor: "Ribozomy jsou malé buněčné organely důležité pro proteosyntézu" }
     explanation: >-
       Jádro: většina genetické informace (DNA v chromozomech). Ribozomy: proteosyntéza – tvorba
@@ -76,18 +85,28 @@ points:
           - { text: "Ribozomy", why: "Ribozomy bílkoviny tvoří." }
           - { text: "Mikrotubuly", why: "Mikrotubuly tvoří oporu a zajišťují vnitrobuněčný transport." }
           - { text: "Mitochondrie", why: "Mitochondrie je „buněčná elektrárna“." }
+      - id: neplati
+        type: choice
+        prompt: "Které tvrzení o buněčných organelách je chybné?"
+        options:
+          - { text: "Lyzozomy jsou místem tvorby bílkovin.", correct: true, why: "Neplatí: bílkoviny vznikají na ribozomech, lyzozomy látky v buňce rozkládají." }
+          - { text: "Jádro obsahuje většinu genetické informace.", why: "Platí: DNA je uložena v chromozomech v jádře." }
+          - { text: "Golgiho aparát se podílí na úpravě bílkovin.", why: "Platí: spolu s endoplazmatickým retikulem slouží ke vzniku, úpravě a rozkladu bílkovin." }
+          - { text: "Mikrotubuly a mikrofilamenta určují tvar buňky.", why: "Platí: tvoří oporu buňky a zajišťují vnitrobuněčný transport." }
 
   - id: telo.mitochondrie
     title: Mitochondrie – buněčná elektrárna
     kind: fact
     tier: A
     criteria: [2b, 2d]
-    source: { pages: [69, 84, 87], anchor: "Ne nadarmo se mitochondrie nazývá buněčnou elektrárnou" }
+    confusableWith: [telo.organely]
+    source: { pages: [68, 69, 84, 85, 87], anchor: "Ne nadarmo se mitochondrie nazývá buněčnou elektrárnou" }
     explanation: >-
       Mitochondrie je „buněčná elektrárna“. Má dvě membrány, vnitřní je zvrásněná, a tím má velký
       povrch. Probíhá v ní energetický metabolismus: vzniká ATP a oxid uhličitý, který vydechujeme.
       Patří sem Krebsův cyklus, dýchací řetězec a β-oxidace mastných kyselin – vše potřebuje kyslík.
-      Mitochondrie má také vlastní malou část genetické informace.
+      Kyselina mléčná v ní nevzniká: je produktem anaerobní glykolýzy, bez kyslíku a bez zapojení
+      mitochondrií. Mitochondrie má také vlastní malou část genetické informace.
     exercises:
       - id: produkty
         type: choice
@@ -97,6 +116,14 @@ points:
           - { text: "Kyselina mléčná a 2 ATP", why: "To je výsledek anaerobní glykolýzy – bez kyslíku a bez zapojení mitochondrií." }
           - { text: "Bílkoviny podle DNA", why: "Bílkoviny vznikají na ribozomech." }
           - { text: "Žlučové kyseliny", why: "Žlučové kyseliny vznikají v játrech z cholesterolu." }
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o mitochondrii neplatí?"
+        options:
+          - { text: "Vzniká v ní kyselina mléčná.", correct: true, why: "Neplatí: kyselina mléčná vzniká při anaerobní glykolýze, bez kyslíku a bez zapojení mitochondrií." }
+          - { text: "Obsahuje malou část genetické informace buňky.", why: "Platí: většina je v jádře, malá část v mitochondriích." }
+          - { text: "Její vnitřní membrána je zvrásněná.", why: "Platí: záhyby zvětšují její povrch." }
+          - { text: "Probíhá v ní β-oxidace mastných kyselin.", why: "Platí: stejně jako Krebsův cyklus a dýchací řetězec; všechny potřebují kyslík." }
       - id: drahy
         type: reveal
         prompt: "Čím je zvláštní vnitřní membrána mitochondrie a k čemu to je?"
@@ -112,9 +139,9 @@ points:
     explanation: >-
       Pasivní transport energii nepotřebuje. Typická je difuze: látka se přesouvá z místa s vyšší
       koncentrací do místa s nižší (např. kyslík z plic do krve). Osmóza je přestup vody přes
-      polopropustnou membránu ke koncentrovanějšímu roztoku; vzniká osmotický tlak. Aktivní transport
-      spotřebovává energii – přes transportní bílkoviny, nebo obalením látky kouskem membrány
-      (endocytóza, opačným směrem exocytóza).
+      polopropustnou membránu ke koncentrovanějšímu roztoku; vzniká osmotický tlak (důležitý např.
+      pro vstřebávání vody v ledvinách). Aktivní transport spotřebovává energii – přes transportní
+      bílkoviny, nebo obalením látky kouskem membrány (endocytóza, opačným směrem exocytóza).
     exercises:
       - id: osmoza
         type: choice
@@ -126,11 +153,13 @@ points:
           - { text: "Přenos látky přes membránu za spotřeby energie", why: "To je aktivní transport." }
       - id: bez-energie
         type: choice
-        prompt: "Který děj nevyžaduje energii?"
+        version: 2
+        prompt: "Co o buněčném transportu neplatí?"
         options:
-          - { text: "Difuze", correct: true }
-          - { text: "Endocytóza", why: "Endocytóza je aktivní transport – spotřebovává energii." }
-          - { text: "Exocytóza", why: "Exocytóza je aktivní transport – spotřebovává energii." }
+          - { text: "Difuze probíhá jen za spotřeby energie.", correct: true, why: "Neplatí: difuze je pasivní děj – probíhá samovolně, bez energie." }
+          - { text: "Endocytóza a exocytóza spotřebovávají energii.", why: "Platí: patří k aktivnímu transportu." }
+          - { text: "Kyslík se z plic do krve dostává difuzí.", why: "Platí: je to typický příklad pasivního transportu." }
+          - { text: "Osmotický tlak se uplatňuje při vstřebávání vody v ledvinách.", why: "Platí: skripta to uvádějí jako příklad významu osmózy." }
 
   - id: telo.dna-rna
     title: Centrální dogma – DNA, RNA, bílkovina
@@ -193,16 +222,6 @@ points:
       krvinky (přenos kyslíku hemoglobinem s železem), bílé krvinky (obrana) a krevní destičky.
       Červené krvinky potřebují železo, vitamin B9 a B12; opotřebované se vychytávají ve slezině.
     exercises:
-      - id: krvinky-ziviny
-        type: choice
-        multiple: true
-        prompt: "Co je podle skript potřebné pro správnou funkci červených krvinek? (vyber všechny)"
-        options:
-          - { text: "Železo", correct: true }
-          - { text: "Kyselina listová (B9)", correct: true }
-          - { text: "Vitamin B12", correct: true }
-          - { text: "Vitamin K", why: "Vitamin K souvisí se srážením krve." }
-          - { text: "Vitamin D", why: "Vitamin D souvisí se vstřebáváním vápníku a kostí." }
       - id: vznik
         type: choice
         prompt: "Kde vznikají krevní elementy?"
@@ -211,6 +230,23 @@ points:
           - { text: "Ve slezině", why: "Slezina opotřebované červené krvinky naopak vychytává." }
           - { text: "V játrech", why: "Játra tvoří většinu krevních bílkovin, ne krvinky." }
           - { text: "V lymfatických uzlinách", why: "Uzliny fungují jako filtr lymfy." }
+      - id: krvinky-ziviny
+        type: choice
+        version: 2
+        prompt: "Co podle skript není potřebné pro správnou funkci červených krvinek?"
+        options:
+          - { text: "Vitamin K", correct: true, why: "Vitamin K souvisí se srážením krve; červené krvinky potřebují železo, B9 a B12." }
+          - { text: "Železo", why: "Je potřebné: je součástí hemoglobinu, který váže kyslík." }
+          - { text: "Vitamin B9 (kyselina listová)", why: "Je potřebný: skripta ho uvádějí spolu s B12." }
+          - { text: "Vitamin B12", why: "Je potřebný: skripta ho uvádějí spolu s B9." }
+      - id: slezina
+        type: choice
+        prompt: "Kde se vychytávají opotřebované červené krvinky?"
+        options:
+          - { text: "Ve slezině", correct: true }
+          - { text: "V ledvinách", why: "Ledviny krev filtrují a tvoří moč; opotřebované krvinky vychytává slezina." }
+          - { text: "V lymfatických uzlinách", why: "Uzliny slouží jako biologický filtr lymfy, ne krve." }
+          - { text: "V brzlíku", why: "Brzlík je lymfatický orgán, krvinky ale nevychytává; to dělá slezina." }
 
   - id: telo.obeh
     title: Srdce, cévy a krevní tlak
@@ -234,11 +270,13 @@ points:
           - { text: "Výměna látek v kapilárách", why: "To je mikrocirkulace." }
       - id: tepny
         type: choice
+        version: 2
         prompt: "Které cévy vedou krev od srdce?"
         options:
           - { text: "Tepny", correct: true }
           - { text: "Žíly", why: "Žíly vedou krev zpět k srdci." }
           - { text: "Kapiláry", why: "Kapiláry jsou místem výměny látek mezi tepnami a žílami." }
+          - { text: "Lymfatické cévy", why: "Lymfatické cévy vedou lymfu, ne krev; ústí do žil." }
 
   - id: telo.lymfa
     title: Lymfatický systém
@@ -249,10 +287,10 @@ points:
     source: { pages: [72], anchor: "tuky z potravy se primárně vstřebávají do lymfatického systému" }
     explanation: >-
       Lymfatický (mízní) systém tvoří lymfatické cévy, uzliny a orgány (brzlík, slezina, kostní dřeň).
-      Vrací tekutinu z mezibuněčného prostoru zpět do krve a je součástí imunity; uzliny slouží jako
-      biologický filtr. Lymfa se podobá plazmě, má však méně bílkovin. Tuky z potravy se vstřebávají
-      primárně do lymfy – po tučném jídle je lymfa mléčně zakalená. Proudění lymfy podporuje pohyb
-      (svalová pumpa) a dýchání.
+      Vrací tekutinu z mezibuněčného prostoru zpět do krve: lymfatické cévy se sbíhají do hrudního
+      mízovodu, který ústí do žil. Je součástí imunity; uzliny slouží jako biologický filtr. Lymfa se
+      podobá plazmě, má však méně bílkovin. Tuky z potravy se vstřebávají primárně do lymfy – po tučném
+      jídle je lymfa mléčně zakalená. Proudění lymfy podporuje pohyb (svalová pumpa) a dýchání.
     exercises:
       - id: zakal
         type: choice
@@ -262,6 +300,14 @@ points:
           - { text: "Lymfa obsahuje víc bílkovin než plazma", why: "Lymfa má naopak bílkovin méně." }
           - { text: "Do lymfy odtéká žluč", why: "Žluč teče žlučovodem do dvanáctníku." }
           - { text: "V lymfě po jídle přibude bílých krvinek", why: "Zákal způsobují vstřebané tuky." }
+      - id: do-zil
+        type: choice
+        prompt: "Kam nakonec odtéká lymfa z lymfatických cév?"
+        options:
+          - { text: "Hrudním mízovodem do žil", correct: true }
+          - { text: "Vrátnicovou žílou do jater", why: "Tudy putují ze střeva do jater cukry a aminokyseliny, ne lymfa." }
+          - { text: "Do tepen, které ji rozvedou do tkání", why: "Lymfatické cévy se sbíhají do hrudního mízovodu a ten ústí do žil." }
+          - { text: "Do ledvin, které ji přefiltrují", why: "Lymfu filtrují mízní uzliny; do krve se vrací žilami." }
       - id: funkce
         type: reveal
         prompt: "Jaké dvě hlavní funkce má lymfatický systém?"
@@ -279,13 +325,6 @@ points:
       proti konkrétnímu patogenu. Antigen (nejčastěji bílkovina) vyvolá tvorbu protilátek, které se
       na něj navážou. Protilátky proti vlastním buňkám jsou podkladem autoimunitních onemocnění.
     exercises:
-      - id: nespecificka
-        type: choice
-        prompt: "Co patří k nespecifické (vrozené) imunitě?"
-        options:
-          - { text: "Kyselé pH v žaludku", correct: true }
-          - { text: "Protilátky proti konkrétnímu viru", why: "Protilátky jsou základem specifické imunity." }
-          - { text: "Vazba protilátky na antigen", why: "To je podstata specifické imunity." }
       - id: antigen
         type: choice
         prompt: "Co je antigen?"
@@ -294,6 +333,15 @@ points:
           - { text: "Bílkovina, kterou imunitní buňky míří na patogen", why: "To je protilátka." }
           - { text: "Bílá krvinka v lymfatické uzlině", why: "Antigen není buňka imunitního systému." }
           - { text: "Enzym ničící bakterie v žaludku", why: "Antigen je obvykle cizí bílkovina, která imunitní reakci vyvolá." }
+      - id: nespecificka
+        type: choice
+        version: 2
+        prompt: "Co nepatří k vrozené (nespecifické) imunitě?"
+        options:
+          - { text: "Tvorba protilátek", correct: true, why: "Protilátky míří na konkrétní patogen – jsou základem získané (specifické) imunity." }
+          - { text: "Kyselé pH v žaludku", why: "Patří: působí proti jakémukoli patogenu." }
+          - { text: "Kožní bariéra", why: "Patří: kůže chrání tělo bez ohledu na druh patogenu." }
+          - { text: "Výstelka dýchacích cest", why: "Patří: skripta ji řadí mezi nespecifické mechanismy." }
 
   - id: telo.travici-trubice
     title: Úseky trávicí trubice
@@ -315,6 +363,14 @@ points:
           - { text: "Žaludek", why: "Šťáva slinivky a žluč přitékají až za žaludek, do dvanáctníku." }
           - { text: "Lačník", why: "Lačník je střední úsek tenkého střeva." }
           - { text: "Kyčelník", why: "Kyčelník je koncový úsek tenkého střeva." }
+      - id: nepatri
+        type: choice
+        prompt: "Který úsek nepatří k tenkému střevu?"
+        options:
+          - { text: "Slepé střevo", correct: true, why: "Slepé střevo je první úsek tlustého střeva." }
+          - { text: "Dvanáctník", why: "Patří: je to počáteční úsek tenkého střeva." }
+          - { text: "Lačník", why: "Patří: navazuje na dvanáctník." }
+          - { text: "Kyčelník", why: "Patří: je to poslední úsek tenkého střeva." }
       - id: poradi
         type: reveal
         prompt: "Vyjmenuj popořadě úseky tenkého střeva."
@@ -357,6 +413,14 @@ points:
           - { text: "Slinné žlázy", why: "Tvoří slinnou amylázu (ptyalin)." }
           - { text: "Slinivka břišní", why: "Tvoří pankreatickou amylázu." }
           - { text: "Tenké střevo", why: "V kartáčovém lemu má disacharidázy (maltáza, sacharáza, laktáza)." }
+      - id: laktaza
+        type: choice
+        prompt: "Kde působí laktáza?"
+        options:
+          - { text: "V kartáčovém lemu tenkého střeva", correct: true }
+          - { text: "Ve šťávě slinivky ve dvanáctníku", why: "Slinivka tvoří amylázu, trypsin a lipázu; laktáza a další disacharidázy jsou ukotvené v kartáčovém lemu." }
+          - { text: "V žaludeční šťávě", why: "Žaludek enzymy na sacharidy netvoří; laktáza je ukotvená v kartáčovém lemu tenkého střeva." }
+          - { text: "Ve slinách v dutině ústní", why: "Sliny obsahují slinnou amylázu (ptyalin), která štěpí škrob." }
       - id: cesta
         type: reveal
         prompt: "Popiš cestu trávení škrobu od úst až po vstřebání."
@@ -397,14 +461,13 @@ points:
           - { text: "Chrání před nimi žaludeční sliznici", why: "Sliznici chrání vrstva mucinu." }
       - id: slinivka
         type: choice
-        multiple: true
-        prompt: "Které enzymy slinivky štěpí bílkoviny? (vyber všechny)"
+        version: 2
+        prompt: "Který enzym štěpící bílkoviny netvoří slinivka?"
         options:
-          - { text: "Trypsin", correct: true }
-          - { text: "Chymotrypsin", correct: true }
-          - { text: "Elastáza", correct: true }
-          - { text: "Amyláza", why: "Amyláza štěpí škrob." }
-          - { text: "Lipáza", why: "Lipáza štěpí tuky." }
+          - { text: "Pepsin", correct: true, why: "Pepsin tvoří žaludek a funguje jen za přítomnosti kyseliny chlorovodíkové." }
+          - { text: "Trypsin", why: "Tvoří ho slinivka; působí ve dvanáctníku." }
+          - { text: "Chymotrypsin", why: "Tvoří ho slinivka; působí ve dvanáctníku." }
+          - { text: "Elastázu", why: "Tvoří ji slinivka; působí ve dvanáctníku." }
 
   - id: telo.zluc
     title: Žluč a trávení tuků
@@ -447,39 +510,56 @@ points:
     title: Žaludek – co tvoří
     kind: fact
     tier: A
+    status: course-disputed
     criteria: [2b, 2a]
     prereqs: [telo.travici-trubice]
+    confusableWith: [telo.vstrebavani-mikroziviny]
     source: { pages: [74], anchor: "slouží k vazbě a následnému vstřebávání vitaminu B12 (tzv. vnitřní faktor)" }
+    note: >-
+      Skripta (s. 74): v žaludku dětí je chymosin, který usnadňuje trávení mléka. Současné poznatky:
+      člověk má pro chymosin jen nefunkční gen a funkční lidský chymosin se neprokázal; mléčné bílkoviny
+      v žaludku kojence štěpí pepsin. Chymosin (hlavní složka syřidla) tvoří mláďata přežvýkavců.
+      Ke zkoušce: ostatní fakta o žaludku platí podle obou výkladů; zeptá-li se test na chymosin,
+      odpověď skript zní „u dětí usnadňuje trávení mléka“.
     explanation: >-
       Žaludek je vakovitý svalový orgán. Nahoře ho od jícnu odděluje svěrač kardie, dole od
       dvanáctníku pylorus. Tvoří kyselinu chlorovodíkovou a pepsin (trávení bílkovin), malé množství
-      žaludeční lipázy a u dětí chymosin (trávení mléka). Enzymy na sacharidy netvoří. Sliznici chrání
-      vrstva hlenu (mucinu). Žaludek tvoří i vnitřní faktor nutný pro vstřebání vitaminu B12.
+      žaludeční lipázy a podle skript u dětí chymosin (trávení mléka). Enzymy na sacharidy netvoří.
+      Sliznici chrání vrstva hlenu (mucinu). Žaludek tvoří i vnitřní faktor nutný pro vstřebání
+      vitaminu B12.
     exercises:
       - id: b12
         type: choice
         prompt: "Kterou látku tvoří žaludek kvůli vstřebání vitaminu B12?"
         options:
           - { text: "Vnitřní faktor", correct: true }
-          - { text: "Chymosin", why: "Chymosin usnadňuje trávení mléka u dětí." }
+          - { text: "Chymosin", why: "Chymosin podle skript usnadňuje trávení mléka u dětí." }
           - { text: "Mucin", why: "Mucin chrání sliznici před kyselinou." }
           - { text: "Pepsin", why: "Pepsin štěpí bílkoviny." }
       - id: produkty
         type: choice
-        multiple: true
-        prompt: "Co tvoří žaludek? (vyber všechny)"
+        version: 2
+        prompt: "Co žaludek netvoří?"
         options:
-          - { text: "Kyselinu chlorovodíkovou", correct: true }
-          - { text: "Pepsin", correct: true }
-          - { text: "Vnitřní faktor", correct: true }
-          - { text: "Amylázu", why: "Žaludek enzymy na sacharidy netvoří." }
-          - { text: "Trypsin", why: "Trypsin tvoří slinivka." }
+          - { text: "Amylázu", correct: true, why: "Žaludek enzymy na sacharidy netvoří; amyláza je ve slinách a ve šťávě slinivky." }
+          - { text: "Lipázu", why: "Tvoří – žaludeční lipázu, i když jen v malém množství." }
+          - { text: "Pepsin", why: "Tvoří – pepsin štěpí bílkoviny." }
+          - { text: "Vnitřní faktor", why: "Tvoří – je nutný pro vstřebání vitaminu B12." }
+      - id: chymosin
+        type: choice
+        prompt: "Co podle skript platí o chymosinu?"
+        options:
+          - { text: "U dětí usnadňuje trávení mléka.", correct: true, why: "Skripta ho uvádějí v žaludku dětí (viz poznámka)." }
+          - { text: "Váže vitamin B12, aby se mohl vstřebat.", why: "To dělá vnitřní faktor, další látka ze žaludku." }
+          - { text: "Chrání žaludeční sliznici před kyselinou.", why: "Sliznici chrání vrstva hlenu (mucinu)." }
+          - { text: "Štěpí mléčný cukr (laktózu).", why: "Mléčný cukr štěpí laktáza v kartáčovém lemu tenkého střeva." }
       - id: prehled
         type: reveal
         prompt: "Co všechno tvoří žaludek a k čemu to slouží?"
         answer: >-
           HCl (denaturuje bílkoviny, umožní činnost pepsinu), pepsin (štěpí bílkoviny), trochu žaludeční
-          lipázy, u dětí chymosin (mléko), mucin (ochrana sliznice), vnitřní faktor (vstřebání B12).
+          lipázy, podle skript u dětí chymosin (mléko), mucin (ochrana sliznice), vnitřní faktor
+          (vstřebání B12).
           Enzymy na sacharidy netvoří.
 
   - id: telo.reflux
@@ -490,17 +570,27 @@ points:
     prereqs: [telo.zaludek]
     source: { pages: [74], anchor: "Tento jev je známý jako pálení žáhy, gastroezofageální reflux" }
     explanation: >-
-      Svěrače brání návratu tráveniny: kardie mezi jícnem a žaludkem, pylorus mezi žaludkem
-      a dvanáctníkem. Při poruše horního svěrače se kyselý obsah žaludku vrací do jícnu a dráždí ho –
-      pálení žáhy, gastroezofageální reflux.
+      Kardie odděluje jícen od žaludku, pylorus žaludek od dvanáctníku. Svěrače brání návratu
+      tráveniny zpět; pylorus ji navíc pustí do dvanáctníku, až když je zpracovaná. Při poruše kardie
+      (svěrače mezi jícnem a žaludkem) se kyselý obsah žaludku vrací do jícnu a dráždí ho – pálení
+      žáhy, gastroezofageální reflux.
     exercises:
       - id: sverac
         type: choice
-        prompt: "Porucha kterého svěrače vede k pálení žáhy (refluxu)?"
+        version: 2
+        prompt: "Který výrok o svěračích žaludku neplatí?"
         options:
-          - { text: "Kardie", correct: true }
-          - { text: "Pylorus", why: "Pylorus odděluje žaludek od dvanáctníku." }
-          - { text: "Svěrač konečníku", why: "Ten s refluxem do jícnu nesouvisí." }
+          - { text: "Pylorus odděluje žaludek od jícnu.", correct: true, why: "Neplatí: pylorus je na dolním konci žaludku a odděluje ho od dvanáctníku; od jícnu ho odděluje kardie." }
+          - { text: "Svěrače brání návratu tráveniny zpět.", why: "Platí: to je jejich hlavní význam." }
+          - { text: "Porucha svěrače mezi jícnem a žaludkem vede k pálení žáhy.", why: "Platí: kyselý obsah žaludku se vrací do jícnu (reflux)." }
+          - { text: "Při refluxu dráždí jícen kyselý obsah žaludku.", why: "Platí: projeví se pálením žáhy." }
+      - id: sverace
+        type: reveal
+        prompt: "Kde leží kardie a pylorus a co způsobí porucha kardie?"
+        answer: >-
+          Kardie odděluje jícen od žaludku a brání návratu tráveniny do jícnu; pylorus odděluje žaludek
+          od dvanáctníku a nepustí tráveninu dál, dokud není zpracovaná. Při poruše kardie se kyselý obsah
+          žaludku vrací do jícnu – pálení žáhy (gastroezofageální reflux).
 
   - id: telo.tenke-strevo
     title: Tenké střevo – hlavní místo trávení a vstřebávání
@@ -508,12 +598,14 @@ points:
     tier: A
     criteria: [2b, 2a]
     prereqs: [telo.travici-trubice]
+    confusableWith: [telo.tluste-strevo]
     source: { pages: [74], anchor: "Tenké střevo je hlavním místem, kde se makroživiny chemicky rozkládají" }
     explanation: >-
-      V tenkém střevě se makroživiny rozkládají na stavební bloky a vstřebávají se do oběhu spolu
-      s vitaminy a minerály. Sliznice je zvrásněná do klků s kartáčovým lemem, což mnohonásobně
-      zvětšuje vstřebávací plochu. V kartáčovém lemu jsou ukotveny enzymy: disacharidázy (maltáza,
-      sacharáza, laktáza, trehaláza), peptidázy a nukleázy. Nutná je i šťáva slinivky a žluč.
+      Tenké střevo začíná dvanáctníkem. Makroživiny se v něm rozkládají na stavební bloky a vstřebávají
+      se do oběhu spolu s vitaminy a minerály. Sliznice je zvrásněná do klků s kartáčovým lemem, což
+      mnohonásobně zvětšuje vstřebávací plochu. V kartáčovém lemu jsou ukotveny enzymy: disacharidázy
+      (maltáza, sacharáza, laktáza, trehaláza), peptidázy a nukleázy. Amylázu, trypsin a lipázu střevo
+      netvoří: přitékají do dvanáctníku ve šťávě slinivky. Nutná je i žluč.
     exercises:
       - id: plocha
         type: choice
@@ -531,6 +623,14 @@ points:
           - { text: "V žaludku", why: "V žaludku se vstřebává např. alkohol, ne hlavní podíl živin." }
           - { text: "V tlustém střevě", why: "V tlustém střevě se vstřebává hlavně voda." }
           - { text: "V dutině ústní", why: "V ústech se vstřebávají jen některé léky a toxické látky." }
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o tenkém střevě neplatí?"
+        options:
+          - { text: "Jeho buňky tvoří amylázu, trypsin a lipázu.", correct: true, why: "Neplatí: tyto enzymy tvoří slinivka a do střeva jen přitékají. Střevo má v kartáčovém lemu disacharidázy, peptidázy a nukleázy." }
+          - { text: "Jeho počátečním úsekem je dvanáctník.", why: "Platí: pak následuje lačník a kyčelník." }
+          - { text: "Vstřebávají se v něm i vitaminy a minerální látky.", why: "Platí: nejen stavební bloky makroživin." }
+          - { text: "Makroživiny se v něm rozkládají na stavební bloky.", why: "Platí: je hlavním místem jejich chemického rozkladu." }
       - id: lem
         type: reveal
         prompt: "Čím je sliznice tenkého střeva přizpůsobená vstřebávání a které enzymy jsou v kartáčovém lemu?"
@@ -544,6 +644,7 @@ points:
     tier: B
     criteria: [2b, 2a]
     prereqs: [telo.travici-trubice]
+    confusableWith: [telo.tenke-strevo]
     source: { pages: [75], anchor: "V tlustém střevě již neprobíhají vlastní trávicí procesy" }
     explanation: >-
       V tlustém střevě už trávení neprobíhá. Vstřebává se voda, obsah se zahušťuje a vzniká stolice.
@@ -562,11 +663,13 @@ points:
           - { text: "Rozptylování tuků žlučí", why: "Žluč působí v tenkém střevě." }
       - id: vitaminy
         type: choice
-        prompt: "Co platí o vitaminech tvořených bakteriemi tlustého střeva?"
+        version: 2
+        prompt: "Co platí o bakteriích tlustého střeva a vitaminech?"
         options:
           - { text: "Tvoří K a B12, ale potřebu nepokryjí", correct: true }
           - { text: "Pokryjí celou potřebu vitaminů K a B12", why: "Produkce bakterií nedosahuje potřebného množství." }
           - { text: "Tvoří hlavně vitaminy C a D pro celé tělo", why: "Skripta uvádějí B1, B2, K a B12." }
+          - { text: "Vitaminy netvoří, jen zpracovávají vlákninu", why: "Bakterie zpracovávají rozpustnou vlákninu, ale tvoří i vitaminy B1, B2, K a B12 – jen ne v potřebném množství." }
 
   - id: telo.zlucove-kameny
     title: Žlučové kameny
@@ -590,16 +693,6 @@ points:
       současných doporučení zvyšuje riziko také rychlé hubnutí; prevencí je zdravá hmotnost
       a pozvolná redukce.
     exercises:
-      - id: rizika
-        type: choice
-        multiple: true
-        prompt: "Které rizikové faktory žlučových kamenů skripta uvádějí? (vyber všechny)"
-        options:
-          - { text: "Obezita", correct: true }
-          - { text: "Ženské pohlaví", correct: true }
-          - { text: "Nedostatečný pitný režim", correct: true }
-          - { text: "Mužské pohlaví", why: "Rizikovější je ženské pohlaví." }
-          - { text: "Vysoký příjem vlákniny", why: "Vlákninu skripta jako riziko neuvádějí; rizikem je spíš zácpa." }
       - id: rychle-hubnuti
         type: choice
         prompt: "Klientka s nadváhou chce zhubnout co nejrychleji velmi nízkoenergetickou dietou. Co je z pohledu žlučových kamenů správné?"
@@ -608,6 +701,15 @@ points:
           - { text: "Rychlé hubnutí riziko kamenů snižuje, protože ubývá tuku", why: "Prudká redukce (velmi nízkoenergetické diety) riziko naopak zvyšuje." }
           - { text: "Na riziko kamenů má vliv jen pitný režim, ne tempo hubnutí", why: "Podle NIDDK je rychlé hubnutí jedním z hlavních rizik." }
           - { text: "Tempo hubnutí je jedno, rozhoduje jen ženské pohlaví", why: "Pohlaví ovlivnit nelze, tempo hubnutí ano – a riziko ovlivňuje." }
+      - id: rizika
+        type: choice
+        version: 2
+        prompt: "Co podle skript nepatří mezi rizikové faktory žlučových kamenů?"
+        options:
+          - { text: "Vysoký příjem vlákniny", correct: true, why: "Vlákninu skripta jako riziko neuvádějí; rizikem je podle nich naopak zácpa." }
+          - { text: "Obezita", why: "Patří: podle skript i podle současných poznatků." }
+          - { text: "Ženské pohlaví", why: "Patří: podle skript i podle současných poznatků." }
+          - { text: "Nedostatečný pitný režim", why: "Patří: pitný režim je podle skript důležitou prevencí (současné zdroje ho mezi riziky neuvádějí – viz poznámka)." }
 
   - id: telo.vstrebavani
     title: Kam se vstřebávají živiny
@@ -633,14 +735,13 @@ points:
           - { text: "Do ledvin k filtraci", why: "Krev ze střeva míří vrátnicovou žílou do jater." }
       - id: lymfa
         type: choice
-        multiple: true
-        prompt: "Co se vstřebává primárně do lymfy? (vyber všechny)"
+        version: 2
+        prompt: "Který výrok o vstřebávání živin neplatí?"
         options:
-          - { text: "Tuky", correct: true }
-          - { text: "Vitaminy A, D, E, K", correct: true, why: "Vstřebávají se společně s tuky." }
-          - { text: "Glukóza", why: "Jednoduché cukry jdou do krve." }
-          - { text: "Aminokyseliny", why: "Aminokyseliny jdou do krve." }
-          - { text: "Vitamin C", why: "Vitaminy rozpustné ve vodě vstřebávají transportéry do krve." }
+          - { text: "Aminokyseliny se vstřebávají hlavně do lymfy.", correct: true, why: "Neplatí: aminokyseliny jdou do krve a vrátnicovou žílou do jater; do lymfy se vstřebávají tuky." }
+          - { text: "Glukóza jde vrátnicovou žílou nejprve do jater.", why: "Platí: do dalších tkání se dostane až potom." }
+          - { text: "Tuky se vstřebávají primárně do lymfy.", why: "Platí: proto je lymfa po tučném jídle mléčně zakalená." }
+          - { text: "Vitaminy A, D, E, K se vstřebávají spolu s tuky.", why: "Platí: při velmi nízkém příjmu tuku se jich proto vstřebá méně." }
       - id: cesty
         type: reveal
         prompt: "Kam se vstřebávají jednotlivé živiny a kudy putují dál?"
@@ -662,6 +763,7 @@ points:
     tier: B
     criteria: [2a, 1e]
     prereqs: [telo.vstrebavani, telo.zaludek]
+    confusableWith: [telo.zaludek]
     source: { pages: [75], anchor: "Vitamin B12 se vstřebává v komplexu s vnitřním faktorem" }
     explanation: >-
       Vitamin B12 se vstřebává navázaný na vnitřní faktor ze žaludku, v koncovém úseku tenkého střeva.
@@ -692,6 +794,7 @@ points:
     kind: comparison
     tier: A
     criteria: [2a, 2c]
+    confusableWith: [telo.langerhans]
     source: { pages: [74, 78], anchor: "Slinivka břišní má dvě základní funkce" }
     explanation: >-
       Žlázy s vnější sekrecí (exokrinní) vylučují produkty vývodem do dutiny nebo na povrch – např.
@@ -718,6 +821,14 @@ points:
           - { text: "Slinné žlázy", why: "Sliny odcházejí vývodem do úst – vnější sekrece." }
           - { text: "Mízní (lymfatické) uzliny", why: "Uzliny slouží jako biologický filtr lymfy a součást imunity; hormony do krve neuvolňují." }
           - { text: "Žlučník", why: "Žlučník žluč jen skladuje a vylévá ji vývodem do dvanáctníku; hormony netvoří." }
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o žlázách s vnitřní a vnější sekrecí neplatí?"
+        options:
+          - { text: "Slinivka vylučuje inzulin vývodem do dvanáctníku.", correct: true, why: "Neplatí: inzulin a glukagon jdou přímo do krve (vnitřní sekrece); vývodem do dvanáctníku teče trávicí šťáva." }
+          - { text: "Žlázy s vnitřní sekrecí uvolňují hormony do krve.", why: "Platí: krev je roznáší k cílovým tkáním." }
+          - { text: "Slinné žlázy jsou žlázy s vnější sekrecí.", why: "Platí: sliny odcházejí vývodem do úst." }
+          - { text: "Slinivka je žláza smíšená.", why: "Platí: má část exokrinní (trávicí enzymy) i endokrinní (hormony)." }
       - id: rozdil
         type: reveal
         prompt: "Čím se liší žláza s vnitřní a s vnější sekrecí? Uveď příklad smíšené žlázy."
@@ -728,7 +839,7 @@ points:
     kind: concept
     tier: A
     criteria: [2a]
-    source: { pages: [76], anchor: "Mezi základní principy homeostázy tak patří udržení stabilního pH" }
+    source: { pages: [76, 71, 73], anchor: "Mezi základní principy homeostázy tak patří udržení stabilního pH" }
     explanation: >-
       Homeostáza je stálost vnitřního prostředí. Tělo udržuje stabilní pH, koncentraci iontů, objem
       cirkulujících tekutin a osmotický tlak. Podílí se na tom hlavně krev, játra, ledviny, plíce
@@ -742,6 +853,14 @@ points:
           - { text: "Rovnováha příjmu a výdeje energie", why: "To je energetická bilance." }
           - { text: "Stálá tělesná hmotnost", why: "Homeostáza se týká vnitřního prostředí (pH, ionty, tekutiny)." }
           - { text: "Rovnováha anabolismu a katabolismu", why: "To je metabolický obrat." }
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o homeostáze neplatí?"
+        options:
+          - { text: "Udržují ji pouze ledviny.", correct: true, why: "Neplatí: podílejí se na ní hlavně krev, játra, ledviny, plíce a kost." }
+          - { text: "Tělo při ní udržuje stabilní pH a koncentraci iontů.", why: "Platí: patří to k jejím základním principům." }
+          - { text: "Patří k ní stálý objem cirkulujících tekutin.", why: "Platí: stejně jako stálý osmotický tlak." }
+          - { text: "Jedním z jejích mechanismů je srážení krve.", why: "Platí: homeostatickým mechanismem je i imunitní systém." }
       - id: parametry
         type: reveal
         prompt: "Které veličiny tělo v rámci homeostázy udržuje stabilní a které orgány se na tom hlavně podílejí?"
@@ -762,37 +881,41 @@ points:
       osteoporóze; „zásaditá dieta“ kvůli kostem podložená není. Ke zkoušce: tvrzení skript o kosti
       se zde netestuje; vliv stravy na pH moči a role ledvin a plic platí podle obou výkladů.
     explanation: >-
-      Při metabolismu vzniká mnoho vodíkových iontů (kyselá nálož). Ledviny je odstraňují kyselou močí,
-      plíce vydýchávají oxid uhličitý (kyselinotvorný plyn) a kost funguje jako nárazník (skripta
-      dodávají „za cenu ztráty minerálu“ – viz poznámka). Strava bohatá na živočišné bílkoviny moč
-      okyseluje, převaha rostlinné stravy pH moči zvyšuje.
+      Při metabolismu vzniká mnoho vodíkových iontů (kyselá nálož). Hlavní roli v jejich odstraňování
+      mají ledviny, které tvoří kyselou moč, a plíce, které vydýchávají oxid uhličitý (kyselinotvorný
+      plyn). Kost funguje jako nárazník (skripta dodávají „za cenu ztráty minerálu“ – viz poznámka).
+      Strava bohatá na živočišné bílkoviny moč okyseluje, převaha rostlinné stravy pH moči zvyšuje.
     exercises:
-      - id: rostlinna
-        type: choice
-        prompt: "Jak ovlivňuje pH moči strava s převahou rostlinných potravin?"
-        options:
-          - { text: "pH moči zvyšuje", correct: true }
-          - { text: "pH moči snižuje", why: "Kyselejší moč způsobuje vyšší příjem živočišných bílkovin." }
-          - { text: "pH moči neovlivňuje", why: "Složení stravy pH moči ovlivňuje." }
       - id: plice
         type: choice
-        prompt: "Čím se na acidobazické rovnováze podílejí plíce?"
+        version: 2
+        prompt: "Které orgány mají hlavní roli v udržování acidobazické rovnováhy?"
         options:
-          - { text: "Vydýcháváním oxidu uhličitého", correct: true }
-          - { text: "Vylučováním kyselé moči", why: "To je role ledvin." }
-          - { text: "Uvolňováním minerálů", why: "To je nárazníková role kosti." }
+          - { text: "Ledviny a plíce", correct: true }
+          - { text: "Játra a žlučník", why: "Kyselou nálož z těla odstraňují hlavně ledviny (kyselá moč) a plíce (oxid uhličitý)." }
+          - { text: "Žaludek a slinivka", why: "Jejich šťávy slouží trávení; kyselou nálož z těla odstraňují ledviny a plíce." }
+          - { text: "Srdce a cévy", why: "Oběh krev jen rozvádí; kyselou nálož odstraňují ledviny a plíce." }
+      - id: rostlinna
+        type: choice
+        version: 2
+        prompt: "Které tvrzení o acidobazické rovnováze není pravdivé?"
+        options:
+          - { text: "Převaha rostlinné stravy moč okyseluje.", correct: true, why: "Neplatí: převaha rostlinné stravy pH moči zvyšuje; kyselejší moč má ten, kdo jí hodně živočišných bílkovin." }
+          - { text: "Ledviny odstraňují vodíkové ionty kyselou močí.", why: "Platí: mají v tom klíčovou roli." }
+          - { text: "Plíce vydýchávají kyselinotvorný oxid uhličitý.", why: "Platí: tak se plíce na rovnováze podílejí." }
+          - { text: "Vyšší příjem živočišných bílkovin moč okyseluje.", why: "Platí: vzniká víc vodíkových iontů." }
 
   - id: telo.jatra-detox
     title: Játra a detoxikace
     kind: fact
     tier: B
     criteria: [2a]
-    source: { pages: [77], anchor: "detoxikační reakce probíhají neustále" }
+    source: { pages: [77, 74], anchor: "detoxikační reakce probíhají neustále" }
     explanation: >-
       Játra jsou centrem metabolismu: probíhají v nich klíčové dráhy sacharidů, tuků i bílkovin, tvoří
-      většinu krevních bílkovin a metabolizují cholesterol, žlučové kyseliny a vitaminy. Detoxikace
-      stojí na speciálních enzymech, které pracují nepřetržitě, a odstraňuje toxické látky, léčiva
-      i hormony.
+      většinu krevních bílkovin i žluč a metabolizují cholesterol, žlučové kyseliny a vitaminy.
+      Detoxikace stojí na speciálních enzymech, které pracují nepřetržitě, a odstraňuje toxické látky,
+      léčiva i hormony.
     exercises:
       - id: zaklad
         type: choice
@@ -802,13 +925,22 @@ points:
           - { text: "Na filtraci krve v glomerulech", why: "Glomerulární filtrace probíhá v ledvinách." }
           - { text: "Na vydýchávání oxidu uhličitého", why: "To je role plic." }
           - { text: "Na nárazníkové funkci kostí", why: "Kost se podílí na acidobazické rovnováze." }
+      - id: neni-funkce
+        type: choice
+        prompt: "Co není funkcí jater?"
+        options:
+          - { text: "Tvorba inzulinu", correct: true, why: "Inzulin tvoří β-buňky Langerhansových ostrůvků slinivky." }
+          - { text: "Tvorba žluči", why: "Je: žluč vzniká v játrech, žlučník ji jen skladuje." }
+          - { text: "Tvorba většiny krevních bílkovin", why: "Je: skripta ji uvádějí mezi hlavními úlohami jater." }
+          - { text: "Odstraňování léčiv a hormonů", why: "Je: patří k detoxikační funkci jater." }
 
   - id: telo.ledviny
     title: Ledviny a vylučování
     kind: fact
     tier: B
     criteria: [2a]
-    source: { pages: [75], anchor: "Základní stavební a funkční jednotkou ledviny je nefron" }
+    confusableWith: [telo.nadledviny]
+    source: { pages: [75, 176], anchor: "Základní stavební a funkční jednotkou ledviny je nefron" }
     explanation: >-
       Hlavním vylučovacím orgánem jsou ledviny (v širším smyslu vylučují i plíce, kůže, játra a trávicí
       trakt). Stavební jednotkou je nefron: glomerulus (filtrační tělísko) a kanálky (tubuly), kde se
@@ -816,23 +948,32 @@ points:
       močovina, kreatinin a kyselina močová. Ledviny tvoří i erytropoetin (krvetvorba) a probíhá v nich
       metabolismus vitaminu D.
     exercises:
-      - id: moc
-        type: choice
-        multiple: true
-        prompt: "Které produkty metabolismu se vylučují močí? (vyber všechny)"
-        options:
-          - { text: "Močovina", correct: true }
-          - { text: "Kreatinin", correct: true }
-          - { text: "Kyselina močová", correct: true }
-          - { text: "Glukóza", why: "Zdravé ledviny glukózu zpětně vstřebají." }
-          - { text: "Žlučové kyseliny", why: "Žlučové kyseliny odcházejí žlučí do střeva." }
       - id: nefron
         type: choice
+        version: 2
         prompt: "Jak se nazývá základní stavební a funkční jednotka ledviny?"
         options:
           - { text: "Nefron", correct: true }
           - { text: "Glomerulus", why: "Glomerulus je jen filtrační část nefronu." }
+          - { text: "Kanálek (tubulus)", why: "Kanálky jsou spolu s glomerulem jen částí nefronu." }
           - { text: "Neuron", why: "Neuron je nervová buňka." }
+      - id: moc
+        type: choice
+        version: 2
+        prompt: "Co se u zdravého člověka močí nevylučuje?"
+        options:
+          - { text: "Glukóza", correct: true, why: "Zdravé ledviny glukózu z filtrátu zpětně vstřebají." }
+          - { text: "Močovina", why: "Vylučuje se: patří k hlavním odpadním produktům metabolismu v moči." }
+          - { text: "Kreatinin", why: "Vylučuje se: je to odpadní produkt metabolismu." }
+          - { text: "Kyselina močová", why: "Vylučuje se: je to odpadní produkt metabolismu." }
+      - id: hormon
+        type: choice
+        prompt: "Který hormon se tvoří v ledvinách?"
+        options:
+          - { text: "Erytropoetin", correct: true, why: "Ovlivňuje krvetvorbu." }
+          - { text: "Aldosteron", why: "Aldosteron tvoří kůra nadledvin, které na ledvinách jen leží." }
+          - { text: "Antidiuretický hormon", why: "Ten se tvoří v mozku; v ledvinách působí – snižuje objem moči." }
+          - { text: "Inzulin", why: "Inzulin tvoří β-buňky slinivky." }
 
   - id: telo.voda
     title: Voda v těle a její bilance
@@ -844,7 +985,7 @@ points:
       Voda tvoří průměrně 60 % hmotnosti těla (u žen 50–55 %, se stářím klesá): 40 % uvnitř buněk, 20 % mimo buňky (15 % mezi buňkami,
       5 % v krevním oběhu). Denně orientačně přijmeme asi 3 l vody: 1,6 l v nápojích, 1 l ve stravě
       a 0,4 l vzniká při metabolismu (metabolická voda). Nejvíc vody ztrácíme močí (asi 1,4 l), dále
-      kůží, potem, dechem a stolicí.
+      potem, kůží, dechem a stolicí.
     exercises:
       - id: procento
         type: choice
@@ -862,6 +1003,14 @@ points:
           - { text: "Voda přijatá ve stravě (asi 1 l denně)", why: "To je voda z potravy." }
           - { text: "Voda uvnitř buněk", why: "To je intracelulární voda." }
           - { text: "Voda vydechovaná plícemi", why: "To je jedna ze ztrát vody." }
+      - id: ztraty
+        type: choice
+        prompt: "Kudy tělo za běžných podmínek ztrácí nejvíce vody?"
+        options:
+          - { text: "Močí", correct: true, why: "Orientačně asi 1,4 l denně." }
+          - { text: "Potem", why: "Pocením odchází orientačně asi 0,65 l; při sportu, práci nebo v horku i víc." }
+          - { text: "Dechem", why: "Vydechováním odchází orientačně asi 0,32 l." }
+          - { text: "Stolicí", why: "Stolicí odchází jen asi 0,1 l." }
 
   - id: telo.adh-aldosteron
     title: Hormonální řízení vody, sodík a draslík
@@ -886,11 +1035,13 @@ points:
           - { text: "Melatonin", why: "Melatonin řídí spánek a bdění." }
       - id: draslik
         type: choice
-        prompt: "Který iont je hlavním iontem uvnitř buněk?"
+        version: 2
+        prompt: "Kde převládá sodný a kde draselný iont?"
         options:
-          - { text: "Draselný", correct: true }
-          - { text: "Sodný", why: "Sodný iont převládá v krevní plazmě." }
-          - { text: "Vápenatý", why: "Vápník je uložen hlavně v kosti." }
+          - { text: "Sodný v krevní plazmě, draselný v buňkách", correct: true }
+          - { text: "Draselný v krevní plazmě, sodný v buňkách", why: "Je to obráceně." }
+          - { text: "Oba převládají uvnitř buněk", why: "Sodný iont je hlavním iontem krevní plazmy." }
+          - { text: "Oba převládají v krevní plazmě", why: "Draselný iont je hlavním iontem uvnitř buněk." }
 
   - id: telo.svaly-pojivo
     title: Typy svalů a pojivo
@@ -905,13 +1056,6 @@ points:
       vitamin C) a elastinu (pružnost). Typy pojiva: vazivo (šlachy, vazy), chrupavka (klouby) a kost
       (mineralizovaná vápníkem).
     exercises:
-      - id: vule
-        type: choice
-        prompt: "Který sval je ovladatelný vůlí?"
-        options:
-          - { text: "Kosterní", correct: true }
-          - { text: "Srdeční", why: "Srdeční svalovina není vůlí ovladatelná." }
-          - { text: "Hladký", why: "Hladký sval vnitřních orgánů není vůlí ovladatelný." }
       - id: kolagen
         type: choice
         prompt: "Který vitamin je nezbytný pro tvorbu kolagenu?"
@@ -920,6 +1064,15 @@ points:
           - { text: "Vitamin D", why: "Vitamin D souvisí se vstřebáváním vápníku." }
           - { text: "Vitamin K", why: "Vitamin K souvisí se srážením krve." }
           - { text: "Vitamin B12", why: "B12 je potřebný pro červené krvinky." }
+      - id: vule
+        type: choice
+        version: 2
+        prompt: "Které tvrzení o svalech není pravdivé?"
+        options:
+          - { text: "Hladký sval je ovladatelný vůlí.", correct: true, why: "Neplatí: hladký sval vnitřních orgánů vůlí přímo ovladatelný není; vůlí ovládáme kosterní sval." }
+          - { text: "Kosterní sval je příčně pruhovaný.", why: "Platí: a je ovladatelný vůlí." }
+          - { text: "Srdeční svalovina má vysoké energetické nároky.", why: "Platí: a vůlí ovladatelná není." }
+          - { text: "Hladký sval tvoří svalovinu vnitřních orgánů.", why: "Platí: vůlí ovladatelný ale není." }
 
   - id: telo.hypotalamus-hypofyza
     title: Hypotalamus a hypofýza
@@ -936,25 +1089,31 @@ points:
     exercises:
       - id: acth
         type: choice
-        prompt: "Na kterou žlázu působí ACTH?"
+        version: 2
+        prompt: "Na co působí ACTH?"
         options:
-          - { text: "Nadledviny", correct: true }
-          - { text: "Štítná žláza", why: "Štítnou žlázu řídí TSH." }
-          - { text: "Pohlavní žlázy", why: "Pohlavní žlázy řídí FSH a LH." }
+          - { text: "Na nadledviny", correct: true }
+          - { text: "Na štítnou žlázu", why: "Štítnou žlázu řídí TSH." }
+          - { text: "Na pohlavní žlázy", why: "Pohlavní žlázy řídí FSH a LH." }
+          - { text: "Na kosti a svaly", why: "Na kosti a svaly působí STH (růstový hormon)." }
       - id: zpetna-vazba
         type: choice
+        version: 2
         prompt: "Co je negativní zpětná vazba v endokrinním systému?"
         options:
           - { text: "Vyšší hladina hormonu v krvi sníží jeho tvorbu", correct: true }
           - { text: "Vyšší hladina hormonu jeho tvorbu dál zvyšuje", why: "To by byla kladná zpětná vazba." }
+          - { text: "Nižší hladina hormonu jeho tvorbu dál snižuje", why: "Tak by hormon postupně vymizel; zpětná vazba jeho hladinu naopak udržuje." }
           - { text: "Hormon působí jen na buňku, která ho vytvořila", why: "To je autokrinní komunikace." }
       - id: hlad
         type: choice
-        prompt: "Která část mozku řídí příjem potravy a žízeň?"
+        version: 2
+        prompt: "Co v těle řídí příjem potravy a žízeň?"
         options:
           - { text: "Hypotalamus", correct: true }
           - { text: "Hypofýza", why: "Hypofýza tvoří řídicí hormony pro další žlázy." }
           - { text: "Šišinka", why: "Šišinka tvoří melatonin." }
+          - { text: "Příštítná tělíska", why: "Příštítná tělíska regulují metabolismus vápníku." }
 
   - id: telo.stitna-zlaza
     title: Štítná žláza – T3 a T4
@@ -962,19 +1121,13 @@ points:
     tier: B
     criteria: [2a, 2d]
     prereqs: [telo.hypotalamus-hypofyza]
+    confusableWith: [telo.pristitna-telisky]
     source: { pages: [79, 60], anchor: "hormony štítné žlázy zvyšují využití kyslíku tkáněmi" }
     explanation: >-
       Štítnou žlázu řídí TSH z hypofýzy; ten ji aktivuje k tvorbě hormonů T3 (trijodtyronin) a T4
       (tyroxin). Jejich nezbytnou součástí je jód. Hormony štítné žlázy zvyšují využití kyslíku tkáněmi,
       a tím bazální metabolismus a tvorbu tepla; ovlivňují také vývoj a růst.
     exercises:
-      - id: bmr
-        type: choice
-        prompt: "Jak působí hormony štítné žlázy na bazální metabolismus?"
-        options:
-          - { text: "Zvyšují ho", correct: true }
-          - { text: "Snižují ho", why: "Zvyšují využití kyslíku tkáněmi, a tím metabolismus." }
-          - { text: "Neovlivňují ho, působí jen na růst", why: "Působí na růst i na bazální metabolismus." }
       - id: tsh
         type: choice
         prompt: "Který hormon hypofýzy řídí štítnou žlázu?"
@@ -983,6 +1136,15 @@ points:
           - { text: "ACTH", why: "ACTH řídí nadledviny." }
           - { text: "STH", why: "STH (růstový hormon) působí na kosti a svaly." }
           - { text: "LH", why: "LH řídí pohlavní žlázy." }
+      - id: bmr
+        type: choice
+        version: 2
+        prompt: "Co o hormonech štítné žlázy neplatí?"
+        options:
+          - { text: "Snižují bazální metabolismus.", correct: true, why: "Neplatí: zvyšují využití kyslíku tkáněmi, a tím bazální metabolismus i tvorbu tepla." }
+          - { text: "Jejich nezbytnou součástí je jód.", why: "Platí: jód obsahuje T3 i T4." }
+          - { text: "Jejich tvorbu řídí TSH z hypofýzy.", why: "Platí: TSH štítnou žlázu aktivuje." }
+          - { text: "Ovlivňují vývoj a růst organismu.", why: "Platí: kromě metabolismu a tvorby tepla." }
 
   - id: telo.pristitna-telisky
     title: Příštítná tělíska a vápník
@@ -990,6 +1152,7 @@ points:
     tier: B
     status: course-disputed
     criteria: [2a, 1f]
+    confusableWith: [telo.stitna-zlaza]
     source: { pages: [78, 79], anchor: "Mají důležité postavení v regulaci metabolizmu vápníku" }
     note: >-
       Skripta (s. 79): příštítná tělíska tvoří parathormon a kalcitonin. Současné poznatky
@@ -1021,6 +1184,7 @@ points:
     tier: B
     criteria: [2a, 2d]
     prereqs: [telo.hypotalamus-hypofyza]
+    confusableWith: [telo.ledviny]
     source: { pages: [79], anchor: "Dřeň nadledvin je místem vzniku tzv. katecholaminů" }
     explanation: >-
       Kůra nadledvin tvoří steroidní hormony: mineralokortikoidy (aldosteron – sodík a draslík),
@@ -1045,6 +1209,14 @@ points:
           - { text: "Ukládají glukózu do glykogenu a tvoří tuky", why: "To je účinek inzulinu." }
           - { text: "Řídí hospodaření se sodíkem a draslíkem", why: "To dělá aldosteron (mineralokortikoid)." }
           - { text: "Řídí spánek a bdění", why: "To dělá melatonin." }
+      - id: aldosteron
+        type: choice
+        prompt: "Kde se tvoří aldosteron?"
+        options:
+          - { text: "V kůře nadledvin", correct: true }
+          - { text: "V dřeni nadledvin", why: "Dřeň tvoří adrenalin a noradrenalin." }
+          - { text: "V ledvinách", why: "Nadledviny na ledvinách jen leží; ledviny tvoří např. erytropoetin." }
+          - { text: "V hypofýze", why: "Hypofýza tvoří ACTH, který řídí nadledviny." }
 
   - id: telo.langerhans
     title: Langerhansovy ostrůvky – inzulin a glukagon
@@ -1052,6 +1224,7 @@ points:
     tier: B
     criteria: [2c, 2d]
     prereqs: [telo.zlazy-exo-endo]
+    confusableWith: [telo.zlazy-exo-endo]
     source: { pages: [80, 69], anchor: "Inzulin je typický anabolický hormon" }
     explanation: >-
       Endokrinní část slinivky tvoří Langerhansovy ostrůvky: β-buňky tvoří inzulin, α-buňky glukagon.
@@ -1061,18 +1234,22 @@ points:
     exercises:
       - id: beta
         type: choice
-        prompt: "Které buňky slinivky tvoří inzulin?"
+        version: 2
+        prompt: "Které buňky tvoří inzulin?"
         options:
           - { text: "β-buňky Langerhansových ostrůvků", correct: true }
           - { text: "α-buňky Langerhansových ostrůvků", why: "α-buňky tvoří glukagon." }
           - { text: "Buňky exokrinní části slinivky", why: "Exokrinní část tvoří trávicí enzymy." }
+          - { text: "Buňky kůry nadledvin", why: "Kůra nadledvin tvoří steroidní hormony (kortizol, aldosteron)." }
       - id: alfa
         type: choice
-        prompt: "Které buňky tvoří glukagon?"
+        version: 2
+        prompt: "Co produkují α-buňky Langerhansových ostrůvků?"
         options:
-          - { text: "α-buňky Langerhansových ostrůvků", correct: true }
-          - { text: "β-buňky Langerhansových ostrůvků", why: "β-buňky tvoří inzulin." }
-          - { text: "Buňky kůry nadledvin", why: "Kůra nadledvin tvoří steroidní hormony (kortizol, aldosteron)." }
+          - { text: "Glukagon", correct: true }
+          - { text: "Inzulin", why: "Inzulin tvoří β-buňky." }
+          - { text: "Trávicí enzymy", why: "Trávicí enzymy tvoří exokrinní část slinivky." }
+          - { text: "Adrenalin", why: "Adrenalin tvoří dřeň nadledvin." }
 
   - id: telo.gastrin
     title: Gastrin
@@ -1110,6 +1287,14 @@ points:
           - { text: "Ve slinivce břišní", why: "Slinivka tvoří trávicí enzymy, inzulin a glukagon – gastrin ne." }
           - { text: "V tukové tkáni", why: "Tuková tkáň tvoří leptin." }
           - { text: "V Langerhansových ostrůvcích", why: "Ty tvoří inzulin a glukagon." }
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o gastrinu neplatí?"
+        options:
+          - { text: "Tlumí tvorbu žaludeční kyseliny.", correct: true, why: "Neplatí: gastrin tvorbu kyseliny chlorovodíkové zvyšuje; tlumí ji naopak sekretin." }
+          - { text: "Tvoří ho buňky žaludeční sliznice.", why: "Platí: v žaludku vzniká i ghrelin, ten ale vyvolává hlad." }
+          - { text: "Uvolňuje se po jídle při roztažení žaludku.", why: "Platí: podnětem jsou i bílkoviny v potravě." }
+          - { text: "Podporuje pohyby žaludku.", why: "Platí: kromě tvorby kyseliny chlorovodíkové." }
       - id: souhrn
         type: reveal
         prompt: "Gastrin: kde vzniká, co spouští jeho uvolnění a jak působí?"
@@ -1150,6 +1335,14 @@ points:
           - { text: "Žlučník se stáhne a vypudí žluč do dvanáctníku", why: "To je účinek cholecystokininu." }
           - { text: "Žaludek začne tvořit víc kyseliny chlorovodíkové", why: "To dělá gastrin; sekretin ji naopak tlumí." }
           - { text: "Vznikne pocit hladu", why: "To dělá ghrelin." }
+      - id: kde
+        type: choice
+        prompt: "Kde se tvoří sekretin?"
+        options:
+          - { text: "Ve dvanáctníku", correct: true, why: "Tvoří ho sliznice dvanáctníku, když do něj přijde kyselá trávenina." }
+          - { text: "Ve slinivce břišní", why: "Na slinivku sekretin působí, tvoří ho ale sliznice dvanáctníku." }
+          - { text: "V žaludku", why: "V žaludku vzniká gastrin a ghrelin." }
+          - { text: "V játrech", why: "Játra tvoří žluč, ne sekretin." }
       - id: proc
         type: reveal
         prompt: "Proč je sekretin důležitý pro činnost enzymů slinivky?"
@@ -1164,7 +1357,7 @@ points:
     status: supplementary
     criteria: [2c]
     prereqs: [telo.zluc]
-    confusableWith: [telo.sekretin]
+    confusableWith: [telo.sekretin, telo.gastrin]
     source: { pages: [74], anchor: "Spolu s trávicí šťávou ze slinivky přitéká do tenkého střeva žlučovodem žluč" }
     note: >-
       Cholecystokinin skripta nezmiňují (popisují jen přítok žluči a šťávy slinivky do dvanáctníku,
@@ -1194,6 +1387,14 @@ points:
           - { text: "Kyselá trávenina ve dvanáctníku", why: "To je podnět pro sekretin." }
           - { text: "Lačnění", why: "Při lačnění stoupá ghrelin." }
           - { text: "Vzestup glykémie", why: "Na vzestup glykémie reaguje inzulin." }
+      - id: neplati
+        type: choice
+        prompt: "Které tvrzení o cholecystokininu je chybné?"
+        options:
+          - { text: "Tvoří se ve žlučníku.", correct: true, why: "Neplatí: tvoří ho sliznice dvanáctníku; na žlučník působí – vyvolá jeho stah." }
+          - { text: "Vyvolá stah žlučníku.", why: "Platí: odtud název – chole = žluč, cysto = měchýř." }
+          - { text: "Podporuje vylučování enzymů slinivky.", why: "Platí: lipázy, trypsinu i amylázy." }
+          - { text: "Zpomaluje vyprazdňování žaludku.", why: "Platí: a přispívá k pocitu sytosti." }
       - id: rozdil
         type: reveal
         prompt: "Čím se liší sekretin a cholecystokinin (podnět a účinek)?"
@@ -1237,6 +1438,14 @@ points:
           - { text: "V žaludku", why: "V žaludku se tvoří ghrelin a gastrin." }
           - { text: "Ve dvanáctníku", why: "Ve dvanáctníku vznikají sekretin a CCK." }
           - { text: "V hypofýze", why: "Hypofýza tvoří TSH, ACTH, STH, LH a FSH." }
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o ghrelinu a leptinu neplatí?"
+        options:
+          - { text: "Leptin stoupá při lačnění a vyvolává hlad.", correct: true, why: "Neplatí: to platí o ghrelinu. Leptin z tukové tkáně hlad dlouhodobě tlumí." }
+          - { text: "Ghrelin tvoří hlavně žaludek.", why: "Platí: hladina ghrelinu stoupá před jídlem a po jídle klesá." }
+          - { text: "Leptin tvoří tuková tkáň úměrně zásobám tuku.", why: "Platí: čím víc tuku, tím víc leptinu." }
+          - { text: "Při obezitě bývá leptinu v krvi hodně.", why: "Platí: mozek na něj ale špatně reaguje (leptinová rezistence)." }
       - id: srovnani
         type: reveal
         prompt: "Porovnej ghrelin a leptin: kde vznikají, kdy jich přibývá a jak působí na hlad?"

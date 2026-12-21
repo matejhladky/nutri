@@ -20,8 +20,9 @@ points:
     explanation: >-
       Metabolismus je soubor všech chemických dějů v těle. Anabolismus (skladné děje) vytváří
       z jednodušších látek složitější a energii spotřebovává – např. proteosyntéza, glykogeneze,
-      lipogeneze. Katabolismus (rozkladné děje) štěpí složité molekuly na jednodušší a energii
-      uvolňuje – např. glykolýza, lipolýza, proteolýza. Při vyrovnané energetické bilanci jsou oba děje v rovnováze (metabolický obrat).
+      glukoneogeneze, lipogeneze. Katabolismus (rozkladné děje) štěpí složité molekuly na jednodušší
+      a energii uvolňuje – např. glykolýza, glykogenolýza, lipolýza, β-oxidace, proteolýza. Při
+      vyrovnané energetické bilanci jsou oba děje v rovnováze (metabolický obrat).
     exercises:
       - id: anabolismus
         type: choice
@@ -32,15 +33,14 @@ points:
           - { text: "Jde o skladné děje, které energii uvolňují", why: "Tvorba složitějších molekul energii vyžaduje." }
           - { text: "Jde o rozkladné děje, které energii spotřebovávají", why: "Rozkladné děje energii uvolňují; anabolismus je skladný." }
       - id: katabolicke
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které děje jsou katabolické? (vyber všechny)"
+        prompt: "Který z těchto dějů není katabolický?"
         options:
-          - { text: "Lipolýza", correct: true }
-          - { text: "Glykogenolýza", correct: true }
-          - { text: "Proteolýza", correct: true }
-          - { text: "Lipogeneze", why: "Tvorba tuků je anabolický děj." }
-          - { text: "Proteosyntéza", why: "Tvorba bílkovin je anabolický děj." }
+          - { text: "Glukoneogeneze", correct: true, why: "Je to novotvorba glukózy – skladný (anabolický) děj, energii spotřebovává." }
+          - { text: "β-oxidace", why: "Rozklad mastných kyselin na acetylkoenzym A je katabolický děj." }
+          - { text: "Glykogenolýza", why: "Rozklad glykogenu je katabolický děj." }
+          - { text: "Proteolýza", why: "Rozklad bílkovin na aminokyseliny je katabolický děj." }
       - id: rozdil
         type: reveal
         prompt: "Čím se liší anabolismus a katabolismus? Ke každému uveď dva příklady."
@@ -83,6 +83,14 @@ points:
         answer: >-
           Energie z živin se převádí do ATP; buňka ji využije rozkladem ATP na ADP a fosfát a z ADP pak
           z makroživin ATP znovu vytvoří – nejvíc za přítomnosti kyslíku.
+      - id: neplati
+        type: choice
+        prompt: "Které tvrzení o ATP neplatí?"
+        options:
+          - { text: "Vzniká jen za přítomnosti kyslíku", correct: true, why: "Bez kyslíku ATP vzniká také, jen výrazně méně (anaerobně z glukózy)." }
+          - { text: "Při využití se rozkládá na ADP a fosfát", why: "Platí – tak buňka jeho energii využije." }
+          - { text: "Je univerzálním energetickým platidlem buňky", why: "Platí – buňka jím „platí“ své energetické potřeby." }
+          - { text: "Z ADP ho buňka umí znovu vytvořit", why: "Platí – z energie makroživin, a tím se kruh uzavírá." }
 
   - id: met.enzymy
     title: Enzymy a kofaktory
@@ -106,12 +114,14 @@ points:
           - { text: "Lipidy", why: "Enzymy jsou bílkoviny." }
           - { text: "Vitaminy", why: "Vitaminy bývají kofaktory enzymů, enzym sám je bílkovina." }
       - id: vitaminy
+        version: 2
         type: choice
         prompt: "Proč jsou vitaminy důležité pro činnost enzymů?"
         options:
           - { text: "Fungují jako kofaktory enzymů", correct: true }
           - { text: "Jsou substrátem, který enzym přemění", why: "Substrát je látka, kterou enzym mění; vitamin mu pomáhá jako kofaktor." }
           - { text: "Dodávají enzymům energii jako ATP", why: "Energetickým platidlem je ATP." }
+          - { text: "Jsou stavebními kameny enzymů", why: "Enzymy jsou bílkoviny poskládané z aminokyselin; vitamin je pomocná malá molekula." }
       - id: substrat
         type: choice
         prompt: "Jak se nazývá látka, kterou enzym naváže do aktivního místa a přemění?"
@@ -120,6 +130,14 @@ points:
           - { text: "Produkt", why: "Produkt je výsledek reakce." }
           - { text: "Kofaktor", why: "Kofaktor je pomocná malá molekula (např. vitamin)." }
           - { text: "Inhibitor", why: "Inhibitor aktivitu enzymu tlumí." }
+      - id: neplati
+        type: choice
+        prompt: "Které tvrzení o enzymech neplatí?"
+        options:
+          - { text: "Jejich aktivita je pevně daná", correct: true, why: "Enzymy lze aktivovat i inhibovat (potlačit) – tak tělo řídí metabolismus." }
+          - { text: "Urychlují chemické reakce v těle", why: "Platí – jejich funkce je katalytická." }
+          - { text: "Díky nim reakce probíhají při tělesné teplotě", why: "Platí – reakce v těle běží za mírných podmínek (teplota, tlak)." }
+          - { text: "Často potřebují kofaktor, například vitamin", why: "Platí – proto jsou vitaminy nezbytné." }
 
   - id: met.mitochondrialni-drahy
     title: Acetylkoenzym A, Krebsův cyklus a dýchací řetězec
@@ -127,6 +145,7 @@ points:
     tier: A
     criteria: [2d]
     prereqs: [met.atp, telo.mitochondrie]
+    confusableWith: [met.glykolyza]
     source: { pages: [84, 85], anchor: "Acetylkoenzym A se nazývá centrální molekulou metabolizmu" }
     explanation: >-
       Sacharidy, tuky i bílkoviny se pro zisk energie nejprve přemění na acetylkoenzym A – „centrální
@@ -154,6 +173,14 @@ points:
         type: reveal
         prompt: "Popiš cestu energie z makroživin až k ATP."
         answer: "Makroživiny → acetylkoenzym A → Krebsův cyklus (CO2 + meziprodukty) → dýchací řetězec (s kyslíkem) → ATP a voda."
+      - id: krebs
+        type: choice
+        prompt: "Co vzniká v Krebsově cyklu?"
+        options:
+          - { text: "Oxid uhličitý, který vydechujeme", correct: true, why: "Vedle něj vznikají meziprodukty, které pokračují do dýchacího řetězce." }
+          - { text: "Voda z kyslíku a většina ATP", why: "To je dýchací řetězec, který na Krebsův cyklus navazuje." }
+          - { text: "Acetylkoenzym A z mastných kyselin", why: "Ten do Krebsova cyklu naopak vstupuje; z mastných kyselin vzniká β-oxidací." }
+          - { text: "Kyselina mléčná z pyruvátu", why: "Ta vzniká bez kyslíku při anaerobní glykolýze." }
 
   - id: met.kyslik-pohyb
     title: Kyslík, spalování tuků a pohyb
@@ -177,19 +204,22 @@ points:
     exercises:
       - id: paleni
         type: choice
-        version: 2
+        version: 3
         prompt: "Čím skripta vysvětlují pálení svalů při velmi intenzivní zátěži bez dostatku kyslíku?"
         options:
-          - { text: "Sval čerpá energii jen z glukózy a tvoří kyselinu mléčnou", correct: true }
+          - { text: "Sval využívá jen glukózu a tvoří kyselinu mléčnou", correct: true }
           - { text: "Sval spaluje mastné kyseliny a tvoří z nich ketolátky", why: "Mastné kyseliny vyžadují kyslík; ketolátky tvoří játra." }
           - { text: "Sval rozkládá své bílkoviny a hromadí se v něm amoniak", why: "Skripta pálení přičítají kyselině mléčné z anaerobního štěpení glukózy." }
+          - { text: "Ve svalu se hromadí oxid uhličitý z Krebsova cyklu", why: "Skripta pálení přičítají kyselině mléčné; bez kyslíku sval využije jen glukózu a ATP vzniká málo." }
       - id: redukce
+        version: 2
         type: choice
         prompt: "Jakou kombinaci pohybu doporučují skripta pro redukci tuku?"
         options:
           - { text: "Silovou i aerobní aktivitu", correct: true }
           - { text: "Pouze aerobní aktivitu", why: "Silový trénink navíc chrání svaly a zvyšuje výdej." }
           - { text: "Pouze silový trénink", why: "Tuky se spalují za dostatku kyslíku, proto i aerobní aktivita." }
+          - { text: "Hlavně krátkou zátěž bez dostatku kyslíku", why: "Bez kyslíku sval využije jen glukózu; tuky se spalují jen při dostatku kyslíku." }
 
   - id: met.vegetativni-nervy
     title: Sympatikus vs. parasympatikus
@@ -204,12 +234,14 @@ points:
       trávení a odpočinek.
     exercises:
       - id: traveni
+        version: 2
         type: choice
-        prompt: "Který systém podporuje trávení?"
+        prompt: "Co platí o parasympatiku?"
         options:
-          - { text: "Parasympatikus", correct: true }
-          - { text: "Sympatikus", why: "Sympatikus mobilizuje tělo ve stresu." }
-          - { text: "Dřeň nadledvin", why: "Tvoří adrenalin – stresová reakce." }
+          - { text: "Podporuje trávení a odpočinek", correct: true }
+          - { text: "Mobilizuje tělo ve stresu", why: "To dělá sympatikus – reakce „útok nebo útěk“." }
+          - { text: "Zvyšuje v krvi hladinu adrenalinu", why: "Hladinu adrenalinu zvyšuje sympatikus." }
+          - { text: "Lze ho ovládat vůlí", why: "Vegetativní nervy, tedy i parasympatikus, vůlí ovládat nejde." }
       - id: stres
         type: reveal
         prompt: "Čím se liší působení sympatiku a parasympatiku?"
@@ -230,26 +262,26 @@ points:
       bazální metabolismus.
     exercises:
       - id: proteosynteza
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které hormony podporují proteosyntézu? (vyber všechny)"
+        prompt: "Který hormon nepodporuje proteosyntézu?"
         options:
-          - { text: "Inzulin", correct: true }
-          - { text: "Testosteron", correct: true }
-          - { text: "Růstový hormon", correct: true }
-          - { text: "Glukagon", why: "Glukagon mobilizuje zásoby." }
-          - { text: "Adrenalin", why: "Adrenalin mobilizuje zásoby ve stresu." }
+          - { text: "Glukagon", correct: true, why: "Glukagon mobilizuje zásoby – rozklad glykogenu a tuků, glukoneogeneze." }
+          - { text: "Inzulin", why: "Inzulin je typický anabolický hormon – podporuje i tvorbu bílkovin." }
+          - { text: "Testosteron", why: "Testosteron podporuje růst svalové a kostní hmoty." }
+          - { text: "Růstový hormon", why: "Patří mezi typické hormony, které proteosyntézu podporují." }
 
   - id: met.sach-drahy
     title: Dráhy metabolismu sacharidů – názvosloví
     kind: comparison
     tier: A
     criteria: [2f, 2d]
-    source: { pages: [85], anchor: "Glykogeneze (novotvorba glykogenu)" }
+    source: { pages: [85, 86, 87], anchor: "Glykogeneze (novotvorba glykogenu)" }
     explanation: >-
       Geneze = novotvorba, lýza = rozklad. Glykogeneze: tvorba glykogenu z glukózy (po jídle,
-      inzulin). Glykogenolýza: rozklad glykogenu na glukózu. Glykolýza: rozklad glukózy.
-      Glukoneogeneze: tvorba glukózy z necukerných látek.
+      inzulin). Glykogenolýza: rozklad glykogenu na glukózu (při lačnění, glukagon). Glykolýza:
+      rozklad glukózy. Glukoneogeneze: tvorba glukózy z necukerných látek (při lačnění a hladovění,
+      glukagon).
     exercises:
       - id: glukoneogeneze
         type: choice
@@ -273,6 +305,14 @@ points:
           - { text: "Glykogeneze", why: "Glykogeneze glykogen naopak tvoří (po jídle)." }
           - { text: "Lipogeneze", why: "Lipogeneze je tvorba tuků." }
           - { text: "β-oxidace", why: "β-oxidace je rozklad mastných kyselin." }
+      - id: po-jidle
+        type: choice
+        prompt: "Který děj typicky probíhá po jídle pod vlivem inzulinu?"
+        options:
+          - { text: "Glykogeneze", correct: true, why: "Po jídle se glukóza pod vlivem inzulinu ukládá do glykogenu." }
+          - { text: "Glykogenolýza", why: "Rozklad glykogenu probíhá při lačnění, spouští ho glukagon." }
+          - { text: "Glukoneogeneze", why: "Novotvorba glukózy probíhá při lačnění a hladovění, podporuje ji glukagon." }
+          - { text: "Lipolýza", why: "Rozklad tuků probíhá při lačnění, kalorické restrikci a pohybu." }
 
   - id: met.glykolyza
     title: Aerobní vs. anaerobní glykolýza
@@ -281,6 +321,7 @@ points:
     status: course-disputed
     criteria: [2f, 2d]
     prereqs: [met.sach-drahy]
+    confusableWith: [met.glukoneogeneze, met.mitochondrialni-drahy]
     source: { pages: [85], anchor: "v přítomnosti kyslíku získáme až 36 molekul ATP, bez kyslíku pouze 2" }
     note: >-
       Skripta (s. 85): aerobně „až 36 ATP“, anaerobně 2; jako produkt aerobní glykolýzy uvádějí
@@ -307,6 +348,14 @@ points:
         type: reveal
         prompt: "Porovnej aerobní a anaerobní glykolýzu: produkt a energetický zisk."
         answer: "Aerobní: pyruvát → acetylkoenzym A (Krebsův cyklus), podle skript až 36 ATP (novější odhady 30–32). Anaerobní: pyruvát → kyselina mléčná (laktát), 2 ATP."
+      - id: aerobni
+        type: choice
+        prompt: "Na co se mění pyruvát z glykolýzy, když je dostatek kyslíku?"
+        options:
+          - { text: "Na acetylkoenzym A", correct: true, why: "Ten pak vstupuje do Krebsova cyklu a dýchacího řetězce." }
+          - { text: "Na kyselinu mléčnou", why: "Ta z pyruvátu vzniká naopak při nedostatku kyslíku." }
+          - { text: "Na ketolátky", why: "Ketolátky tvoří játra z acetylkoenzymu A z mastných kyselin, když chybějí sacharidy." }
+          - { text: "Na glycerol", why: "Glycerol vzniká při rozkladu tuků (lipolýze)." }
 
   - id: met.glykogen-jatra-svaly
     title: Jaterní vs. svalový glykogen
@@ -314,11 +363,12 @@ points:
     tier: A
     criteria: [2f]
     prereqs: [met.sach-drahy, sach.glykogen-zasoby]
-    source: { pages: [86], anchor: "sval si ho ponechává pro své vlastní potřeby" }
+    confusableWith: [met.glukoneogeneze]
+    source: { pages: [86, 14], anchor: "sval si ho ponechává pro své vlastní potřeby" }
     explanation: >-
-      Zásobárnou glukózy pro celé tělo při lačnění je jaterní glykogen — játra ho rozloží a glukózu
-      pošlou do krve. Svalový glykogen je sice objemnější, ale sval si ho ponechává pro vlastní
-      potřebu (pohotovostní zdroj energie při výkonu).
+      Glykogen vzniká z glukózy (glykogeneze). Zásobárnou glukózy pro celé tělo při lačnění je
+      jaterní glykogen — játra ho rozloží a glukózu pošlou do krve. Svalový glykogen je sice
+      objemnější, ale sval si ho ponechává pro vlastní potřebu (pohotovostní zdroj energie při výkonu).
     exercises:
       - id: kdo-dodava
         type: choice
@@ -335,6 +385,14 @@ points:
         answer: >-
           Játra glykogen rozloží a glukózu pošlou do krve pro celé tělo. Sval si svůj (objemnější)
           glykogen ponechává pro vlastní potřebu při výkonu.
+      - id: svalovy
+        type: choice
+        prompt: "Které tvrzení o svalovém glykogenu neplatí?"
+        options:
+          - { text: "Při lačnění z něj sval posílá glukózu do krve", correct: true, why: "To dělají játra; sval si svůj glykogen ponechává pro vlastní potřebu." }
+          - { text: "Je ho v těle víc než jaterního glykogenu", why: "Platí – svalový glykogen je objemnější." }
+          - { text: "Sval ho využívá jako pohotovostní zdroj energie při výkonu", why: "Platí – proto si ho sval nechává pro sebe." }
+          - { text: "Vzniká z glukózy", why: "Platí – tvorba glykogenu z glukózy se nazývá glykogeneze." }
 
   - id: met.glukoneogeneze
     title: Glukoneogeneze – výchozí látky
@@ -342,12 +400,14 @@ points:
     tier: A
     criteria: [2f, 2d]
     prereqs: [met.sach-drahy]
-    confusableWith: [met.glykolyza]
-    source: { pages: [86], anchor: "Jako výchozí látky pro tento účel slouží glycerol" }
+    confusableWith: [met.glykolyza, met.glykogen-jatra-svaly]
+    source: { pages: [86, 89], anchor: "Jako výchozí látky pro tento účel slouží glycerol" }
     explanation: >-
-      Při lačnění či hladovění tělo tvoří glukózu z necukerných látek, hlavně v játrech (a ledvinách).
+      Při lačnění či hladovění tělo tvoří glukózu z necukerných látek, hlavně v játrech, ale také
+      v ledvinách.
       Výchozí látky: glycerol (z tuků), kyselina mléčná (z pracujícího svalu a červených krvinek)
-      a alanin, případně další glukogenní aminokyseliny.
+      a alanin (ze svalu), případně další glukogenní aminokyseliny. Z mastných kyselin glukóza
+      vzniknout nemůže.
     exercises:
       - id: substraty
         type: reveal
@@ -361,6 +421,14 @@ points:
           - { text: "Glycerol", why: "Glycerol (z tuků) je výchozí látkou glukoneogeneze." }
           - { text: "Kyselina mléčná", why: "Laktát z pracujícího svalu a červených krvinek je výchozí látkou glukoneogeneze." }
           - { text: "Alanin", why: "Alanin je aminokyselina, ze které játra glukózu tvoří." }
+      - id: kde
+        type: choice
+        prompt: "Kde probíhá glukoneogeneze?"
+        options:
+          - { text: "V játrech a ledvinách", correct: true }
+          - { text: "Pouze v játrech", why: "Pouze v játrech probíhá močovinový cyklus; glukózu umějí tvořit i ledviny." }
+          - { text: "V játrech a ve svalech", why: "Sval glukózu netvoří, dodává jen výchozí látky – laktát a alanin." }
+          - { text: "Ve svalech a v tukové tkáni", why: "Odtud přicházejí výchozí látky (laktát, alanin, glycerol); glukóza z nich vzniká v játrech a ledvinách." }
 
   - id: met.inzulin-tkane
     title: Tkáně závislé a nezávislé na inzulinu
@@ -374,13 +442,12 @@ points:
       nezávislé — glukózu dostanou vždy.
     exercises:
       - id: nezavisle
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které tkáně přijímají glukózu nezávisle na inzulinu? (vyber všechny)"
+        prompt: "Která tkáň přijímá glukózu nezávisle na inzulinu?"
         options:
-          - { text: "Mozek", correct: true }
-          - { text: "Červené krvinky", correct: true }
-          - { text: "Kosterní sval", why: "Vstup glukózy do svalové tkáně je závislý na inzulinu." }
+          - { text: "Mozek", correct: true, why: "Mozek a červené krvinky dostanou glukózu vždy, i bez inzulinu." }
+          - { text: "Kosterní svalovina", why: "Vstup glukózy do svalové tkáně je závislý na inzulinu." }
           - { text: "Tuková tkáň", why: "Tuková tkáň potřebuje k příjmu glukózy inzulin." }
           - { text: "Srdeční svalovina", why: "Srdeční svalovina patří podle skript mezi tkáně závislé na inzulinu." }
       - id: zavisle
@@ -394,11 +461,13 @@ points:
     tier: A
     criteria: [2f, 2a]
     prereqs: [met.sach-drahy]
-    source: { pages: [87], anchor: "V období lačnění je hladina inzulinu nízká a stoupá hladina glukagonu" }
+    source: { pages: [87, 80, 86, 259], anchor: "V období lačnění je hladina inzulinu nízká a stoupá hladina glukagonu" }
     explanation: >-
-      Oba hormony tvoří slinivka břišní. Inzulin se uvolňuje po jídle při vzestupu glykémie:
-      „otevírá“ buňky pro glukózu a podporuje tvorbu glykogenu, glykémii snižuje. Glukagon stoupá
-      při lačnění: spouští glykogenolýzu a glukoneogenezi, glykémii zvyšuje.
+      Oba hormony tvoří slinivka břišní: inzulin β-buňky, glukagon α-buňky Langerhansových ostrůvků.
+      Inzulin se uvolňuje po jídle při vzestupu glykémie: „otevírá“ svalové a tukové buňky pro
+      glukózu (mozek a červené krvinky ho nepotřebují), podporuje tvorbu glykogenu a glykémii
+      snižuje. Glukagon stoupá při lačnění: spouští glykogenolýzu a glukoneogenezi, glykémii zvyšuje.
+      Neplést s glykogenem – zásobním sacharidem v játrech a svalech.
     exercises:
       - id: glukagon
         type: choice
@@ -420,19 +489,35 @@ points:
           Po jídle glykémie stoupne a slinivka vyloučí inzulin, který umožní vstup glukózy do svalových
           a tukových buněk a její uložení do glykogenu. Při lačnění inzulin klesá a roste glukagon,
           který rozkládá jaterní glykogen a spouští glukoneogenezi, takže se glukóza dostává do krve.
+      - id: tvrzeni
+        type: choice
+        prompt: "Které tvrzení o glukagonu platí?"
+        options:
+          - { text: "Tvoří ho α-buňky slinivky a glykémii zvyšuje", correct: true }
+          - { text: "Tvoří ho β-buňky slinivky a glykémii zvyšuje", why: "β-buňky tvoří inzulin; glukagon tvoří α-buňky." }
+          - { text: "Tvoří ho β-buňky slinivky a glykémii snižuje", why: "To platí pro inzulin; glukagon tvoří α-buňky a glykémii zvyšuje." }
+          - { text: "Je to zásobní sacharid uložený v játrech", why: "To je glykogen; glukagon je hormon slinivky." }
+      - id: inzulin
+        type: choice
+        prompt: "Které tvrzení o inzulinu neplatí?"
+        options:
+          - { text: "Otevírá vstup glukóze i do mozku", correct: true, why: "Mozek a červené krvinky přijímají glukózu i bez inzulinu; závislé jsou svaly, tuková tkáň a srdce." }
+          - { text: "Tvoří ho jen β-buňky slinivky", why: "Platí – α-buňky tvoří glukagon." }
+          - { text: "Vylučuje se, když po jídle stoupne glykémie", why: "Platí – vzestup glykémie je podnětem k jeho vylučování." }
+          - { text: "Podporuje tvorbu glykogenu", why: "Platí – po jídle se glukóza ukládá do glykogenu." }
 
   - id: met.lipoliza-lipogeneze
     title: Lipolýza vs. lipogeneze
     kind: comparison
     tier: A
     criteria: [2e]
-    source: { pages: [87, 88], anchor: "Novotvorbu tuků souhrnně nazýváme lipogenezí a jejich rozklad lipolýzou" }
+    source: { pages: [87, 88, 89], anchor: "Novotvorbu tuků souhrnně nazýváme lipogenezí a jejich rozklad lipolýzou" }
     explanation: >-
       Hlavní zásobní formou tuku jsou triacylglyceroly (glycerol + mastné kyseliny). Lipolýza je rozklad
       tuků na mastné kyseliny a glycerol; probíhá, když je třeba mobilizovat zásoby – při lačnění,
-      hladovění, kalorické restrikci a pohybu. Lipogeneze je tvorba tuků z mastných kyselin a glycerolu,
-      hlavně v játrech a tukových buňkách. Glycerol z lipolýzy může jít do glukoneogeneze, mastné
-      kyseliny se odbourávají β-oxidací.
+      hladovění, kalorické restrikci a pohybu. Po jídle naopak pod vlivem inzulinu převládá ukládání.
+      Lipogeneze je tvorba tuků z mastných kyselin a glycerolu, hlavně v játrech a tukových buňkách.
+      Glycerol z lipolýzy může jít do glukoneogeneze, mastné kyseliny se odbourávají β-oxidací.
     exercises:
       - id: produkty
         type: choice
@@ -443,12 +528,14 @@ points:
           - { text: "Na glukózu a vodu", why: "Z mastných kyselin glukóza nevzniká." }
           - { text: "Na cholesterol a žlučové kyseliny", why: "To se týká metabolismu cholesterolu." }
       - id: kdy
+        version: 2
         type: choice
-        prompt: "Kdy typicky probíhá lipolýza?"
+        prompt: "Ve které situaci lipolýza typicky neprobíhá?"
         options:
-          - { text: "Při lačnění a pohybové aktivitě", correct: true }
-          - { text: "Po jídle bohatém na sacharidy", why: "Tehdy převládá inzulin a ukládání zásob." }
-          - { text: "Při hyperkalorickém příjmu", why: "Při nadbytku energie převládá lipogeneze." }
+          - { text: "Po jídle bohatém na sacharidy", correct: true, why: "Po jídle převládá inzulin a ukládání zásob." }
+          - { text: "Při delším lačnění a hladovění", why: "Tehdy tělo mobilizuje zásoby – lipolýza probíhá." }
+          - { text: "Při vytrvalostní pohybové aktivitě", why: "Pohyb zásoby tuku mobilizuje – lipolýza probíhá." }
+          - { text: "Při kalorické restrikci", why: "Při nedostatku energie se zásoby tuku mobilizují – lipolýza probíhá." }
       - id: definice
         type: reveal
         prompt: "Definuj lipolýzu a lipogenezi a řekni, kdy která převažuje."
@@ -456,6 +543,14 @@ points:
           Lipolýza: rozklad tuků (TAG) na mastné kyseliny a glycerol – při lačnění, hladovění, kalorické
           restrikci a pohybu. Lipogeneze: tvorba tuků z mastných kyselin a glycerolu – při nadbytku
           energie, hlavně v játrech a tukových buňkách.
+      - id: kde
+        type: choice
+        prompt: "Kde především probíhá lipogeneze?"
+        options:
+          - { text: "V játrech a tukových buňkách", correct: true }
+          - { text: "V játrech a ledvinách", why: "V játrech a ledvinách probíhá glukoneogeneze – tvorba glukózy." }
+          - { text: "V pracujících kosterních svalech", why: "Pracující sval mastné kyseliny hlavně spaluje (β-oxidace)." }
+          - { text: "Ve slinivce břišní", why: "Slinivka tvoří inzulin, který lipogenezi podporuje; tuky samotné vznikají v játrech a tukové tkáni." }
 
   - id: met.beta-oxidace
     title: β-oxidace mastných kyselin a karnitin
@@ -463,6 +558,7 @@ points:
     tier: A
     criteria: [2e]
     prereqs: [met.lipoliza-lipogeneze, met.mitochondrialni-drahy]
+    confusableWith: [met.lipogeneze-nadbytek]
     source: { pages: [87, 88], anchor: "Vstup mastných kyselin do mitochondrie je závislý na karnitinu" }
     explanation: >-
       Mastné kyseliny uvolněné lipolýzou z tukové tkáně putují krví do buněk, např. do pracujícího
@@ -511,15 +607,18 @@ points:
     explanation: >-
       Karnitin je nezbytný pro vstup mastných kyselin do mitochondrií, proto bývá součástí „spalovačů“
       tuků. Zdraví lidé si ho ale vytvářejí sami v dostatečném množství a skripta hodnotí účinek
-      karnitinu z doplňků na urychlení spalování tuků jako velmi sporný.
+      karnitinu z doplňků na urychlení spalování tuků jako velmi sporný. Smysl může mít při
+      prokázaném nedostatku karnitinu, a to pod dohledem lékaře.
     exercises:
       - id: ucinek
+        version: 2
         type: choice
         prompt: "Jak skripta hodnotí karnitin jako doplněk pro spalování tuků?"
         options:
           - { text: "Jeho účinek je velmi sporný", correct: true }
           - { text: "Spolehlivě urychluje hubnutí", why: "Studie přinášejí nekonzistentní a slabé výsledky." }
           - { text: "Je nutný, protože si ho tělo neumí vytvořit", why: "Zdraví lidé si karnitin vytvářejí sami v dostatečném množství." }
+          - { text: "Hodí se hlavně pro zdravé lidi při hubnutí", why: "Smysl může mít při prokázaném nedostatku karnitinu, pod dohledem lékaře." }
 
   - id: met.lipogeneze-nadbytek
     title: Lipogeneze z nadbytku sacharidů a bílkovin
@@ -527,13 +626,14 @@ points:
     tier: B
     criteria: [2e]
     prereqs: [met.lipoliza-lipogeneze]
+    confusableWith: [met.beta-oxidace, met.ketolatky]
     source: { pages: [88, 89], anchor: "Nadbytečná glukóza, která se dále nevyužije" }
     explanation: >-
       Při nadbytku energie a nasycených zásobách glykogenu se nadbytečná glukóza mění v játrech přes
       acetylkoenzym A na mastné kyseliny a pak na tuk; podporuje to inzulin. Podobně se může na tuk
       přeměnit fruktóza (např. z glukózo-fruktózových sirupů) i nadbytek bílkovin. Opačná cesta není
-      možná: z mastných kyselin glukóza vzniknout nemůže (jen z glycerolu). Tvorba mastných kyselin
-      probíhá v cytosolu.
+      možná: z mastných kyselin glukóza vzniknout nemůže (jen z glycerolu). Acetylkoenzym A vzniká
+      v mitochondrii, tvorba mastných kyselin pak probíhá v cytosolu.
     exercises:
       - id: podminky
         type: choice
@@ -551,34 +651,48 @@ points:
           - { text: "Z mastných kyselin vzniká glukóza glukoneogenezí", why: "Do glukoneogeneze jde jen glycerol z tuků." }
           - { text: "Na tuk se může přeměnit jen glukóza", why: "Také fruktóza a nadbytek bílkovin." }
           - { text: "Lipogenezi podporuje glukagon", why: "Lipogenezi podporuje inzulin." }
+      - id: cytosol
+        type: choice
+        prompt: "Kde v buňce probíhá tvorba mastných kyselin z acetylkoenzymu A?"
+        options:
+          - { text: "V cytosolu", correct: true, why: "Acetylkoenzym A vzniká v mitochondrii, opustí ji a mastné kyseliny se tvoří v cytosolu." }
+          - { text: "V mitochondrii", why: "V mitochondrii probíhá naopak β-oxidace – rozklad mastných kyselin." }
+          - { text: "Na ribozomech", why: "Na ribozomech vznikají bílkoviny." }
+          - { text: "V lyzozomech", why: "Lyzozomy látky rozkládají – jsou „buněčnou popelnicí“." }
 
   - id: met.lipoproteiny
     title: Lipoproteiny – transport tuků krví
     kind: fact
     tier: B
     criteria: [2e, 1b]
-    source: { pages: [89], anchor: "Lipoproteiny jsou hlavními transportními částicemi tuků v krvi" }
+    confusableWith: [met.cholesterol]
+    source: { pages: [89, 235, 236], anchor: "Lipoproteiny jsou hlavními transportními částicemi tuků v krvi" }
     explanation: >-
       Tuky se ve vodě, a tedy ani v krvi, nerozpouštějí. Krví se proto přenášejí v lipoproteinech –
       komplexech tuků s bílkovinami, které jsou díky bílkovinám rozpustnější. Třídy podle skript:
-      VLDL (hlavně triacylglyceroly, např. z jater do tukové tkáně), LDL („špatný cholesterol“) a HDL
-      („hodný cholesterol“). Tuk z potravy odvádějí ze střeva lymfou chylomikrony (skripta je
-      neuvádějí). Ketolátky jsou v krvi rozpustné a lipoproteiny nepotřebují.
+      VLDL přenášejí hlavně triacylglyceroly (např. z jater do tukové tkáně), LDL („špatný cholesterol“)
+      roznášejí cholesterol z jater do tkání a HDL („hodný cholesterol“) vracejí jeho přebytek zpět do
+      jater. Ketolátky jsou v krvi rozpustné a lipoproteiny nepotřebují. Tuk z potravy odvádějí ze
+      střeva lymfou chylomikrony (skripta je neuvádějí).
     exercises:
       - id: proc
+        version: 2
         type: choice
         prompt: "Proč se tuky přenášejí krví v lipoproteinech?"
         options:
           - { text: "Díky bílkovinám se tuky stanou ve vodě rozpustnějšími", correct: true }
           - { text: "Lipoproteiny tuky štěpí na mastné kyseliny", why: "Tuky štěpí lipáza." }
           - { text: "Lipoproteiny chrání tuky před žlučí", why: "Žluč působí ve střevě, ne v krvi." }
+          - { text: "Tuky jsou v krvi rozpustné, lipoproteiny jen zrychlují přenos", why: "Tuky se ve vodě, a tedy ani v krvi, nerozpouštějí." }
       - id: vldl
+        version: 2
         type: choice
-        prompt: "Která třída lipoproteinů podle skript přenáší hlavně triacylglyceroly?"
+        prompt: "Které tvrzení o lipoproteinech platí?"
         options:
-          - { text: "VLDL", correct: true }
-          - { text: "LDL", why: "LDL je „špatný cholesterol“." }
-          - { text: "HDL", why: "HDL je „hodný cholesterol“." }
+          - { text: "VLDL přenášejí hlavně triacylglyceroly", correct: true }
+          - { text: "HDL roznášejí cholesterol z jater do tkání", why: "To dělají LDL; HDL vracejí přebytečný cholesterol zpět do jater." }
+          - { text: "LDL odvádějí přebytečný cholesterol z tkání do jater", why: "To dělají HDL; LDL roznášejí cholesterol z jater do tkání." }
+          - { text: "Přenášejí krví také ketolátky", why: "Ketolátky jsou v krvi rozpustné, lipoproteiny nepotřebují." }
 
   - id: met.ketolatky
     title: Ketolátky a ketóza
@@ -586,6 +700,7 @@ points:
     tier: A
     criteria: [2e]
     prereqs: [met.beta-oxidace]
+    confusableWith: [met.lipogeneze-nadbytek]
     source: { pages: [89], anchor: "Ketolátky jsou alternativním energetickým substrátem buněk" }
     explanation: >-
       Při nedostatku sacharidů dochází k výrazné lipolýze. Játra pak z nadbytku acetylkoenzymu A
@@ -617,12 +732,21 @@ points:
           Při nedostatku sacharidů a výrazné lipolýze, v játrech z acetylkoenzymu A z mastných kyselin;
           využijí je svaly, srdce i mozek. Nutriční ketóza je důsledek stravy (keto dieta), ketóza při
           nedostatku inzulinu je patologická (ketoacidóza) – nezaměňovat.
+      - id: acetylkoenzym
+        type: choice
+        prompt: "Co tvoří játra z acetylkoenzymu A, když ve stravě chybějí sacharidy?"
+        options:
+          - { text: "Ketolátky", correct: true, why: "Jsou náhradním zdrojem energie pro svaly, srdce i mozek." }
+          - { text: "Glukózu", why: "Z acetylkoenzymu A z mastných kyselin glukóza vzniknout nemůže." }
+          - { text: "Mastné kyseliny", why: "Ty se z acetylkoenzymu A tvoří naopak při nadbytku energie (lipogeneze)." }
+          - { text: "Močovinu", why: "Močovina vzniká v játrech z amoniaku, tedy z dusíku aminokyselin." }
 
   - id: met.cholesterol
     title: Cholesterol – tvorba, funkce, odbourání
     kind: fact
     tier: B
     criteria: [2e, 1b]
+    confusableWith: [met.lipoproteiny]
     source: { pages: [89, 90], anchor: "Lidské tělo si dokáže cholesterol vytvořit v dostatečném množství" }
     explanation: >-
       Tělo si cholesterol dokáže vytvořit v dostatečném množství. Je nezbytný pro buněčné membrány
@@ -639,15 +763,14 @@ points:
           - { text: "Vylučováním do moči", why: "Cholesterol odchází přes žlučové kyseliny do střeva." }
           - { text: "Přeměnou na ketolátky", why: "Ketolátky vznikají z mastných kyselin." }
       - id: vznika
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Co vzniká z cholesterolu? (vyber všechny)"
+        prompt: "Která látka z cholesterolu nevzniká?"
         options:
-          - { text: "Vitamin D", correct: true }
-          - { text: "Pohlavní hormony", correct: true }
-          - { text: "Žlučové kyseliny", correct: true }
-          - { text: "Inzulin", why: "Inzulin je bílkovinný hormon." }
-          - { text: "Glykogen", why: "Glykogen vzniká z glukózy." }
+          - { text: "Inzulin", correct: true, why: "Inzulin je bílkovinný hormon slinivky." }
+          - { text: "Vitamin D", why: "Vitamin D z cholesterolu vzniká." }
+          - { text: "Pohlavní hormony", why: "Pohlavní hormony z cholesterolu vznikají." }
+          - { text: "Žlučové kyseliny", why: "Přeměnou na žlučové kyseliny se tělo cholesterolu zbavuje." }
 
   - id: met.ak-glukogenni-ketogenni
     title: Glukogenní a ketogenní aminokyseliny
@@ -662,12 +785,14 @@ points:
       např. BCAA ve svalu.
     exercises:
       - id: ketogenni
+        version: 2
         type: choice
-        prompt: "Která aminokyselina je podle skript typicky ketogenní?"
+        prompt: "Které tvrzení o alaninu a leucinu odpovídá skriptům?"
         options:
-          - { text: "Leucin", correct: true }
-          - { text: "Alanin", why: "Alanin je glukogenní – slouží ke glukoneogenezi." }
-          - { text: "Žádná – z každé lze vytvořit glukózu", why: "Z ketogenních aminokyselin glukóza vzniknout nemůže." }
+          - { text: "Alanin je glukogenní, leucin ketogenní", correct: true }
+          - { text: "Alanin je ketogenní, leucin glukogenní", why: "Obráceně – z alaninu tvoří játra glukózu, leucin je typicky ketogenní." }
+          - { text: "Oba jsou glukogenní", why: "Z leucinu jako ketogenní aminokyseliny glukóza vzniknout nemůže." }
+          - { text: "Oba jsou ketogenní", why: "Alanin je glukogenní – slouží ke glukoneogenezi." }
       - id: glukogenni
         type: choice
         prompt: "Co platí pro glukogenní aminokyseliny?"
@@ -713,6 +838,14 @@ points:
         answer: >-
           Inzulin, testosteron a růstový hormon. Proteosyntéza i proteolýza probíhají neustále vedle sebe
           (stálá obměna bílkovin), proteolýza odstraňuje opotřebované bílkoviny.
+      - id: neplati
+        type: choice
+        prompt: "Které tvrzení o proteosyntéze a proteolýze neplatí?"
+        options:
+          - { text: "Proteosyntézu podporuje glukagon", correct: true, why: "Proteosyntézu podporují inzulin, testosteron a růstový hormon; glukagon zásoby mobilizuje." }
+          - { text: "Pořadí aminokyselin v bílkovině určuje DNA", why: "Platí – informace se přenáší z buněčného jádra." }
+          - { text: "Proteosyntéza je energeticky velmi náročná", why: "Platí – proto je růst svalové hmoty složitý." }
+          - { text: "Proteolýza v těle probíhá neustále", why: "Platí – odstraňuje opotřebované a poškozené bílkoviny (metabolický obrat bílkovin)." }
 
   - id: met.deaminace-transaminace
     title: Deaminace a transaminace
@@ -786,6 +919,14 @@ points:
         answer: >-
           Z aminodusíku vzniká toxický amoniak → v játrech se v močovinovém cyklu mění na netoxickou
           močovinu → ta jde krví do ledvin a vylučuje se močí.
+      - id: neplati
+        type: choice
+        prompt: "Které tvrzení o močovině neplatí?"
+        options:
+          - { text: "Vzniká z amoniaku v ledvinách", correct: true, why: "Močovinový cyklus probíhá pouze v játrech; ledviny močovinu jen vylučují." }
+          - { text: "Na rozdíl od amoniaku je netoxická", why: "Platí – proto se na ni toxický amoniak mění." }
+          - { text: "Z jater putuje krví do ledvin", why: "Platí – ledviny ji vylučují do moči." }
+          - { text: "Odvádí z těla dusík z aminokyselin", why: "Platí – je konečným produktem metabolismu jejich dusíku." }
 
   - id: met.dusikova-bilance
     title: Dusíková bilance
@@ -797,9 +938,9 @@ points:
     explanation: >-
       Dusíková bilance je rozdíl mezi dusíkem přijatým v bílkovinách a dusíkem vyloučeným (hlavně
       močovinou v moči, také stolicí), obvykle za 24 h. 1 g dusíku odpovídá 6,25 g bílkovin. Kladná
-      bilance (příjem > výdej, syntéza převažuje nad rozpadem): růst, rekonvalescence. Záporná (rozpad
-      převažuje): některá onemocnění, stavy po břišních operacích, poruchy příjmu potravy. Ve většině
-      případů je bilance vyrovnaná.
+      bilance (příjem > výdej, syntéza převažuje nad rozpadem): růst, rekonvalescence. Záporná (příjem
+      < výdej, rozpad převažuje nad syntézou): některá onemocnění, stavy po břišních operacích, poruchy
+      příjmu potravy. Ve většině případů je bilance vyrovnaná.
     exercises:
       - id: kladna
         type: choice
@@ -815,7 +956,7 @@ points:
         options:
           - { text: "6,25 g", correct: true }
           - { text: "4 g", why: "4 kcal je energie z 1 g bílkovin – jiný údaj." }
-          - { text: "16 g", why: "16 % je přibližný podíl dusíku v bílkovině, ne přepočet." }
+          - { text: "16 g", why: "Bílkoviny obsahují asi 16 % dusíku, proto 1 g dusíku odpovídá 100 : 16 = 6,25 g bílkovin." }
           - { text: "9 g", why: "9 kcal je energie z 1 g tuku – jiný údaj; přepočtový faktor je 6,25." }
       - id: definice
         type: reveal
@@ -824,6 +965,14 @@ points:
           Rozdíl mezi dusíkem přijatým v bílkovinách (1 g N ≈ 6,25 g bílkovin) a vyloučeným (hlavně
           močovina v moči, stolice), obvykle za 24 h. Kladná: růst, rekonvalescence. Záporná: některé
           nemoci, po břišních operacích, poruchy příjmu potravy. Vyrovnaná: většina zdravých dospělých.
+      - id: zaporna
+        type: choice
+        prompt: "Co znamená záporná dusíková bilance?"
+        options:
+          - { text: "Tělo vylučuje víc dusíku, než přijímá, a rozpad bílkovin převažuje", correct: true }
+          - { text: "Tělo přijímá víc dusíku, než vylučuje, a syntéza bílkovin převažuje", why: "To je kladná bilance – při růstu a rekonvalescenci." }
+          - { text: "Tělo vylučuje víc dusíku, než přijímá, a syntéza bílkovin převažuje", why: "Když výdej dusíku převyšuje příjem, převažuje rozpad bílkovin, ne jejich syntéza." }
+          - { text: "Příjem i výdej dusíku jsou v rovnováze", why: "To je vyrovnaná bilance – nejčastější stav." }
 
   - id: met.puriny
     title: Metabolismus purinů a kyselina močová
@@ -861,3 +1010,11 @@ points:
         answer: >-
           Je konečným produktem odbourávání purinů (stavební kameny DNA, RNA a ATP). Ve vodě je špatně
           rozpustná, takže se při vysoké hladině (hyperurikémie) sráží v kloubech a tkáních – dna.
+      - id: neplati
+        type: choice
+        prompt: "Které tvrzení o purinech a kyselině močové neplatí?"
+        options:
+          - { text: "Konečným produktem jejich odbourávání je močovina", correct: true, why: "Konečným produktem odbourávání purinů je kyselina močová; močovinou tělo vylučuje dusík z aminokyselin." }
+          - { text: "Jsou stavebními kameny nukleových kyselin DNA a RNA", why: "Platí – jsou součástí DNA i RNA." }
+          - { text: "Jsou základem molekuly ATP", why: "Platí – puriny jsou i základem ATP." }
+          - { text: "Obrat kyseliny močové souvisí s buněčným dělením", why: "Platí – souvisí s novotvorbou tkání." }

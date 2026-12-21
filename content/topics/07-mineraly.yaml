@@ -29,14 +29,22 @@ points:
         options:
           - { text: "Přibližně 4 %", correct: true }
           - { text: "Přibližně 15 %", why: "Skripta uvádějí asi 4 % tělesné hmotnosti." }
-          - { text: "Přibližně 0,4 %", why: "Je to desetkrát víc – asi 4 %." }
-          - { text: "Přibližně 40 %", why: "Je to desetkrát víc – minerální látky tvoří asi 4 %." }
+          - { text: "Přibližně 0,4 %", why: "To je desetkrát méně, než uvádějí skripta – minerální látky tvoří asi 4 %." }
+          - { text: "Přibližně 40 %", why: "To je desetkrát víc, než uvádějí skripta – minerální látky tvoří asi 4 %." }
       - id: mineraly
         type: reveal
         prompt: "Proč nejsou „minerální látky“ a „minerály“ totéž?"
         answer: >-
           Minerální látky jsou prvky, které tělo potřebuje ze stravy (mikronutrienty). Minerály jsou
           přírodní anorganické látky – nerosty.
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o minerálních látkách neplatí?"
+        options:
+          - { text: "Tělo si je umí v malém množství vytvořit.", correct: true, why: "Neplatí: minerální látky si tělo vytvořit neumí, musí je přijímat stravou." }
+          - { text: "Patří mezi mikronutrienty.", why: "Platí – minerální látky patří mezi mikronutrienty stejně jako vitaminy." }
+          - { text: "Podílejí se na stavbě některých tkání.", why: "Platí – například kostí a zubů." }
+          - { text: "Jejich funkce se často propojují s funkcemi vitaminů.", why: "Platí – proto nedostatek jedné látky může ovlivnit více dějů v těle." }
 
   - id: min.deleni
     title: Makroelementy, mikroelementy, stopové prvky
@@ -63,16 +71,14 @@ points:
       dále kobalt, molybden, hliník, fluor.
     exercises:
       - id: makro
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které z těchto prvků patří podle skript mezi makroelementy?"
+        prompt: "Který z těchto prvků podle skript nepatří mezi makroelementy?"
         options:
-          - { text: "Hořčík", correct: true }
-          - { text: "Draslík", correct: true }
-          - { text: "Síra", correct: true }
-          - { text: "Železo", why: "Železo je mikroelement (potřeba pod 100 mg denně)." }
-          - { text: "Jód", why: "Jód je mikroelement." }
-          - { text: "Fluor", why: "Fluor řadí skripta mezi stopové prvky." }
+          - { text: "Zinek", correct: true, why: "Zinek je mikroelement – potřebujeme ho méně než 100 mg denně." }
+          - { text: "Síra", why: "Síra mezi makroelementy patří (je součástí sirných aminokyselin)." }
+          - { text: "Chlor", why: "Chlor (ve formě chloridů) mezi makroelementy patří." }
+          - { text: "Hořčík", why: "Hořčík je makroelement – potřebujeme ho víc než 100 mg denně." }
       - id: hranice
         type: choice
         prompt: "Jaká denní potřeba odděluje makroelementy od mikroelementů?"
@@ -85,6 +91,14 @@ points:
         type: reveal
         prompt: "Vyjmenuj mikroelementy podle skript."
         answer: "Železo, jód, zinek, měď, mangan, chrom, selen."
+      - id: mikro-vyber
+        type: choice
+        prompt: "Který z těchto prvků řadí skripta mezi mikroelementy?"
+        options:
+          - { text: "Selen", correct: true }
+          - { text: "Fluor", why: "Fluor řadí skripta mezi stopové prvky." }
+          - { text: "Fosfor", why: "Fosfor je makroelement – potřebujeme ho víc než 100 mg denně." }
+          - { text: "Draslík", why: "Draslík je makroelement – potřebujeme ho víc než 100 mg denně." }
 
   - id: min.vapnik
     title: Vápník – funkce a zdroje
@@ -92,6 +106,7 @@ points:
     tier: A
     criteria: [1f]
     prereqs: [min.deleni]
+    confusableWith: [min.fosfor]
     source: { pages: [56], anchor: "Přibližně 99 % vápníku v organismu je uloženo v kostech a zubech" }
     explanation: >-
       Asi 99 % vápníku (Ca) je v kostech a zubech, zbytek v krvi a tkáních. Je nutný pro stavbu
@@ -109,20 +124,26 @@ points:
           - { text: "Přibližně 50 %", why: "V kostech a zubech je téměř všechen vápník – asi 99 %." }
           - { text: "Přibližně 70 %", why: "V kostech a zubech je asi 99 % vápníku." }
       - id: zdroje
-        version: 2
+        version: 3
         type: choice
-        multiple: true
-        prompt: "Které potraviny jsou podle skript významným zdrojem vápníku?"
+        prompt: "Která z těchto potravin je podle skript významným zdrojem vápníku?"
         options:
-          - { text: "Mák a sezam", correct: true }
-          - { text: "Sardinky jedené i s kostmi", correct: true }
-          - { text: "Mléčné výrobky", correct: true }
-          - { text: "Kuřecí maso", why: "Maso je zdrojem bílkovin a železa, vápníku ale obsahuje málo; z ryb se počítají ty jedené i s kostmi." }
+          - { text: "Mák", correct: true }
+          - { text: "Vnitřnosti", why: "Vnitřnosti uvádějí skripta jako zdroj železa a mědi, mezi zdroji vápníku ne." }
           - { text: "Banány", why: "Ovoce obsahuje vápníku málo; mezi zdroji ho skripta neuvádějí." }
+          - { text: "Jodizovaná sůl", why: "Jodizovaná sůl je hlavním zdrojem jódu, ne vápníku." }
       - id: funkce
         type: reveal
         prompt: "Jaké má vápník v těle funkce?"
         answer: "Stavba a mineralizace kostí a zubů, svalová kontrakce, přenos nervových vzruchů, srážení krve."
+      - id: funkce-ne
+        type: choice
+        prompt: "Co nepatří mezi funkce vápníku v těle?"
+        options:
+          - { text: "Přenos kyslíku krví", correct: true, why: "Kyslík přenáší hemoglobin, jehož součástí je železo, ne vápník." }
+          - { text: "Srážení krve", why: "Na srážení krve se vápník podílí." }
+          - { text: "Svalová kontrakce", why: "Vápník je pro svalový stah nezbytný." }
+          - { text: "Přenos nervových vzruchů", why: "Na přenosu nervových vzruchů se vápník podílí." }
 
   - id: min.vapnik-vyuzitelnost
     title: Vápník – využitelnost a zdraví kostí
@@ -130,13 +151,15 @@ points:
     tier: B
     criteria: [1f, 10d]
     prereqs: [min.vapnik]
+    confusableWith: [min.zelezo-formy]
     source: { pages: [57, 239], anchor: "oxaláty významně snižují využitelnost vápníku ze špenátu" }
     explanation: >-
       Z mléčných výrobků se vstřebá asi 30 % vápníku. U rostlin to nelze paušalizovat: oxaláty
       ve špenátu využitelnost výrazně snižují, z některé brukvovité zeleniny se vápník využije velmi
       dobře. Vstřebávání závisí na vitaminu D. Maximální kostní hmoty dosahujeme kolem 30 let, kost se
-      ale přestavuje celý život. Osteoporóza je multifaktoriální – kromě vápníku a vitaminu D je
-      důležitá pohybová zátěž kostí. Hladina vápníku v krvi o jeho zásobení moc neřekne.
+      ale přestavuje celý život, takže ani potom nejde jen o udržování. Osteoporóza je multifaktoriální
+      – kromě vápníku a vitaminu D je důležitá pohybová zátěž kostí. Hladina vápníku v krvi o jeho
+      zásobení moc neřekne.
     exercises:
       - id: spenat
         version: 2
@@ -145,7 +168,7 @@ points:
         options:
           - { text: "Obsahuje oxaláty, které využitelnost vápníku snižují.", correct: true }
           - { text: "Obsahuje málo vápníku.", why: "Problém není množství, ale využitelnost kvůli oxalátům." }
-          - { text: "Neobsahuje vitamin D.", why: "Vstřebávání ovlivňuje stav vitaminu D v těle, ne jeho obsah ve špenátu." }
+          - { text: "Neobsahuje vitamin D.", why: "Vstřebávání vápníku závisí na stavu vitaminu D v těle, ne na jeho obsahu ve špenátu." }
           - { text: "Z rostlinných zdrojů se vápník vstřebává obecně hůř než z mléka.", why: "Skripta říkají, že to nelze paušalizovat – z některé brukvovité zeleniny se vápník využije velmi dobře." }
       - id: mlecne
         type: choice
@@ -169,6 +192,14 @@ points:
           stravou (mléčné výrobky, mák, sezam, ryby s kostmi), ale vstřebá se jen s dostatkem
           vitaminu D. Stejně důležitý je pohyb, který kosti zatěžuje. Vrcholu kostní hmoty dosahujeme
           kolem třicítky, kost se ale přestavuje po celý život, takže má smysl o ni pečovat stále.
+      - id: kosti-ne
+        type: choice
+        prompt: "Který výrok o vápníku a zdraví kostí neplatí?"
+        options:
+          - { text: "Po třicítce se přestavba kostí zastaví.", correct: true, why: "Neplatí: maximální kostní hmoty dosahujeme kolem třicítky, kostní tkáň se ale přestavuje po celý život." }
+          - { text: "Osteoporóza má více příčin než jen nedostatek vápníku.", why: "Platí – osteoporóza je multifaktoriální." }
+          - { text: "Vstřebávání vápníku závisí na vitaminu D.", why: "Platí – absorpce vápníku závisí na stavu vitaminu D." }
+          - { text: "Kostem prospívá pohyb, který je zatěžuje.", why: "Platí – pro zdraví kostí je důležitá pohybová zátěž." }
 
   - id: min.fosfor
     title: Fosfor
@@ -176,6 +207,7 @@ points:
     tier: B
     criteria: [1f]
     prereqs: [min.deleni]
+    confusableWith: [min.vapnik]
     source: { pages: [57], anchor: "Přibližně 85 % fosforu v organismu je uloženo v kostech a zubech" }
     explanation: >-
       Asi 85 % fosforu (P) je v kostech a zubech. Je součástí fosfolipidů membrán, nukleových kyselin
@@ -184,17 +216,26 @@ points:
       Nedostatek je velmi vzácný; nadměrný příjem je problém hlavně u lidí s nemocnými ledvinami.
     exercises:
       - id: atp
+        version: 2
         type: choice
         prompt: "Součástí kterých sloučenin je fosfor?"
         options:
           - { text: "Fosfolipidů, nukleových kyselin a ATP", correct: true }
-          - { text: "Hemoglobinu, myoglobinu a cytochromů", why: "To je železo." }
+          - { text: "Hemoglobinu a myoglobinu", why: "To je železo." }
           - { text: "Tyroxinu a trijodtyroninu (štítná žláza)", why: "To je jód." }
           - { text: "Methioninu, cysteinu a biotinu", why: "To je síra." }
       - id: ledviny
         type: reveal
         prompt: "U koho může být problémem vysoký příjem fosforu?"
         answer: "U lidí s poruchou funkce ledvin."
+      - id: kosti
+        type: choice
+        prompt: "Kterého prvku je v kostech a zubech uloženo asi 85 %?"
+        options:
+          - { text: "Fosforu", correct: true }
+          - { text: "Vápníku", why: "Vápníku je v kostech a zubech ještě víc – asi 99 %." }
+          - { text: "Hořčíku", why: "Hořčík je hlavně v kostech a svalech; 85 % uvádějí skripta u fosforu." }
+          - { text: "Draslíku", why: "Draslík je hlavně uvnitř buněk, hodně ho je ve svalech." }
 
   - id: min.fytaty
     title: Fytáty a vstřebávání minerálních látek
@@ -210,14 +251,14 @@ points:
       považovat za nevhodné.
     exercises:
       - id: ktere
+        version: 2
         type: choice
-        multiple: true
         prompt: "Vstřebávání kterých minerálních látek fytáty snižují?"
         options:
-          - { text: "Železa", correct: true }
-          - { text: "Zinku", correct: true }
-          - { text: "Sodíku", why: "Sodík se vstřebává snadno, fytáty ho neomezují." }
-          - { text: "Jódu", why: "Metabolismus jódu ovlivňují strumigenní látky, ne fytáty." }
+          - { text: "Železa a zinku", correct: true }
+          - { text: "Sodíku a draslíku", why: "Sodík a draslík se vstřebávají snadno; skripta uvádějí železo a zinek." }
+          - { text: "Jódu a selenu", why: "Využití jódu narušují strumigenní látky, ne fytáty; skripta uvádějí železo a zinek." }
+          - { text: "Chloru a fluoru", why: "Skripta uvádějí železo a zinek, chlor ani fluor ne." }
       - id: postoj
         type: reveal
         prompt: "Má klient vyřadit potraviny s fytáty?"
@@ -231,6 +272,7 @@ points:
     tier: B
     criteria: [1f]
     prereqs: [min.deleni]
+    confusableWith: [min.draslik]
     source: { pages: [57, 58], anchor: "Hořčík je součástí chlorofylu, zeleného rostlinného barviva" }
     explanation: >-
       Hořčík (Mg) je hlavně v kostech a svalech. Je nutný pro stovky enzymatických reakcí: energetický
@@ -261,6 +303,14 @@ points:
         answer: >-
           Svalová slabost, třes, křeče, poruchy srdečního rytmu. Riziko: nemoci trávicího traktu,
           dlouhodobé průjmy, nadměrné pití alkoholu, některé léky.
+      - id: ulozeni
+        type: choice
+        prompt: "Kde se v těle nachází největší část hořčíku?"
+        options:
+          - { text: "V kostech a svalech", correct: true }
+          - { text: "V krvi a mimobuněčné tekutině", why: "V mimobuněčné tekutině převládá sodík; hořčík je hlavně v kostech a svalech." }
+          - { text: "V hemoglobinu červených krvinek", why: "Součástí hemoglobinu je železo, ne hořčík." }
+          - { text: "Ve štítné žláze", why: "Se štítnou žlázou souvisí jód; hořčík je hlavně v kostech a svalech." }
 
   - id: min.horcik-doplnky
     title: Hořčík v doplňcích – formy a křeče
@@ -297,6 +347,7 @@ points:
       ≈ 5 g soli. Hlavním zdrojem je sůl – významná část není ze slánky, ale skrytá v pečivu, sýrech, masných
       výrobcích, hotových jídlech a pochutinách; obsah soli uvádí tabulka výživových údajů. Vysoký
       příjem zvyšuje krevní tlak, riziko kardiovaskulárních nemocí i vylučování vápníku močí.
+      Nedostatek z nízkého příjmu je vzácný.
     exercises:
       - id: sul
         type: choice
@@ -328,6 +379,14 @@ points:
           v pečivu, sýrech, uzeninách, hotových jídlech a slaných pochutinách. Bezpečné je zhruba
           2 000 mg sodíku, tedy asi 5 g soli denně. Obsah soli najdeš v tabulce výživových údajů na
           obalu, takže můžeš výrobky porovnávat a vybírat ty s nižším obsahem.
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o sodíku neplatí?"
+        options:
+          - { text: "Nedostatek z nízkého příjmu ve stravě je častý.", correct: true, why: "Neplatí: nedostatek z nízkého příjmu je vzácný; hyponatrémie hrozí spíš při velkých ztrátách sodíku a tekutin nebo při nadměrném pití vody." }
+          - { text: "Jeho vysoký příjem zvyšuje krevní tlak.", why: "Platí – a s ním i riziko kardiovaskulárních nemocí." }
+          - { text: "Vyšší příjem zvyšuje vylučování vápníku močí.", why: "Platí – skripta to uvádějí jako další riziko vysokého příjmu." }
+          - { text: "Významná část pochází ze soli přidané při výrobě.", why: "Platí – sůl je skrytá např. v pečivu, sýrech, masných výrobcích a hotových jídlech." }
 
   - id: min.draslik
     title: Draslík
@@ -335,18 +394,18 @@ points:
     tier: B
     criteria: [1f]
     prereqs: [min.deleni]
-    confusableWith: [min.sodik]
+    confusableWith: [min.sodik, min.horcik]
     source: { pages: [58], anchor: "představuje hlavní kationt intracelulární tekutiny" }
     explanation: >-
-      Draslík (K) je hlavní kationt uvnitř buněk (hodně ve svalech). Udržuje membránový potenciál,
-      nervosvalovou činnost, hospodaření s tekutinami a acidobazickou rovnováhu; dostatek příznivě
-      působí na krevní tlak. Zdroje: zelenina, ovoce, brambory, luštěniny, ořechy; při vaření přechází
-      do vody. Ztráty zvracením, průjmy, léky → slabost, křeče, poruchy rytmu. Hyperkalémie hrozí
-      hlavně při nemocných ledvinách.
+      Draslík (K) je hlavní kationt intracelulární (vnitrobuněčné) tekutiny, hodně ho je ve svalech.
+      Udržuje membránový potenciál, nervosvalovou činnost, hospodaření s tekutinami a acidobazickou
+      rovnováhu; dostatek příznivě působí na krevní tlak. Zdroje: zelenina, ovoce, brambory, luštěniny,
+      ořechy; při vaření přechází do vody. Ztráty zvracením, průjmy, léky → slabost, křeče, poruchy
+      rytmu. Hyperkalémie hrozí hlavně při nemocných ledvinách.
     exercises:
       - id: tlak
         type: choice
-        prompt: "Který minerál je podle skript spojen s příznivým působením na krevní tlak?"
+        prompt: "Která minerální látka je podle skript spojena s příznivým působením na krevní tlak?"
         options:
           - { text: "Draslík", correct: true }
           - { text: "Sodík", why: "Vysoký příjem sodíku krevní tlak naopak zvyšuje." }
@@ -356,6 +415,14 @@ points:
         type: reveal
         prompt: "Co se děje s draslíkem při vaření ve vodě?"
         answer: "Část přechází do vývaru/vody, ve které se potravina vaří."
+      - id: kationt
+        type: choice
+        prompt: "Hlavním kationtem intracelulární (vnitrobuněčné) tekutiny je…"
+        options:
+          - { text: "draslík", correct: true }
+          - { text: "sodík", why: "Sodík je hlavním kationtem extracelulární (mimobuněčné) tekutiny." }
+          - { text: "vápník", why: "Vápník je asi z 99 % uložen v kostech a zubech." }
+          - { text: "hořčík", why: "Hořčík je hlavně v kostech a svalech; hlavním kationtem uvnitř buněk je draslík." }
 
   - id: min.chlor-sira
     title: Chlor a síra
@@ -391,24 +458,25 @@ points:
     tier: A
     criteria: [1f, 6a]
     prereqs: [min.deleni]
+    confusableWith: [min.vapnik-vyuzitelnost]
     source: { pages: [59, 60, 75], anchor: "Hemové železo pochází především z masa" }
     explanation: >-
-      Železo je hlavně v hemoglobinu – slouží k přenosu kyslíku. Hemové železo je hlavně z masa
-      a dalších živočišných zdrojů a má vyšší biologickou dostupnost. Nehemové je hlavně v rostlinách
-      (luštěniny, celozrnné obiloviny, ořechy, semena) a jeho vstřebávání víc závisí na složení stravy.
-      Podporuje ho vitamin C (a žaludeční HCl), snižují ho fytáty a polyfenoly z čaje a kávy – kávu
-      či čaj proto nepij přímo k jídlu bohatému na železo. Vysoké dávky železa se bez vyšetření
-      nedoplňují.
+      Železo je hlavně v hemoglobinu (přenos kyslíku). Hemové železo je hlavně z masa a dalších
+      živočišných zdrojů a má vyšší biologickou dostupnost. Nehemové je hlavně v rostlinách
+      (luštěniny, celozrnné obiloviny, ořechy, semena), ale i v některých živočišných potravinách;
+      jeho vstřebávání víc závisí na složení stravy. Podporuje ho vitamin C (a žaludeční HCl),
+      snižují ho fytáty a polyfenoly z čaje a kávy – kávu či čaj proto nepij přímo k jídlu bohatému
+      na železo. Vysoké dávky železa se bez vyšetření nedoplňují.
     exercises:
       - id: inhibitory
+        version: 2
         type: choice
-        multiple: true
         prompt: "Co snižuje vstřebávání nehemového železa?"
         options:
           - { text: "Polyfenoly z čaje a kávy", correct: true }
-          - { text: "Fytáty", correct: true }
           - { text: "Vitamin C", why: "Vitamin C vstřebávání nehemového železa naopak zvyšuje." }
           - { text: "Kyselina chlorovodíková v žaludku", why: "HCl vstřebávání železa podporuje." }
+          - { text: "Vitamin D", why: "Na vitaminu D závisí vstřebávání vápníku; vstřebávání železa nesnižuje." }
       - id: hemove
         type: choice
         prompt: "Které tvrzení o hemovém železe platí?"
@@ -431,6 +499,14 @@ points:
           tom, s čím ho jíš. Zařaď luštěniny, celozrnné obiloviny, ořechy a semínka a kombinuj je
           se zdrojem vitaminu C, třeba paprikou nebo citrusy. Kávu a čaj si dej raději mimo hlavní
           jídlo, protože polyfenoly vstřebávání snižují.
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o železe z potravy neplatí?"
+        options:
+          - { text: "Nehemové železo se vstřebává lépe než hemové.", correct: true, why: "Neplatí: vyšší biologickou dostupnost má hemové železo (hlavně z masa)." }
+          - { text: "Nehemové železo je i v některých živočišných potravinách.", why: "Platí – nehemové železo je hlavně v rostlinách, ale najdeme ho i v některých živočišných potravinách." }
+          - { text: "Vitamin C zvyšuje vstřebávání nehemového železa.", why: "Platí – proto se rostlinné zdroje železa vyplatí kombinovat se zdrojem vitaminu C." }
+          - { text: "Fytáty vstřebávání nehemového železa snižují.", why: "Platí – fytáty z celozrnných obilovin, luštěnin, ořechů a semen vstřebávání snižují." }
 
   - id: min.zelezo-nedostatek
     title: Železo – funkce, nedostatek a nadbytek
@@ -471,19 +547,27 @@ points:
             why: "Polyfenoly z kávy vstřebávání železa snižují."
       - id: riziko
         type: choice
-        version: 2
+        version: 3
         prompt: "Kdo má podle kapitoly o minerálních látkách vyšší potřebu železa?"
         options:
           - { text: "Menstruující a těhotné ženy", correct: true }
           - { text: "Muži nad 50 let", why: "Skripta je mezi skupinami s vyšší potřebou neuvádějí." }
           - { text: "Ženy po menopauze", why: "Po menopauze odpadají menstruační ztráty." }
-          - { text: "Sportovci s vysokým příjmem masa", why: "Maso je dobrým zdrojem hemového železa; skripta tuto skupinu v kap. 7 neuvádějí." }
+          - { text: "Lidé s dědičnou hemochromatózou", why: "Při hemochromatóze se železo vstřebává nadměrně a hromadí se v těle; vyšší potřebu tito lidé nemají." }
       - id: anemie
         type: reveal
         prompt: "Jak se projevuje anémie z nedostatku železa a jaké má příčiny?"
         answer: >-
           Únava, slabost, nižší výkonnost, dušnost při námaze. Příčiny: nízký příjem, horší
           vstřebávání, zvýšená potřeba, krevní ztráty (silná menstruace, jiné krvácení).
+      - id: hemoglobin
+        type: choice
+        prompt: "Kde se v těle nachází největší část železa?"
+        options:
+          - { text: "V hemoglobinu", correct: true }
+          - { text: "V myoglobinu", why: "V myoglobinu svalů železo také je, největší část ale připadá na hemoglobin." }
+          - { text: "V kostech a zubech", why: "V kostech a zubech je uložena většina vápníku a fosforu, ne železa." }
+          - { text: "Ve štítné žláze", why: "Se štítnou žlázou souvisí jód (součást jejích hormonů); železo je hlavně v hemoglobinu." }
 
   - id: min.jod
     title: Jód a štítná žláza
@@ -491,18 +575,20 @@ points:
     tier: A
     criteria: [1f, 7f]
     prereqs: [min.deleni]
+    confusableWith: [min.selen]
     note: >-
-      Kap. 7 (s. 60) uvádí jen „v těhotenství a při kojení vyšší“; 250 µg (WHO) je ze s. 218.
-      Hodnota EFSA 200 µg pro těhotné a kojící je doplněna (EFSA 2014); horní bezpečný příjem
-      jódu pro dospělé je podle EFSA 600 µg denně.
+      Kap. 7 (s. 60) uvádí jen „v těhotenství a při kojení vyšší“; 250 µg (WHO) je ze s. 218,
+      s. 135 uvádí 220–250 µg. Mimo skripta: EFSA uvádí pro těhotné a kojící 200 µg a horní
+      bezpečný příjem jódu pro dospělé 600 µg denně. S. 244 doporučuje při snížené funkci štítné
+      žlázy strumigenní zeleninu omezit (ne se jí úplně vyhýbat).
     source: { pages: [60, 218], anchor: "Je nezbytnou součástí hormonů štítné žlázy" }
     explanation: >-
       Jód je součástí hormonů štítné žlázy tyroxinu (T4) a trijodtyroninu (T3), které řídí
       metabolismus, růst a vývoj. Zvlášť důležitý je v těhotenství a raném dětství pro vývoj
-      nervové soustavy. Dospělí asi 150 µg denně, těhotné a kojící více (EFSA 200 µg, skripta podle
-      WHO 250 µg). Zdroje: jodizovaná sůl, mořské ryby a plody, mléčné výrobky; mořské řasy mohou
-      mít extrémně mnoho. Nedostatek: porucha štítné žlázy, struma. Škodí i nadbytek. Strumigenní
-      látky z brukvovité zeleniny nevadí při dostatku jódu.
+      nervové soustavy. Dospělí asi 150 µg denně, v těhotenství a při kojení víc (skripta uvádějí
+      250 µg podle WHO). Zdroje: především jodizovaná sůl, dále mořské ryby a plody, mléčné výrobky;
+      mořské řasy mohou mít extrémně mnoho. Nedostatek: porucha štítné žlázy, struma. Škodí
+      i nadbytek. Strumigenní látky z brukvovité zeleniny při dostatku jódu nevadí.
     exercises:
       - id: hormony
         version: 2
@@ -535,6 +621,14 @@ points:
           V těhotenství je nezbytný pro vývoj nervové soustavy plodu, proto je potřeba vyšší než
           běžných 150 µg. Zdrojem je jodizovaná sůl, mořské ryby a mléčné výrobky. Nadbytek také
           škodí, proto pozor na mořské řasy a doplňky s velmi vysokým obsahem.
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o jódu neplatí?"
+        options:
+          - { text: "Při dostatku jódu je vhodné se brukvovité zelenině vyhýbat.", correct: true, why: "Neplatí: při dostatečném příjmu jódu a běžném množství není důvod se brukvovité zelenině kvůli strumigenům vyhýbat." }
+          - { text: "Hlavním zdrojem jódu ve stravě je jodizovaná sůl.", why: "Platí – skripta uvádějí především jodizovanou sůl, dále mořské ryby a mléčné výrobky." }
+          - { text: "Škodit může i nadbytek jódu, nejen jeho nedostatek.", why: "Platí – vysoký příjem může u citlivých lidí narušit funkci štítné žlázy." }
+          - { text: "V těhotenství a při kojení je potřeba jódu vyšší než obvykle.", why: "Platí – jód je nezbytný pro vývoj nervové soustavy plodu." }
 
   - id: min.zinek
     title: Zinek
@@ -560,15 +654,14 @@ points:
           - { text: "Způsobuje strumu.", why: "Struma souvisí s jódem." }
           - { text: "Ukládá se v játrech jako železo při hemochromatóze.", why: "Skripta jako riziko vysokých dávek zinku uvádějí nedostatek mědi." }
       - id: nedostatek
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které projevy jsou typické pro nedostatek zinku?"
+        prompt: "Který projev je typický pro nedostatek zinku?"
         options:
           - { text: "Poruchy chuti a čichu", correct: true }
-          - { text: "Horší hojení ran", correct: true }
-          - { text: "Snížená imunita", correct: true }
-          - { text: "Šeroslepost", why: "Šeroslepost je typická pro nedostatek vitaminu A." }
-          - { text: "Struma", why: "Struma je z nedostatku jódu." }
+          - { text: "Svalový třes a křeče", why: "Třes a křeče skripta uvádějí u nedostatku hořčíku." }
+          - { text: "Zvětšení štítné žlázy", why: "Zvětšení štítné žlázy (struma) vzniká z nedostatku jódu." }
+          - { text: "Zvýšená kazivost zubů", why: "Kazivostí zubů se může projevit nedostatek fluoru." }
       - id: zasoby
         type: reveal
         prompt: "Proč je u zinku důležitý pravidelný příjem a co ovlivňuje jeho potřebu?"
@@ -586,10 +679,10 @@ points:
     source: { pages: [61], anchor: "V organismu je součástí selenoproteinů" }
     explanation: >-
       Selen (Se) je součástí selenoproteinů: antioxidační ochrana buněk, imunita a metabolismus hormonů
-      štítné žlázy (přeměna T4 na aktivnější T3). Dospělí asi 70 µg denně. Obsah v potravinách závisí
-      na půdě (Finsko ho přidává do hnojiv). Zdroje: maso, ryby, vejce, ořechy, semena; para ořechy
-      mají hodně, ale velmi kolísavě. Nadbytek způsobuje selenózu: vypadávání vlasů, lámavé nehty,
-      kožní a zažívací obtíže.
+      štítné žlázy (přeměna T4 na aktivnější T3; součástí samotných hormonů je jód). Dospělí asi
+      70 µg denně. Obsah v potravinách závisí na půdě (Finsko ho přidává do hnojiv). Zdroje: maso,
+      ryby, vejce, ořechy, semena; para ořechy mají hodně, ale velmi kolísavě. Nadbytek způsobuje
+      selenózu: vypadávání vlasů, lámavé nehty, kožní a zažívací obtíže.
     exercises:
       - id: selenoza
         type: choice
@@ -603,6 +696,14 @@ points:
         type: reveal
         prompt: "Jak souvisí selen se štítnou žlázou?"
         answer: "Selenoproteiny se účastní přeměny hormonu T4 na biologicky aktivnější T3."
+      - id: t4-t3
+        type: choice
+        prompt: "Jak se selen podílí na činnosti štítné žlázy?"
+        options:
+          - { text: "Účastní se přeměny T4 na aktivnější T3.", correct: true }
+          - { text: "Je přímou součástí hormonů T3 a T4.", why: "Součástí hormonů štítné žlázy je jód; selenoproteiny se účastní jejich přeměny." }
+          - { text: "Je součástí hormonu TSH z hypofýzy.", why: "TSH štítnou žlázu řídí, selen ale neobsahuje." }
+          - { text: "Snižuje využití jódu ve štítné žláze.", why: "Využití jódu snižují strumigenní látky, ne selen." }
 
   - id: min.med-mangan
     title: Měď a mangan
@@ -693,6 +794,14 @@ points:
           - { text: "Při smažení na rozpáleném tuku", why: "Uvolňování znásobuje vaření kyselých potravin." }
           - { text: "Při skladování potravin v mrazáku", why: "Skripta zmiňují vaření kyselých potravin." }
           - { text: "Při vaření bez přidané soli", why: "Rozhoduje kyselost potraviny, ne sůl." }
+      - id: kaz
+        type: choice
+        prompt: "Nedostatek kterého prvku se může projevit kazivostí zubů?"
+        options:
+          - { text: "Fluoru", correct: true }
+          - { text: "Jódu", why: "Nedostatek jódu vede k poruchám štítné žlázy a ke strumě." }
+          - { text: "Zinku", why: "Nedostatek zinku se projevuje třeba poruchami chuti a čichu a horším hojením ran." }
+          - { text: "Železa", why: "Nedostatek železa vede k anémii." }
 
   - id: min.referencni-hodnoty
     title: Doporučený příjem minerálních látek – klíčová čísla

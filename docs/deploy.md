@@ -56,16 +56,20 @@ her own passphrase. Nothing here costs money on the free tiers; check the curren
 
 ## Maintenance mode (`MAINTENANCE=1`)
 
-Every page shows the maintenance sign (`src/app/udrzba`, "Nutri se teď dusí pod pokličkou"); the learner and admin
-logins are gone, every API call answers 401 (an open tab then goes to /login and so to the sign) and writes nothing,
-both session cookies are cleared, and the sign forgets the app's browser data (`nutri.*`: queued answers, open session,
-ticks) — so nothing from before a data reset comes back later. Locally: `MAINTENANCE=1 pnpm dev`.
+Every learner page shows the maintenance sign (`src/app/udrzba`, "Nutri se teď dusí pod pokličkou"); the learner
+login is gone, every learner API call answers 401 (an open tab then goes to /login and so to the sign) and writes
+nothing, the learner session cookie is cleared, and the sign forgets the app's browser data (`nutri.*`: queued answers,
+open session, ticks) — so nothing from before a data reset comes back later. The admin area stays open to the admin
+(since 2026-12-21), so the content review goes on while the learners wait; it writes only its own table
+(`content_review`). Locally: `MAINTENANCE=1 pnpm dev`.
 
 1. Vercel → Settings → Environment Variables (Production): add `MAINTENANCE=1`; replace `SESSION_SECRET`
    (`openssl rand -base64 32`; logs out devices that never open the sign during maintenance); new passphrases as
    needed. Env changes apply only to a new deployment: push, or Deployments → Redeploy.
-2. Check: the URL shows the sign (also `/login`, `/admin`); `curl -i https://<url>/api/state` → `401`.
-3. While it is on, the app touches nothing in the database: back up, reset or migrate safely.
+2. Check: the URL shows the sign (also `/login`); `/admin` asks for the admin passphrase;
+   `curl -i https://<url>/api/state` → `401`.
+3. While it is on, nothing touches the learners' data (only the admin's review marks are written): back up, reset or
+   migrate safely.
 4. Off: delete `MAINTENANCE` (with the new passphrases in place), redeploy.
 
 ## Fresh start for the January retake (2026-12-16)

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { proxy } from "./proxy";
-import { createSessionToken } from "./server/session";
+import { createAdminToken, createSessionToken } from "./server/session";
 
 const env = process.env as Record<string, string | undefined>;
 const req = (path: string, cookies: Record<string, string> = {}) =>
@@ -16,6 +16,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   delete env.MAINTENANCE;
+  delete env.ADMIN_PASSPHRASE;
 });
 
 describe("maintenance mode (MAINTENANCE=1)", () => {
@@ -23,25 +24,40 @@ describe("maintenance mode (MAINTENANCE=1)", () => {
     env.MAINTENANCE = "1";
   });
 
-  it("shows the sign in place of every page, the logins and admin included", async () => {
-    for (const path of ["/", "/studium", "/login", "/admin", "/admin/login"]) {
+  it("shows the sign in place of every learner page, her login included", async () => {
+    for (const path of ["/", "/studium", "/login", "/temata/telo"]) {
       const res = await proxy(req(path));
       expect(rewrittenTo(res), path).toBe("http://localhost/udrzba");
     }
   });
 
-  it("closes the API with 401 (an open tab goes to /login and so to the sign), even with a valid session", async () => {
+  it("closes the learner API with 401 (an open tab goes to /login and so to the sign), even with a valid session", async () => {
     const { token } = await createSessionToken("l1");
-    for (const path of ["/api/state", "/api/events", "/api/login", "/api/admin/login"]) {
+    for (const path of ["/api/state", "/api/events", "/api/login", "/api/tutor"]) {
       const res = await proxy(req(path, { nutri_session: token }));
       expect(res.status, path).toBe(401);
     }
   });
 
-  it("clears both session cookies", async () => {
+  it("keeps the admin area open to the admin only", async () => {
+    env.ADMIN_PASSPHRASE = "zimni les";
+    expect((await proxy(req("/admin/login"))).status).toBe(200);
+    expect((await proxy(req("/api/admin/login"))).status).toBe(200);
+    expect((await proxy(req("/admin/revize"))).headers.get("location")).toBe("http://localhost/admin/login");
+    expect((await proxy(req("/api/admin/review"))).status).toBe(401);
+    const { token: learner } = await createSessionToken("l1");
+    expect((await proxy(req("/admin/revize", { nutri_session: learner }))).headers.get("location")).toBe("http://localhost/admin/login");
+    const { token: admin } = await createAdminToken();
+    for (const path of ["/admin", "/admin/revize", "/api/admin/review"]) {
+      const res = await proxy(req(path, { nutri_admin: admin }));
+      expect([res.status, rewrittenTo(res)], path).toEqual([200, null]);
+    }
+  });
+
+  it("clears the learner's session cookie, not the admin's", async () => {
     const res = await proxy(req("/", { nutri_session: "x", nutri_admin: "y" }));
     const cleared = res.headers.getSetCookie().filter((c) => /Max-Age=0/i.test(c) && /Path=\//.test(c));
-    expect(cleared.map((c) => c.split("=")[0]).sort()).toEqual(["nutri_admin", "nutri_session"]);
+    expect(cleared.map((c) => c.split("=")[0])).toEqual(["nutri_session"]);
   });
 });
 

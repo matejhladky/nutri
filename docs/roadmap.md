@@ -437,8 +437,8 @@ notes over quickly.
 - The "Ahoj Mari" greeter is hidden (`SHOW_GREETER` in `src/lib/cats.ts`).
 
 The loop from step 2 on: batch → `content:check` → verifier → commit → the owner reviews it in Revize → notes pasted
-from Připomínky → fix, check, commit → the fixed items come back as "Upraveno po připomínce". In production the admin
-works only outside maintenance mode (the proxy closes it with the rest).
+from Připomínky → fix, check, commit → the fixed items come back as "Upraveno po připomínce". Since 2026-12-21 the admin
+stays open in maintenance mode, so the review goes on while she waits for the finished version.
 
 ## R22 — A narwhal on Dnes ✅ (2026-12-18)
 

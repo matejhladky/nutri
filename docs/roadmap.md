@@ -468,11 +468,41 @@ Tests: unit (prompt, scoping, history, limits, the API on the scripted model), e
 retry, Výklad and Témata, learner isolation, admin try-out). `pnpm tutor:eval` (~40 questions, ≈ $2) is ready; it
 runs once the key is in `.env.local`. Steps: `docs/deploy.md` "Tutor chat".
 
+## R25 — Retake version, step 2: the content in the test's format ✅ (2026-12-21)
+
+Every topic with written-test points, in four batches: minerals, the body, metabolism; carbohydrates, fats, proteins,
+vitamins; nutrient groups, alcohol, phytochemicals and recommendations, body measurement (and the last two off-format
+questions in diseases); food technology, additives, labelling. Each file by an author (the whole script grepped for
+contradictions), then an independent verifier (`docs/content-verification.md`); findings applied, validated and
+committed per batch.
+
+- Every choice question on a written-test point is one question, four options, one right: 76 multi-select and
+  three-option questions converted (version bumped). Side points (tier B/C) with a single reveal or explain question
+  and the model cases stay as they are.
+- 125 new questions in the test's style: which statement doesn't hold, the same fact asked both ways, where something
+  is formed, stored, acting or absorbed, "nejvíce / především". One duplicate removed; exercises 1125 → 1249.
+- Rules the reviews settled, now in every brief: the false statement of a "neplatí" question is not the only absolute
+  (jen, vždy, musí…) and none of its options is negated; the key is not the option sharing a part with all the others,
+  nor the longest or the only hedged one; a statement false only per the script says "podle skript"; rank words
+  ("hlavně") are in the Výklad too; the script's own terms (minerální látky, not minerály).
+- Corrections: chymosin in children's stomachs (course-disputed: humans have only a non-functional gene, p. 74);
+  EPA/DHA called essential (course-disputed, p. 130 vs pp. 24, 26); fibre is "not the main source of energy"
+  (8 kJ/g); the vitamin C stone risk is in the script after all (p. 239, audit corrected); organic food may contain
+  only additives from the EU's closed list; allergens and additives from spice mixes under 2 % are always listed; the
+  NOVA and vitamin K notes.
+
+Simulated (25 days from 22 Dec, final content, model estimates): at 90 min/day every key point, safety point and case,
+every written criterion met — predicted recall 0.92–0.98, for a weaker learner (accuracy ×0.8) 0.80–0.88 at about
+100 real minutes a day; at 60 min/day 178/186 key points (weaker 165, recall 0.54–0.92, additives and food technology
+weakest); at 45 min/day 154/186. For her: 90 minutes a day (60 at the least), every day.
+
 ## Status
 
 The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam on Sat 16 Jan 2027; Danča uses the
-app again (R23). Production (Vercel
-+ Neon) is in maintenance mode (R18) with the data reset (R19). Step 1 of the retake version (R20) and the content
-review (R21) are deployed behind the maintenance sign; next: reopen (`docs/deploy.md` step 5), then the step 2 content
-batches, each reviewed by the owner in Revize. Known limits: content is AI-authored and AI-verified (the owner's review starts with step 2); the time model is an estimate until calibrated by her own answers; Czech supplement and food law changed
-in 2024–2025 and may change again.
+app again (R23). Production (Vercel + Neon) is in maintenance mode (R18) with the data reset (R19). The retake version
+is ready: step 1 (R20), the content review in the admin (R21) and step 2, the content in the test's format (R25); the
+tutor (R24) is in the code, off until `TUTOR` is set. Next: push and reopen (`docs/deploy.md` step 5) with her daily
+time at 90 minutes; the owner reviews the step 2 batches in Revize (fixed items come back there on their own).
+Possible later: a practice test (75 questions, 75 minutes, scored by the real rules). Known limits: content is
+AI-authored and AI-verified (the owner's review is under way in Revize); the time model is an estimate until
+calibrated by her own answers; Czech supplement and food law changed in 2024–2025 and may change again.

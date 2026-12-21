@@ -82,9 +82,10 @@ code is gone (her rows stay in backups and in `reports`).
 3. `DATABASE_URL='…' pnpm db:reset` → backup + counts; then the same with `--yes`. Copy the backup file off this machine.
 4. Push the one-learner code (maintenance stays on). Once the content for the retake is ready: set
    `LEARNER_1_EXAM_DATE` (or `EXAM_DATE` in code), turn maintenance off, redeploy.
-5. Reopening (R20, exam Sat 2027-01-16, now `EXAM_DATE` in code): push step 1; in Vercel delete `LEARNER_1_EXAM_DATE`
-   if set (or set it to `2027-01-16`), then delete `MAINTENANCE` (or set it to `0`) and redeploy. Give her the new
-   passphrase. Her settings were reset: the daily minutes default to 45 — the bank needs 60–90 (Nastavení).
+5. Reopening (R20 and R25, exam Sat 2027-01-16, now `EXAM_DATE` in code): push steps 1 and 2; in Vercel delete
+   `LEARNER_1_EXAM_DATE` if set (or set it to `2027-01-16`), leave `TUTOR` unset (off), then delete `MAINTENANCE` (or
+   set it to `0`) and redeploy. Give her the new passphrase. Her settings were reset: the daily minutes default to
+   45 — she should pick 90 in Nastavení (60 at the least; R25).
 
 ## Danča back (2026-12-18)
 

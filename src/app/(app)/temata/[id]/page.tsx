@@ -7,6 +7,7 @@ import { pagesLabel, topicsById } from "@/lib/content";
 import { Icon } from "@/components/ui";
 import { StatusDot, statusMeta } from "@/components/StatusDot";
 import { NoteBox, Reading } from "@/components/study/shared";
+import { AskButton } from "@/components/study/Tutor";
 
 export default function TopicPage() {
   const { id } = useParams<{ id: string }>();
@@ -53,6 +54,7 @@ export default function TopicPage() {
                 <div className="flex flex-col gap-4 pb-5 pl-6">
                   <Reading className="!text-[16.5px]">{p.explanation}</Reading>
                   <NoteBox point={p} />
+                  <AskButton context={{ pointId: p.id, place: "topic" }} title={p.title} />
                   <p className="text-[13.5px] text-faint">
                     Skripta {pagesLabel(p.source.pages)}, {statusMeta[st].label.toLowerCase()}
                   </p>

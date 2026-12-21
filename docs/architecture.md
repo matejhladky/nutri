@@ -49,7 +49,7 @@ Browser: planner + evaluate + scheduler (same pure engine) ──events──▶
   Login/logout are full page loads. Existing single-learner data migrates to `l1` on first start (`db.ts`, one atomic
   `DO` block under an advisory lock).
 - **API:** `GET /api/state`, `POST /api/events`, `POST /api/settings`, `POST /api/reports`, `POST /api/activity`,
-  `POST /api/login|logout`.
+  `POST|PATCH /api/tutor`, `POST /api/login|logout`.
 - **Activity** (Pokrok, Dnes): `GET /api/state` returns `answersByDay` — answer events (not intros) per study day for
   the last 14 days, this learner only; the client adds queued answers and counts live. "New points" = points whose
   `introducedAt` falls in the last 7 study days. No goals, streaks or estimates.
@@ -91,6 +91,23 @@ Browser: planner + evaluate + scheduler (same pure engine) ──events──▶
 - **Notices and guide page** (`src/lib/news.ts`, `src/lib/guide.ts`): mechanisms kept, no entries since 2026-12-16 (the
   December ones are in git history). The comparison line with the other learner (`buddy`) was removed then.
 - **Reports:** an open report hides that exercise (or the whole point if no exercise id) until resolved in the DB.
+- **Tutor chat** ("Zeptat se", `src/server/tutor/`, `src/components/study/Tutor.tsx`): a chat about the point on screen,
+  offered on the Výklad, on a point in Témata, and on a card once she has answered (never before). `TUTOR` = off
+  (default) | admin (only the admin's preview, stored as learner `admin`) | on; off without a model. Model
+  `claude-opus-5-5`, effort low, streamed; server-side refusal fallback on (`fallbacks: "default"`), a reply refused by
+  the whole chain shows a neutral line. **Grounding:** the system prompt is built from the checked content only — the
+  instructions with the course outline, the whole topic (every point's Výklad and note), the point with its questions
+  and the course answers, related points from other topics, and what she just did (her option, the right one, her
+  self-grade or ticked key points). For the exam the course answer counts; disputed points keep the three-part note;
+  numbers only from the material; safety before the script in counselling. The three blocks go from most to least
+  shared (prompt cache); a conversation keeps the context it was opened from (`tutor_conversations`), so every turn
+  rebuilds the same prompt; only answered messages go back to the model (`tutor_messages.reply_to`, `stop_reason`).
+  Limits: 1000 characters, 20 messages a conversation, 40 a learner in 24 hours. She can flag a reply; the admin reads
+  her conversations (read-only) under her overview. `POST|PATCH /api/tutor` (learner, `authLearner`),
+  `/api/admin/tutor` (admin try-out). Key: `ANTHROPIC_API_KEY` only, never another credential; always
+  `api.anthropic.com` — the SDK would follow `ANTHROPIC_BASE_URL` and add `ANTHROPIC_CUSTOM_HEADERS`, which the owner's
+  machine sets for Claude Code (a test checks the client ignores them). `pnpm tutor:eval`:
+  ~40 questions → report.
 - `cacheComponents` is **off**: every page is per-learner and dynamic; the static-shell model adds Suspense
   constraints without benefit here.
 - **UI:** Czech, mobile-first, one card at a time; keyboard: Enter = confirm/next, Space = reveal, 1–4 = options /
@@ -272,4 +289,5 @@ until reviewed.
 | 2026-12-17 | Retake on Sat 2027-01-16; written-test points ×3 and the focus criteria (2a–2g, 1f, 1d) ×1.25 in the priority; the test's format (single-answer multiple choice) about twice as often on written-test points; calculations never asked; no emphasis in questions (build check, `src/content/style.ts`) | she failed the written test, which gates the rest; her feedback (one right answer of four, trap wording, nothing highlighted, most questions on physiology/digestion/metabolism) and December data (minerals 48 %, proteins 52 %, multi-select 35 % right; half her time on oral/practical content). Three questions per criterion, two right in each, so no written criterion may stay thin: simulated, focus ×1.5 left the thinnest at ~0.55 predicted recall, ×1.25 at ≥ 0.62 |
 | 2026-12-17 | Content review in the admin: Revize (new and changed items as real cards, swipe, one tap) and Připomínky (notes copied for Claude as text); `content_review` table + committed baseline; the greeter hidden | the retake needs a content revision; the owner reviews what it changes the way Lucka will see it, fast, and hands notes over as text Claude can act on; review marks are per version, so a fix comes back on its own |
 | 2026-12-18 | Second learner back (Danča, `l2`): her login, settings, progress and admin tab; the comparison line and per-learner notices stay out | she wants to use the app again; the per-learner scoping never left, so only the learner list, her defaults, the tests and the docs return. The teasing comparison line was off in the last week before the first exam, and now one of them has passed: back only if the owner asks |
+| 2026-12-18 | Tutor chat ("Zeptat se") on Claude (`claude-opus-5-5`, the owner's personal Console key), behind `TUTOR`; grounded in the checked content, which stays the only course material; open answers are still self-graded | Lucka takes the Výklad to an AI chat when it isn't enough; in the app the chat knows the point, her answer and the course's answers, and tells the course answer from current knowledge. Off by default, admin-only first; limits cap the cost; she knows the owner can read her chats. An AI judge of open answers stays for later, after the chat has proven itself |
 | 2026-12-17 | Safety ×3 → ×1.5 and model case ×2.5 → ×1.5 in the priority | multiplied by the written-test weight they opened her first session with pregnancy, vitamin K, bioimpedance and the cases' BMR chain — none of the first 17 new points from the focus areas; at ×1.5, 15 of the first 25 are; simulated (60 min, weaker learner) the thinnest written criterion went 0.62 → 0.68, every safety point and case still met |

@@ -22,10 +22,13 @@ Deployment runbook: `docs/deploy.md`.
 - `pnpm test:e2e` — Playwright smoke tests; builds and serves on :3100 with an isolated `.pglite-e2e/` DB
 - `pnpm db:rebuild` — rebuild the cached `point_state` from the event log (DATABASE_URL or local PGlite)
 - `pnpm db:backup` — export all tables to `backups/*.json` (gitignored) without touching the schema
-- `pnpm db:reset [--yes]` — backup, then delete all study data (events, states, settings, activity; reports stay)
+- `pnpm db:reset [--yes]` — backup, then delete all study data (events, states, settings, activity, tutor chats;
+  reports stay)
 - `pnpm content:flags` — quality flags for inspection (`reports/flags.md`); `pnpm simulate matrix` — planner scenarios
 - `pnpm content:baseline` — record the current content as what the admin's Revize compares against (only to start the
   review afresh; marks are kept per version, so changed items come back anyway)
+- `pnpm tutor:eval` — the tutor on ~40 test questions → `reports/tutor-eval.md`. Without flags it only estimates the cost;
+  `--fake` runs the scripted model (free); `--yes` runs the real model (≈ $2 of the owner's money: ask first)
 
 ## Hard constraints
 
@@ -36,7 +39,11 @@ Deployment runbook: `docs/deploy.md`.
 - UI stays **minimal** (learner and admin): no usage instructions or hints, no informative labels or annotations the
   task doesn't need. Show content the way the app shows it.
 - Do not deploy, push, or create external services without the user's explicit approval. Build locally.
-- Content is "code": YAML in `content/` is the source of truth; never generate content at runtime.
+- `ANTHROPIC_API_KEY` (the tutor; the owner's personal Console account) lives only in `.env.local` and Vercel: never
+  export it in a shell, print it or commit it. Tests and local work use the scripted model (`TUTOR_FAKE=1`). The tutor
+  always calls api.anthropic.com: this shell's `ANTHROPIC_BASE_URL` / `ANTHROPIC_CUSTOM_HEADERS` are Claude Code's.
+- Content is "code": YAML in `content/` is the source of truth; never generate content at runtime. The one exception is
+  the tutor chat ("Zeptat se"): it explains around the checked content at runtime and never becomes course material.
 
 ## Content rules (see `docs/content-authoring.md`, `docs/content-verification.md`)
 
@@ -60,6 +67,8 @@ Deployment runbook: `docs/deploy.md`.
 ## Code map
 
 - `src/content/` — schema (zod), formulas (course calculation methods, seeded params), validation
+- `src/server/tutor/` — tutor chat: `prompt` (pure, from the content), `provider` (the only Anthropic SDK user; scripted
+  model with `TUTOR_FAKE=1`), `store`, `handler` (both API routes), `mode` (`TUTOR` = off | admin | on)
 - `src/server/` — DB adapter, event store, auth · `src/client/` — store (optimistic state), outbox, session
 - `src/components/study/` — study screen & cards · `src/app/(app)/` — pages · `src/app/api/` — route handlers
 - `src/engine/` — pure, shared client/server: `evaluate` (answer → grade), `scheduler` (ts-fsrs wrapper),

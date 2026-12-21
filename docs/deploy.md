@@ -25,6 +25,7 @@ her own passphrase. Nothing here costs money on the free tiers; check the curren
      Optional `LEARNER_n_LABEL` = the name shown there (nominative; defaults "Lucka", "Danča").
    - `SESSION_SECRET` — `openssl rand -base64 32`.
    - `DATABASE_URL` — set by the Neon integration. Without it the app refuses to start on Vercel (no silent local DB).
+   - Optional, the tutor chat: `ANTHROPIC_API_KEY` and `TUTOR` (off | admin | on) — see "Tutor chat" below.
 6. Deploy.
 
 ## Smoke check after deploying (5 min)
@@ -50,7 +51,7 @@ her own passphrase. Nothing here costs money on the free tiers; check the curren
 - **Rotate access:** change a `LEARNER_n_PASSPHRASE` (that learner's new logins) and `SESSION_SECRET` (logs out every
   device), redeploy. Removing a passphrase also ends that learner's existing sessions.
 - **Fresh start** (`pnpm db:reset`): backs up every table, then deletes all study data — events, point states, settings,
-  activity — in one transaction; reports and the schema stay. Without `--yes` it only backs up and shows the counts.
+  activity, tutor chats — in one transaction; reports, the content review and the schema stay. Without `--yes` it only backs up and shows the counts.
   Only while maintenance mode is on (no open tab may write during or after it).
 
 ## Maintenance mode (`MAINTENANCE=1`)
@@ -89,6 +90,27 @@ code is gone (her rows stay in backups and in `reports`).
 2. Push the code, or redeploy if it is already live (a changed variable needs a new deployment).
 3. Give her the passphrase. She starts from zero (her study data was reset on 2026-12-16): daily minutes default to 45.
    Her reports from before are still in `reports`; the open ones keep hiding those items for her until resolved.
+
+## Tutor chat (2026-12-18)
+
+The "Zeptat se" chat runs on the owner's personal Anthropic Console account, not on the company plan Claude Code uses.
+
+1. **Console** (platform.claude.com, personal account): prepaid credit and a monthly spend limit (start around $40).
+   A message costs roughly 3–10 cents (the first in a conversation more: it writes the topic to the cache; the eval
+   report shows the real figures); the daily limits cap the worst case near $8 a day for both learners. At the limit
+   the replies fail ("Odpověď se nepodařilo načíst.") until it is raised. Two API keys: one for Vercel, one for local
+   evals — each can be revoked alone.
+2. **Local key:** in `.env.local` as `ANTHROPIC_API_KEY=…` (gitignored). Never `export` it in a shell: Claude Code
+   may use an exported key instead of its own login. `pnpm tutor:eval` shows the estimate; `--yes` runs it and writes
+   `reports/tutor-eval.md` to read through.
+3. **Vercel → Environment Variables (Production):** `ANTHROPIC_API_KEY` (the Vercel key) and `TUTOR=admin`. Redeploy.
+   Try it in the admin (Revize or a preview: answer, then "Zeptat se"; stored as `admin`, never under a learner).
+4. When it answers well: tell the learners the owner can read their chats (admin, under each learner), then
+   `TUTOR=on` and redeploy. Off again: `TUTOR=off` (or remove the key), redeploy.
+5. Never set `TUTOR_FAKE` in Vercel (the scripted model is refused on production anyway).
+
+Flagged replies: in the admin overview, "Rozhovory" (a flagged reply has a red line), or Neon:
+`SELECT * FROM tutor_messages WHERE flagged_at IS NOT NULL ORDER BY created_at DESC;`
 
 ## Known limits
 

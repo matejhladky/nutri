@@ -96,6 +96,33 @@ const SCHEMA = [
      resolved_at TIMESTAMPTZ,
      resolved_by INTEGER
    )`,
+  // Tutor chat (src/server/tutor/store.ts). A conversation keeps the context it was opened from, so every turn rebuilds
+  // the same prompt. learner_id is 'admin' for the owner's try-outs in the admin preview.
+  `CREATE TABLE IF NOT EXISTS tutor_conversations (
+     id TEXT PRIMARY KEY,
+     learner_id TEXT NOT NULL,
+     point_id TEXT NOT NULL,
+     context JSONB NOT NULL,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+   )`,
+  `CREATE INDEX IF NOT EXISTS tutor_conversations_learner_idx ON tutor_conversations (learner_id, created_at)`,
+  // Her messages and the replies. A reply names the message it answers (reply_to) and how it ended (stop_reason:
+  // end_turn, max_tokens, refusal, error, aborted); only answered messages go back to the model.
+  `CREATE TABLE IF NOT EXISTS tutor_messages (
+     id SERIAL PRIMARY KEY,
+     conversation_id TEXT NOT NULL REFERENCES tutor_conversations (id) ON DELETE CASCADE,
+     learner_id TEXT NOT NULL,
+     role TEXT NOT NULL,
+     reply_to INTEGER,
+     text TEXT NOT NULL,
+     stop_reason TEXT,
+     model TEXT,
+     usage JSONB,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+     flagged_at TIMESTAMPTZ
+   )`,
+  `CREATE INDEX IF NOT EXISTS tutor_messages_conversation_idx ON tutor_messages (conversation_id, id)`,
+  `CREATE INDEX IF NOT EXISTS tutor_messages_learner_idx ON tutor_messages (learner_id, created_at)`,
 ];
 
 /** Create the schema and migrate an older one (idempotent). */

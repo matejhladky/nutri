@@ -41,10 +41,13 @@ export function useRecorder(props: ExerciseProps) {
   const [hintUsed, setHintUsed] = useState(props.restored?.hintUsed ?? false);
   /** One answer per card: a double tap or a restored card can never grade twice. */
   const recorded = useRef(!!props.restored);
+  /** What she answered (for the tutor, if she asks about it). */
+  const [response, setResponse] = useState<Response | null>(props.restored?.response ?? null);
   const record = (response: Response, evaluation?: Evaluation, extra?: Pick<AnswerRecord, "caseSteps" | "skipped">) => {
     const ev = evaluation ?? evaluate(props.exercise, response, { hintUsed });
     if (recorded.current) return ev;
     recorded.current = true;
+    setResponse(response);
     props.onRecord({
       exerciseId: props.exercise.id,
       exerciseVersion: props.exercise.version,
@@ -56,7 +59,7 @@ export function useRecorder(props: ExerciseProps) {
     });
     return ev;
   };
-  return { record, hintUsed, setHintUsed };
+  return { record, hintUsed, setHintUsed, response };
 }
 
 export function Prompt({ children }: { children: React.ReactNode }) {

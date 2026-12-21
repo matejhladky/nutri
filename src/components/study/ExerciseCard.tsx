@@ -6,8 +6,10 @@ import { evaluate } from "@/engine/evaluate";
 import type { Evaluation } from "@/engine/types";
 import { topicsById } from "@/lib/content";
 import { plural } from "@/lib/format";
+import { tutorAnswer } from "@/lib/tutor";
 import { ActionBar, Button, CardMeta } from "../ui";
 import { FeedbackFooter, MetaLine, Reading, useKeys, VerdictBadge } from "./shared";
+import { AskButton } from "./Tutor";
 import { FormulaNote, GuessToggle, HintButton, KeyPointResult, KeyPointReview, NumberInput, OptionList, Prompt, useRecorder, useShuffled, Worked, type ExerciseProps as Props } from "./parts";
 import { CaseView } from "./CaseView";
 
@@ -33,7 +35,7 @@ export function ExerciseCard(props: Props) {
 
 function RevealView(props: Props & { exercise: RevealExercise }) {
   const { exercise, point, onNext } = props;
-  const { record, hintUsed, setHintUsed } = useRecorder(props);
+  const { record, hintUsed, setHintUsed, response } = useRecorder(props);
   const [phase, setPhase] = useState<"think" | "revealed" | "dontKnow" | "done">(() =>
     !props.restored ? "think" : props.restored.response.type === "dontKnow" ? "dontKnow" : "done",
   );
@@ -69,6 +71,7 @@ function RevealView(props: Props & { exercise: RevealExercise }) {
       {phase === "revealed" && props.reason === "new" && <Reading>{point.explanation}</Reading>}
       {phase === "revealed" && (
         <>
+          <AskButton context={{ pointId: point.id, place: "exercise", exerciseId: exercise.id }} title={point.title} />
           <MetaLine point={point} exerciseId={exercise.id} />
           <p className="-mb-3 font-medium text-muted md:mb-0 md:text-right">Jak to šlo?</p>
           <ActionBar className="md:!mt-0">
@@ -84,7 +87,7 @@ function RevealView(props: Props & { exercise: RevealExercise }) {
           </ActionBar>
         </>
       )}
-      {(phase === "dontKnow" || phase === "done") && <FeedbackFooter point={point} exerciseId={exercise.id} onNext={onNext} />}
+      {(phase === "dontKnow" || phase === "done") && <FeedbackFooter point={point} exerciseId={exercise.id} answer={tutorAnswer(response)} onNext={onNext} />}
     </>
   );
 }
@@ -93,7 +96,7 @@ function RevealView(props: Props & { exercise: RevealExercise }) {
 
 function ChoiceView(props: Props & { exercise: ChoiceExercise }) {
   const { exercise, point, seed, onNext } = props;
-  const { record, hintUsed, setHintUsed } = useRecorder(props);
+  const { record, hintUsed, setHintUsed, response } = useRecorder(props);
   const order = useShuffled(exercise.options.length, seed);
   const prev = props.restored?.response.type === "choice" ? props.restored.response : null;
   const [selected, setSelected] = useState<number[]>(prev?.selected ?? []);
@@ -140,7 +143,13 @@ function ChoiceView(props: Props & { exercise: ChoiceExercise }) {
         </>
       )}
       {result && (
-        <FeedbackFooter point={point} exerciseId={exercise.id} onNext={onNext} showExplanation={props.reason === "new" || result.outcome !== "correct" || guessed}>
+        <FeedbackFooter
+          point={point}
+          exerciseId={exercise.id}
+          answer={tutorAnswer(response)}
+          onNext={onNext}
+          showExplanation={props.reason === "new" || result.outcome !== "correct" || guessed}
+        >
           <VerdictBadge verdict={result.outcome}>{result.outcome === "correct" && guessed ? "tip vyšel, zopakujeme to" : null}</VerdictBadge>
           {exercise.explanation && <p className="-mt-2 text-[15.5px] text-muted">{exercise.explanation}</p>}
         </FeedbackFooter>
@@ -218,7 +227,7 @@ function NumericView(props: Props & { exercise: NumericExercise }) {
 
 function ExplainView(props: Props & { exercise: ExplainExercise }) {
   const { exercise, point, onNext } = props;
-  const { record } = useRecorder(props);
+  const { record, response } = useRecorder(props);
   const prev = props.restored?.response.type === "explain" ? props.restored.response : null;
   const [phase, setPhase] = useState<"answer" | "check" | "dontKnow" | "done">(() =>
     !props.restored ? "answer" : props.restored.response.type === "dontKnow" ? "dontKnow" : "done",
@@ -285,7 +294,7 @@ function ExplainView(props: Props & { exercise: ExplainExercise }) {
         </div>
       )}
       {phase === "done" && result && (
-        <FeedbackFooter point={point} exerciseId={exercise.id} onNext={onNext} showExplanation={result.outcome !== "correct"}>
+        <FeedbackFooter point={point} exerciseId={exercise.id} answer={tutorAnswer(response)} onNext={onNext} showExplanation={result.outcome !== "correct"}>
           <VerdictBadge verdict={result.outcome}>
             {covered.length} z {n} bodů
           </VerdictBadge>
@@ -293,7 +302,7 @@ function ExplainView(props: Props & { exercise: ExplainExercise }) {
         </FeedbackFooter>
       )}
       {phase === "dontKnow" && (
-        <FeedbackFooter point={point} exerciseId={exercise.id} onNext={onNext} showExplanation={false}>
+        <FeedbackFooter point={point} exerciseId={exercise.id} answer={tutorAnswer(response)} onNext={onNext} showExplanation={false}>
           <VerdictBadge verdict="unknown" />
           <Reading>{exercise.modelAnswer}</Reading>
           <ul className="flex list-disc flex-col gap-1 pl-5 text-[15.5px] text-muted">

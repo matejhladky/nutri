@@ -36,3 +36,6 @@ backups/
 
 # local review pages (content check proposals; never part of the app)
 /review/
+
+# the tutor eval on the scripted model (checks the script, says nothing about the tutor)
+reports/tutor-eval-fake.md

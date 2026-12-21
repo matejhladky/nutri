@@ -14,6 +14,8 @@ import type { ProfileSnapshot } from "@/client/store";
 import { getDb, readOnly } from "./db";
 import { getLearner, learnerLabel, learnerPassphrase } from "./learners";
 import { ADMIN_COOKIE, verifyAdminToken } from "./session";
+import { tutorMode } from "./tutor/mode";
+import { listConversations, type ConversationRow } from "./tutor/store";
 import {
   getAnswersByDay,
   getExtraAnswersByDay,
@@ -51,12 +53,15 @@ export type LearnerOverviewData = {
   activity: ActivityRow[];
   /** Her measured pace (median minutes per question type) and review success rate. */
   timing: Timing;
+  /** Her latest tutor conversations; shown while the tutor is on for her or once there are some. */
+  conversations: ConversationRow[];
+  tutorOn: boolean;
   now: string;
 };
 
 export async function learnerOverview(id: LearnerId, now = new Date()): Promise<LearnerOverviewData> {
   const db = readOnly(await getDb());
-  const [states, settings, answersByDay, extraByDay, reports, activity, timing] = await Promise.all([
+  const [states, settings, answersByDay, extraByDay, reports, activity, timing, conversations] = await Promise.all([
     readStates(id, db),
     getSettings(id, db),
     getAnswersByDay(id, now, 14, db),
@@ -64,6 +69,7 @@ export async function learnerOverview(id: LearnerId, now = new Date()): Promise<
     listReports(id, db),
     listActivity(id, db),
     getObservedTiming(id, typeOf, db),
+    listConversations(id, 30, db),
   ]);
   return {
     id,
@@ -76,6 +82,8 @@ export async function learnerOverview(id: LearnerId, now = new Date()): Promise<
     reports,
     activity,
     timing,
+    conversations,
+    tutorOn: tutorMode() === "on",
     now: now.toISOString(),
   };
 }

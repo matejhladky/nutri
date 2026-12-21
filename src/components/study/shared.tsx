@@ -4,8 +4,13 @@ import type { PointWithTopic } from "@/content/schema";
 import { useStudy } from "@/client/store";
 import { confusablesOf, pagesLabel } from "@/lib/content";
 import { ActionBar, Button } from "../ui";
+import type { TutorAnswer } from "@/lib/tutor";
+import { AskButton } from "./Tutor";
 
-/** Global keyboard shortcuts, ignored while typing in a text field (except keys listed in allowInInputs). */
+/**
+ * Global keyboard shortcuts, ignored while typing in a text field (except keys listed in allowInInputs) and while a
+ * modal dialog is open (the tutor chat, a note): its keys are its own, not the card's underneath.
+ */
 export function useKeys(map: Record<string, () => void>, enabled = true, allowInInputs: string[] = []) {
   const ref = useRef(map);
   useEffect(() => {
@@ -15,6 +20,7 @@ export function useKeys(map: Record<string, () => void>, enabled = true, allowIn
     if (!enabled) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector("dialog:modal")) return;
       const t = e.target as HTMLElement | null;
       const typing = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
       if (typing && !allowInInputs.includes(e.key)) return;
@@ -208,16 +214,21 @@ export function MetaLine({ point, exerciseId }: { point: PointWithTopic; exercis
   );
 }
 
-/** After an answer: verdict and details (children), explanation, contrast, note, source; "Další" in the action bar. */
+/**
+ * After an answer: verdict and details (children), explanation, contrast, note, the tutor, source; "Další" in the
+ * action bar. `answer` is what she answered, for the tutor.
+ */
 export function FeedbackFooter({
   point,
   exerciseId,
+  answer,
   onNext,
   showExplanation = true,
   children,
 }: {
   point: PointWithTopic;
   exerciseId: string;
+  answer?: TutorAnswer;
   onNext: () => void;
   showExplanation?: boolean;
   children?: ReactNode;
@@ -229,6 +240,7 @@ export function FeedbackFooter({
       {showExplanation && <Reading>{point.explanation}</Reading>}
       {showExplanation && <ContrastBox point={point} />}
       <NoteBox point={point} />
+      <AskButton context={{ pointId: point.id, place: "exercise", exerciseId, answer }} title={point.title} />
       <MetaLine point={point} exerciseId={exerciseId} />
       <ActionBar>
         <Button size="lg" className="flex-1 md:flex-none md:min-w-40" onClick={onNext} kbd="↵" autoFocus>

@@ -905,3 +905,129 @@ test("content review: step through a topic, mark one fine, note another, copy th
   const data = ({ states, answersByDay, todayAnswers, settings }: ServerState) => ({ states, answersByDay, todayAnswers, settings });
   expect(data(await stateAs(l1, AS_L1))).toEqual(data(before));
 });
+
+// ---------- Tutor ("Zeptat se"; the server runs the scripted model, TUTOR_FAKE=1) ----------
+
+/** The scripted reply names the point it was given and counts her messages in the conversation. */
+const fakeReply = (n: number, title: string) => `Zkušební odpověď ${n} k poznatku „${title}“.`;
+
+test("the tutor: offered after an answer, it gets the point; the conversation goes on, survives closing, and a reply can be flagged", async ({ page }) => {
+  await login(page);
+  await showCard(page, "potraviny", "pot.alergeny", "jak");
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  await expect(btn("Potvrdit")).toBeVisible();
+  const prompt = page.getByRole("heading", { level: 2 }).first();
+  const question = await prompt.textContent();
+  // Not before she has answered.
+  await expect(btn("Zeptat se")).toHaveCount(0);
+  await btn("Nevím").click();
+  await btn("Zeptat se").click();
+
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByRole("heading", { name: "Značení alergenů" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Vysvětli mi správnou odpověď" }).click();
+  await expect(sheet.getByText(fakeReply(1, "Značení alergenů"))).toBeVisible();
+  // Bold and a list, not markup.
+  await expect(sheet.locator("strong", { hasText: "hlavní myšlenka" })).toBeVisible();
+  await expect(sheet.getByRole("listitem").filter({ hasText: "první bod" })).toBeVisible();
+
+  const mine = `A proč ${Date.now()}?`;
+  await sheet.getByLabel("Tvoje otázka").fill(mine);
+  await sheet.getByRole("button", { name: "Odeslat" }).click();
+  await expect(sheet.getByText(fakeReply(2, "Značení alergenů"))).toBeVisible();
+  await expect(sheet.getByText(`Ptala ses: ${mine}`)).toBeVisible();
+  // Keys inside the chat stay there: Enter doesn't move the card underneath on.
+  await sheet.getByLabel("Tvoje otázka").press("Enter");
+  await sheet.getByRole("button", { name: "Nahlásit" }).nth(1).click();
+  await expect(sheet.getByRole("button", { name: "Nahlášeno" })).toBeVisible();
+
+  await sheet.getByRole("button", { name: "Zavřít" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(prompt).toHaveText(question!);
+  await btn("Zeptat se").click();
+  await expect(page.getByRole("dialog").getByText(fakeReply(2, "Značení alergenů"))).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Nahlášeno" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // The admin reads it under her name (flag shown), and not under the other learner's.
+  const admin = await (await page.context().browser()!.newContext()).newPage();
+  await adminLogin(admin);
+  const lucka = admin.locator("section", { has: admin.getByRole("heading", { name: "Rozhovory" }) });
+  const conv = lucka.locator("li").filter({ hasText: mine });
+  await expect(conv.getByText("nahlásila odpověď")).toBeAttached();
+  await conv.locator("summary").click();
+  await expect(conv.getByText(mine, { exact: true })).toBeVisible();
+  await admin.getByRole("link", { name: "Danča", exact: true }).click();
+  await expect(admin.getByRole("heading", { level: 1, name: "Danča" })).toBeVisible();
+  await expect(admin.getByRole("heading", { name: "Rozhovory" })).toBeVisible();
+  await expect(admin.getByText(mine)).toHaveCount(0);
+});
+
+test("the tutor: a reply that fails can be asked again; the Výklad and Témata offer it too", async ({ page }) => {
+  await login(page);
+  await page.goto("/temata/potraviny");
+  await page.getByText("Značení alergenů", { exact: true }).click();
+  await page.getByRole("button", { name: "Zeptat se", exact: true }).click();
+  const sheet = page.getByRole("dialog");
+  await page.route("**/api/tutor", (r) => r.fulfill({ status: 500, body: "{}" }));
+  await sheet.getByRole("button", { name: "Vysvětli mi to jinak" }).click();
+  await expect(sheet.getByText("Odpověď se nepodařilo načíst.")).toBeVisible();
+  await page.unroute("**/api/tutor");
+  await sheet.getByRole("button", { name: "Zkusit znovu" }).click();
+  await expect(sheet.getByText(fakeReply(1, "Značení alergenů"))).toBeVisible();
+  await expect(sheet.getByText("Odpověď se nepodařilo načíst.")).toHaveCount(0);
+  await expect(sheet.getByText("Vysvětli mi to jinak")).toHaveCount(1); // asked once, not twice
+  await sheet.getByRole("button", { name: "Zavřít" }).click();
+
+  // A Výklad (a new point shown on its own): the tutor is there too.
+  await page.evaluate((day) => {
+    const current = { next: { kind: "intro", pointId: "pot.alergeny" }, seed: 7, shownAt: new Date().toISOString() };
+    localStorage.setItem("nutri.session.v1.l1", JSON.stringify({ day, mode: { kind: "topic", topicId: "potraviny" }, history: [], beyondGoal: false, current }));
+  }, studyDay());
+  await page.goto("/studium?tema=potraviny");
+  await expect(page.getByRole("button", { name: "Rozumím" })).toBeVisible();
+  await page.getByRole("button", { name: "Zeptat se", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Vysvětli mi to jinak" }).click();
+  await expect(page.getByRole("dialog").getByText(fakeReply(1, "Značení alergenů"))).toBeVisible();
+});
+
+test("the tutor keeps each learner's conversations to herself", async ({ browser, request }) => {
+  const l1 = await (await browser.newContext()).newPage();
+  const l2 = await (await browser.newContext()).newPage();
+  await login(l1);
+  await login(l2, PASS_2);
+  const res = await l1.request.post("/api/tutor", { ...AS_L1, data: { context: { pointId: "pot.alergeny", place: "intro" }, message: "Moje otázka" } });
+  expect(res.ok()).toBe(true);
+  const conversationId = (JSON.parse((await res.text()).split("\n")[0]) as { conversationId: string }).conversationId;
+  const reply = { message: "Cizí rozhovor" };
+  // The other learner can't continue it; a tab of hers can't write as the first; nobody signed out can ask at all.
+  expect((await l2.request.post("/api/tutor", { ...AS_L2, data: { conversationId, ...reply } })).status()).toBe(404);
+  expect((await l2.request.post("/api/tutor", { ...AS_L1, data: { conversationId, ...reply } })).status()).toBe(409);
+  expect((await request.post("/api/tutor", { headers: { cookie: "" }, data: { conversationId, ...reply } })).status()).toBe(401);
+  // Nor flag its replies.
+  const done = (await res.text()).trim().split("\n").map((l) => JSON.parse(l) as { type: string; messageId?: number }).find((e) => e.type === "done");
+  expect((await l2.request.patch("/api/tutor", { ...AS_L2, data: { messageId: done!.messageId, flagged: true } })).status()).toBe(404);
+});
+
+test("the admin tries the tutor in the preview: answered under 'admin', no learner data touched", async ({ browser }) => {
+  const l1 = await (await browser.newContext()).newPage();
+  await login(l1);
+  const before = await stateAs(l1, AS_L1);
+  const admin = await (await browser.newContext()).newPage();
+  await adminLogin(admin);
+  const api: string[] = [];
+  admin.on("request", (r) => {
+    if (new URL(r.url()).pathname.startsWith("/api/")) api.push(new URL(r.url()).pathname);
+  });
+  await admin.goto("/admin/nahled/pot.alergeny/jak");
+  await admin.getByRole("button", { name: "Nevím", exact: true }).click();
+  await admin.getByRole("button", { name: "Zeptat se", exact: true }).click();
+  await admin.getByRole("dialog").getByRole("button", { name: "Vysvětli mi správnou odpověď" }).click();
+  await expect(admin.getByRole("dialog").getByText(fakeReply(1, "Značení alergenů"))).toBeVisible();
+  expect([...new Set(api)]).toEqual(["/api/admin/tutor"]);
+  // A learner's tutor is not the admin's: the admin session can't use it.
+  expect((await admin.request.post("/api/tutor", { ...AS_L1, data: { context: { pointId: "pot.alergeny", place: "intro" }, message: "?" } })).status()).toBe(401);
+  const data = ({ states, answersByDay, todayAnswers, settings }: ServerState) => ({ states, answersByDay, todayAnswers, settings });
+  expect(data(await stateAs(l1, AS_L1))).toEqual(data(before));
+});

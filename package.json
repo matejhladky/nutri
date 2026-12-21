@@ -21,9 +21,11 @@
     "db:rebuild": "tsx --conditions=react-server scripts/rebuild-states.ts",
     "db:backup": "tsx scripts/db-backup.ts",
     "db:reset": "tsx scripts/db-reset.ts",
-    "content:flags": "tsx scripts/flags.ts"
+    "content:flags": "tsx scripts/flags.ts",
+    "tutor:eval": "tsx --conditions=react-server scripts/tutor-eval.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "@electric-sql/pglite": "^0.5.17",
     "@neondatabase/serverless": "^1.2.1",
     "next": "16.4.6",

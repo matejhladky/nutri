@@ -454,6 +454,20 @@ sessions, migration, store; e2e: separate greetings, dates, settings and progres
 a stale tab, admin access and overview; the e2e server runs her exam five days after Lucka's). Not back: the comparison
 line on Dnes and per-learner notices (none are planned). Steps in Vercel: `docs/deploy.md` "Danča back".
 
+## R24 — Tutor chat ("Zeptat se") ✅ (code 2026-12-18; off until the owner switches it on)
+
+A chat about the point on screen, on Claude (`claude-opus-5-5`, effort low, streamed, refusal fallback on): on the
+Výklad, on a point in Témata, and on a card once she has answered (never before). It gets the point's topic, its
+questions with the course answers, related points and what she just did; for the exam the course answer counts,
+disputed points keep their three parts, numbers only from the material, safety first in counselling. One suggested
+question in an empty chat; a failed reply can be asked again; she can flag a reply; the conversation stays while the
+card does. Admin: her conversations under her overview (flagged ones marked); a try-out in the preview. Stored in
+`tutor_conversations` / `tutor_messages` (`db:reset` deletes them, `db:backup` keeps them). Behind `TUTOR` (off |
+admin | on) and `ANTHROPIC_API_KEY`; limits 1000 characters, 20 messages a conversation, 40 a learner a day.
+Tests: unit (prompt, scoping, history, limits, the API on the scripted model), e2e on the scripted model (the chat,
+retry, Výklad and Témata, learner isolation, admin try-out). `pnpm tutor:eval` (~40 questions, ≈ $2) is ready; it
+runs once the key is in `.env.local`. Steps: `docs/deploy.md` "Tutor chat".
+
 ## Status
 
 The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam on Sat 16 Jan 2027; Danča uses the

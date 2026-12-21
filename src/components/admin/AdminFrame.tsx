@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { AdminTutor } from "@/client/store";
 
-export function AdminFrame({ learners, children }: { learners: { id: string; label: string }[]; children: ReactNode }) {
+export function AdminFrame({ learners, tutor, children }: { learners: { id: string; label: string }[]; tutor: boolean; children: ReactNode }) {
   const pathname = usePathname();
   const tabs = [
     ...learners.map((l) => ({ href: `/admin/${l.id}`, label: l.label })),
@@ -45,7 +46,9 @@ export function AdminFrame({ learners, children }: { learners: { id: string; lab
           </button>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl px-5 pt-8 pb-20 lg:px-10 lg:pt-12">{children}</main>
+      <main className="mx-auto w-full max-w-5xl px-5 pt-8 pb-20 lg:px-10 lg:pt-12">
+        <AdminTutor value={tutor}>{children}</AdminTutor>
+      </main>
     </div>
   );
 }

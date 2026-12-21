@@ -17,6 +17,7 @@ import type { Learner } from "@/lib/learner";
 import type { ActivityKind } from "@/lib/activity";
 import { adoptLegacyStorage } from "./learner-storage";
 import { apiFetch, enqueue, flush, LearnerChangedError, pendingEvents, UnauthorizedError } from "./outbox";
+import { adminTutor, learnerTutor, type TutorApi } from "./tutor";
 
 export type Settings = { dailyMinutes: number; seenNews?: string[] };
 export type Report = { pointId: string; exerciseId: string | null };
@@ -47,6 +48,8 @@ type Store = {
   reload: () => void;
   /** Tell the admin overview what she did (opened the app, saw a notice…): fire and forget; nothing in a preview. */
   track: (kind: ActivityKind, ref?: string) => void;
+  /** The tutor chat ("Zeptat se"), when it is on for this page; null hides it. */
+  tutor: TutorApi | null;
   /** Admin preview: a disposable store — nothing is queued, sent or stored (see PreviewProvider, SnapshotProvider). */
   preview?: true;
 };
@@ -82,7 +85,7 @@ const withPending = (server: Record<string, number>, learner: Learner["id"]) => 
 /** The session on this device switched to another learner: reload so the page is rendered for her (her data only). */
 const reloadAsCurrentLearner = () => window.location.replace("/");
 
-export function StudyProvider({ learner, children }: { learner: Learner; children: ReactNode }) {
+export function StudyProvider({ learner, tutor: tutorOn = false, children }: { learner: Learner; tutor?: boolean; children: ReactNode }) {
   const router = useRouter();
   const toLogin = useCallback(() => router.replace("/login"), [router]);
   const me = learner.id;
@@ -225,6 +228,20 @@ export function StudyProvider({ learner, children }: { learner: Learner; childre
     [me, toLogin],
   );
 
+  /** The tutor's requests: her header, and the same handling of a lost or switched session as `call`. */
+  const tutor = useMemo(() => {
+    if (!tutorOn) return null;
+    return learnerTutor(async (path, init) => {
+      try {
+        return await apiFetch(me, path, init);
+      } catch (e) {
+        if (e instanceof UnauthorizedError) toLogin();
+        if (e instanceof LearnerChangedError) reloadAsCurrentLearner();
+        throw e;
+      }
+    });
+  }, [tutorOn, me, toLogin]);
+
   const saveSettings = useCallback(async (patch: Partial<Settings>) => {
     const res = await call("/api/settings", patch);
     if (!res.ok) throw new Error("Nastavení se nepodařilo uložit.");
@@ -299,18 +316,24 @@ export function StudyProvider({ learner, children }: { learner: Learner; childre
       setReloadKey((k) => k + 1);
     },
     track,
+    tutor,
   };
   return <Ctx value={value}>{children}</Ctx>;
 }
 
 const noNetwork = () => Promise.reject(new Error("V náhledu se nic neukládá."));
 
+/** Set by the admin frame: the tutor is on for the admin's preview (TUTOR=admin or on). */
+export const AdminTutor = createContext(false);
+
 /**
  * Sandbox for the admin's exercise preview: the real study cards with a store that has no learner data and no way
- * out — `record` keeps nothing, settings and reports are refused, and no request is ever made.
+ * out — `record` keeps nothing, settings and reports are refused, and no request is ever made. The one exception is
+ * the tutor (AdminTutor): the owner trying it out, stored under 'admin', never under a learner.
  */
 export function PreviewProvider({ examDate, children }: { examDate: string; children: ReactNode }) {
   const empty = useMemo(() => new Map<string, PointState>(), []);
+  const tutor = useContext(AdminTutor);
   const value: Store = {
     learner: { id: "l1", name: "", examDate },
     status: "ready",
@@ -331,6 +354,7 @@ export function PreviewProvider({ examDate, children }: { examDate: string; chil
     retrievability: () => 0,
     reload: () => {},
     track: () => {},
+    tutor: tutor ? adminTutor : null,
     preview: true,
   };
   return <Ctx value={value}>{children}</Ctx>;
@@ -383,6 +407,7 @@ export function SnapshotProvider({ data, children }: { data: ProfileSnapshot; ch
     retrievability,
     reload: () => {},
     track: () => {},
+    tutor: null,
     preview: true,
   };
   return <Ctx value={value}>{children}</Ctx>;

@@ -6,12 +6,13 @@ import type { PointWithTopic } from "@/content/schema";
 import { dayDiff, dayKey } from "@/engine/time";
 import type { PointState } from "@/engine/types";
 import { content, pointsById, visiblePoints } from "@/lib/content";
-import { czDayWithWeekday, zOrZe } from "@/lib/format";
+import { czDayWithWeekday, when, zOrZe } from "@/lib/format";
 import { NEWS, newsContext, pendingNews, startedAt, text } from "@/lib/news";
 import type { ActivityKind } from "@/lib/activity";
 import type { LearnerOverviewData } from "@/server/admin";
 import { ActivitySection, CompetencyGroups, corePoints, countStatuses, StatusOverview, StatusRow, WeakList } from "../Progress";
 import { ExamPath } from "../TodayVisuals";
+import { Conversations } from "./Conversations";
 import { ProfileFrame } from "./ProfileFrame";
 import { guideFor } from "@/lib/guide";
 
@@ -108,6 +109,8 @@ export function LearnerOverview({ data }: { data: LearnerOverviewData }) {
         <Reports reports={data.reports} />
       </div>
 
+      {(data.tutorOn || data.conversations.length > 0) && <Conversations conversations={data.conversations} now={now} />}
+
       <CompetencyGroups core={core} states={states} />
 
       <section>
@@ -167,17 +170,6 @@ function Reports({ reports }: { reports: LearnerOverviewData["reports"] }) {
   );
 }
 
-const TZ = "Europe/Prague";
-const calendarDay = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: TZ });
-/** "dnes 9:14", "včera 22:41", "čt 26. 11. 18:03" (Prague time). */
-function when(iso: string, now: Date): string {
-  const d = new Date(iso);
-  const time = d.toLocaleTimeString("cs-CZ", { hour: "numeric", minute: "2-digit", timeZone: TZ });
-  const ago = dayDiff(calendarDay(d), calendarDay(now));
-  const day =
-    ago === 0 ? "dnes" : ago === 1 ? "včera" : new Intl.DateTimeFormat("cs-CZ", { timeZone: TZ, weekday: "short", day: "numeric", month: "numeric" }).format(d);
-  return `${day} ${time}`;
-}
 const times = (n: number) => (n > 1 ? ` (${n}×)` : "");
 
 /** Each notice meant for her: is it on her Dnes now, did she see it, follow its link, close it. */

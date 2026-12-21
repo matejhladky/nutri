@@ -1,3 +1,5 @@
+import { dayDiff } from "@/engine/time";
+
 /** Czech plural: plural(1,"den","dny","dní") → "1 den", 3 → "3 dny", 5 → "5 dní". */
 export function plural(n: number, one: string, few: string, many: string, withNumber = true): string {
   const word = n === 1 ? one : n >= 2 && n <= 4 ? few : many;
@@ -37,4 +39,16 @@ export function zOrZe(n: number): "z" | "ze" {
   if (n < 100) return ze(Math.floor(n / 10)) ? "ze" : "z";
   if (n < 1000) return n < 200 || ze(Math.floor(n / 100)) ? "ze" : "z";
   return "z";
+}
+
+const TZ = "Europe/Prague";
+const calendarDay = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: TZ });
+/** "dnes 9:14", "včera 22:41", "čt 26. 11. 18:03" (Prague time). */
+export function when(iso: string, now: Date): string {
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString("cs-CZ", { hour: "numeric", minute: "2-digit", timeZone: TZ });
+  const ago = dayDiff(calendarDay(d), calendarDay(now));
+  const day =
+    ago === 0 ? "dnes" : ago === 1 ? "včera" : new Intl.DateTimeFormat("cs-CZ", { timeZone: TZ, weekday: "short", day: "numeric", month: "numeric" }).format(d);
+  return `${day} ${time}`;
 }

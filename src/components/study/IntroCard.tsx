@@ -3,6 +3,7 @@ import type { PointWithTopic } from "@/content/schema";
 import { topicsById } from "@/lib/content";
 import { ActionBar, Button, CardMeta } from "../ui";
 import { NoteBox, Reading, SourceLine, useKeys } from "./shared";
+import { AskButton } from "./Tutor";
 
 /** Výklad — shown before the first retrieval of a new concept, procedure or case. */
 export function IntroCard({
@@ -19,6 +20,7 @@ export function IntroCard({
       <h2 className="text-[24px] font-semibold leading-tight tracking-tight md:text-[28px]">{point.title}</h2>
       <Reading className="!text-[18px] !leading-[1.7]">{point.explanation}</Reading>
       <NoteBox point={point} />
+      <AskButton context={{ pointId: point.id, place: "intro" }} title={point.title} />
       <p className="text-[13.5px] text-faint">
         <SourceLine point={point} />
       </p>

@@ -35,7 +35,7 @@ points:
             correct: true
           - text: "Snižuje pH potraviny"
             why: "To dělá nakládání do octa nebo přídavek kyselin."
-          - text: "Usmrcuje mikroorganismy vysokou teplotou"
+          - text: "Usmrcuje mikroorganismy působením vysoké teploty"
             why: "To je pasterace, UHT nebo sterilizace."
           - text: "Vytváří v potravině ochranné látky"
             why: "To je princip fermentace."
@@ -48,6 +48,19 @@ points:
           - { text: "Většina zahyne, přežijí jen odolné spory", why: "Chlad mikroorganismy nezneškodní – zmrazením jen hibernují (s. 97)." }
           - { text: "Zahynou, pokud mráz trvá déle než měsíc", why: "Ani dlouhé mražení je podle skript nezničí; jen hibernují (s. 97)." }
           - { text: "Množí se dál, jen pomaleji než v lednici", why: "Zmrazené mikroorganismy se nemnoží, jen hibernují; po rozmrazení se ale mohou znovu probudit (s. 97)." }
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o prodlužování trvanlivosti neplatí?"
+        options:
+          - text: "Lyofilizace prodlužuje trvanlivost snížením pH"
+            correct: true
+            why: "Neplatí: lyofilizace (vymražení) prodlužuje trvanlivost snížením obsahu vody, stejně jako solení a sušení (s. 97)."
+          - text: "Solení snižuje obsah vody, kterou mikroorganismy potřebují"
+            why: "Platí: solení, sušení i lyofilizace berou mikroorganismům vodu (s. 97)."
+          - text: "Nakládání do octa brání množení mikroorganismů nízkým pH"
+            why: "Platí: v kyselém prostředí většina nežádoucích mikroorganismů nefunguje (s. 97)."
+          - text: "Pasterace usmrcuje teplem škodlivé mikroorganismy"
+            why: "Platí: pasterace, UHT i sterilizace mikroorganismy ničí teplem (s. 97)."
       - id: vyklad
         type: explain
         prompt: "Vysvětli, jakými způsoby lze prodloužit trvanlivost potravin."
@@ -70,13 +83,13 @@ points:
     criteria: [4a, 9a]
     prereqs: [pot.prodlouzeni-trvanlivosti]
     confusableWith: [pot.prodlouzeni-trvanlivosti, pot.mleko-osetreni]
-    source: { pages: [97, 117], anchor: "krátkodobé zahřátí na teplotu minimálně 71,7 °C po dobu 15 sekund" }
+    source: { pages: [97, 117, 113], anchor: "krátkodobé zahřátí na teplotu minimálně 71,7 °C po dobu 15 sekund" }
     explanation: >-
       Pasterace = krátké zahřátí na nejméně 71,7 °C po dobu 15 s. Vysoká pasterace = nejméně 85 °C.
       UHT = krátkodobé ošetření odpovídající nejméně 135 °C po dobu alespoň 1 s. Sterilizace =
       nepřímý ohřev v hermeticky uzavřeném obalu (zavařování), u nekyselých potravin nad 100 °C;
-      usmrtí všechny mikroorganismy, proto sterilované výrobky nepotřebují konzervanty.
-      Paskalizace = ošetření vysokým tlakem.
+      usmrtí všechny mikroorganismy (pasterace ne), proto sterilované výrobky nepotřebují
+      konzervanty. Paskalizace = ošetření vysokým tlakem.
     exercises:
       - id: uht
         type: choice
@@ -102,6 +115,19 @@ points:
             why: "Obal jen brání novému znečištění; mikroorganismy usmrtil ohřev v hermeticky uzavřeném obalu."
           - text: "Sterilizace sníží obsah vody pod hranici pro mikroby"
             why: "To je princip sušení nebo solení; sterilizace je nepřímý ohřev v uzavřeném obalu."
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o tepelném ošetření potravin podle skript neplatí?"
+        options:
+          - text: "Pasterace usmrtí všechny mikroorganismy v potravině"
+            correct: true
+            why: "Neplatí: všechny mikroorganismy usmrtí až sterilizace. Po pasteraci mohou v potravině zůstat živé bakterie, proto pasterované mléko vydrží jen pár dní (s. 113, 117)."
+          - text: "Sterilizace usmrtí všechny mikroorganismy v potravině"
+            why: "Platí: proto sterilované výrobky nepotřebují konzervanty (s. 117)."
+          - text: "UHT pracuje s vyšší teplotou než pasterace"
+            why: "Platí: UHT odpovídá nejméně 135 °C, pasterace nejméně 71,7 °C (s. 97)."
+          - text: "Vysoká pasterace je zahřátí na nejméně 85 °C"
+            why: "Platí: běžná pasterace je nejméně 71,7 °C po dobu 15 s, vysoká nejméně 85 °C (s. 97)."
       - id: vyklad
         type: explain
         prompt: "Vysvětli rozdíl mezi pasterací, UHT a sterilizací."
@@ -131,6 +157,7 @@ points:
     exercises:
       - id: kyslik
         type: choice
+        version: 2
         prompt: "Které kvašení probíhá s přístupem kyslíku?"
         options:
           - text: "Octové"
@@ -139,19 +166,22 @@ points:
             why: "Mléčné kvašení probíhá bez přístupu kyslíku."
           - text: "Alkoholové"
             why: "Alkoholové kvašení probíhá bez přístupu kyslíku."
+          - text: "Mléčné i alkoholové"
+            why: "Obě probíhají bez přístupu kyslíku; s kyslíkem probíhá jen octové (s. 97)."
       - id: cile
         type: choice
-        multiple: true
-        prompt: "Co může být podle skript cílem fermentace?"
+        version: 2
+        prompt: "Co podle skript nepatří mezi cíle fermentace?"
         options:
+          - text: "Snížení obsahu vody v potravině"
+            correct: true
+            why: "Nepatří: vodu potravině bere solení nebo sušení. Fermentace prodlužuje trvanlivost jinak – snížením pH, alkoholem či bakteriociny (s. 97)."
           - text: "Prodloužení trvanlivosti snížením pH"
-            correct: true
-          - text: "Lepší stravitelnost bílkovin (např. u sóji)"
-            correct: true
+            why: "Patří: kvašením vznikají kyseliny, které snižují pH (s. 97)."
+          - text: "Lepší stravitelnost bílkovin, např. u sóji"
+            why: "Patří (s. 97)."
           - text: "Vývoj CO₂ při kynutí těsta"
-            correct: true
-          - text: "Usmrcení všech mikroorganismů v potravině"
-            why: "To je cíl sterilizace – při fermentaci naopak mikroorganismy pracují."
+            why: "Patří: vývoj plynů je jedním z cílů fermentace (s. 97)."
 
   - id: pot.nova-uzpp
     title: Klasifikace NOVA a ultrazpracované potraviny
@@ -160,12 +190,15 @@ points:
     status: course-disputed
     note: >-
       **Skripta:** výčet „základních nebo minimálně zpracovaných potravin“ na s. 101 obsahuje i za
-      studena lisované oleje a kváskové pečivo, tabulka NOVA (obr. 12.2) ale řadí oleje do skupiny 2
-      a pečivo mezi zpracované potraviny. **Současné poznatky / předpisy:** klasifikace NOVA
-      (Monteiro a kol., FAO 2019) řadí rostlinné oleje mezi kulinářské ingredience (sk. 2) a čerstvé
-      pečivo mezi zpracované potraviny (sk. 3). **Ke zkoušce:** u otázky na skupinu NOVA platí
-      tabulka; pokud se otázka výslovně ptá na výčet ze skript, odpověď skript je „minimálně
-      zpracované“.
+      studena lisované oleje a kváskové pečivo; tabulka NOVA (tab. 12.1) ale řadí rostlinné oleje do
+      skupiny 2 a graf SZÚ (obr. 12.2, s. 102) ukazuje pečivo v české stravě celé ve skupině 4.
+      **Současné poznatky / předpisy:** klasifikace NOVA (Monteiro a kol., FAO 2019) řadí rostlinné
+      oleje mezi kulinářské ingredience (sk. 2), čerstvé pečivo jen z mouky, vody, soli a kvasu či
+      droždí mezi zpracované potraviny (sk. 3) a průmyslové balené pečivo s aditivy mezi vysoce
+      zpracované (sk. 4). **Ke zkoušce:** u olejů platí tabulka (sk. 2). Pečivo tabulka neuvádí:
+      výčet na s. 101 řadí kváskové pečivo mezi minimálně zpracované, graf SZÚ pečivo do sk. 4,
+      NOVA čerstvé pečivo do sk. 3. Pokud se otázka výslovně ptá na výčet ze skript, odpověď skript
+      je „minimálně zpracované“.
     criteria: [4a, 9d]
     source: { pages: [101], anchor: "Podle stupně zpracování potraviny dělíme do 4 skupin dle NOVA" }
     explanation: >-
@@ -173,7 +206,9 @@ points:
       a minimálně zpracované (vejce, chlazené maso, mražené ovoce, jogurt); 2 – zpracované kulinářské
       ingredience (oleje, sůl, cukerné sirupy); 3 – zpracované potraviny (sterilovaná zelenina, sýr);
       4 – vysoce zpracované, UZPP (chipsy, slazené nápoje, instantní výrobky, cukrovinky). UZPP
-      mívají hodně cukru, škrobu, tuku a soli a aditiva zvýrazňující chuť.
+      mívají hodně cukru, škrobu, tuku a soli a aditiva zvýrazňující chuť. Skripta k nim řadí
+      i müsli tyčinky, ochucené mléčné výrobky a rostlinné alternativy masa, ovesné vločky naopak
+      mezi minimálně zpracované.
     exercises:
       - id: skupina
         type: choice
@@ -189,21 +224,18 @@ points:
             why: "Sem patří chipsy, slazené nápoje, instantní výrobky."
       - id: uzpp
         type: choice
-        multiple: true
-        prompt: "Které z těchto potravin řadí skripta mezi ultrazpracované (UZPP)?"
+        version: 2
+        prompt: "Kterou z těchto potravin skripta neřadí mezi ultrazpracované (UZPP)?"
         options:
-          - text: "Müsli tyčinka"
-            correct: true
-          - text: "Ochucené mléčné výrobky"
-            correct: true
-          - text: "Rostlinné alternativy masa"
-            correct: true
-          - text: "Kváskové pečivo"
-            why: "Skripta ho řadí mezi minimálně zpracované potraviny."
           - text: "Ovesné vločky"
-            why: "Skripta je řadí mezi minimálně zpracované potraviny."
-          - text: "Za studena lisovaný olej"
-            why: "Skripta ho řadí mezi minimálně zpracované potraviny."
+            correct: true
+            why: "Skripta je řadí mezi minimálně zpracované potraviny (s. 101). Müsli tyčinka z vloček ale mezi UZPP patří."
+          - text: "Müsli tyčinka"
+            why: "Skripta ji řadí mezi UZPP (s. 101)."
+          - text: "Ochucené mléčné výrobky"
+            why: "Skripta je řadí mezi UZPP (s. 101); bílé plnotučné mléčné výrobky naopak mezi minimálně zpracované."
+          - text: "Rostlinné alternativy masa"
+            why: "Skripta je řadí mezi UZPP (s. 101)."
       - id: vyklad
         type: explain
         prompt: "Klientka slyšela o „ultrazpracovaných potravinách“. Vysvětli jí klasifikaci NOVA."
@@ -224,10 +256,12 @@ points:
     kind: fact
     tier: B
     criteria: [4a, 9b]
+    confusableWith: [pot.kontaminanty]
     source: { pages: [100, 106], anchor: "Vzniká již při teplotě 120 °C a za nízké vlhkosti" }
     explanation: >-
       Akrylamid vzniká při pečení a smažení potravin s obsahem sacharidů (škrobu), a to už od 120 °C
-      a za nízké vlhkosti, při Maillardově reakci (neenzymové hnědnutí – potravina zhnědne). Furan
+      a za nízké vlhkosti (při vaření ve vodě tedy ne), při Maillardově reakci (neenzymové hnědnutí –
+      potravina zhnědne). Furan
       vzniká i při šetrném vaření a jeho množství roste s délkou tepelné úpravy. Je těkavý, takže
       když hotové jídlo po otevření chvíli odstojí, jeho obsah klesne (o 15–30 %).
     exercises:
@@ -255,6 +289,19 @@ points:
             why: "Nad 200 °C vznikají rizikové látky z bílkovin (např. PAU)."
           - text: "Od 250 °C"
             why: "Akrylamid vzniká už při mnohem nižší teplotě."
+      - id: nevznika
+        type: choice
+        prompt: "Při které úpravě akrylamid nevzniká?"
+        options:
+          - text: "Vaření brambor ve vodě"
+            correct: true
+            why: "Akrylamid vzniká od 120 °C a za nízké vlhkosti; ve vroucí vodě ani jedna podmínka není splněná (s. 100)."
+          - text: "Smažení hranolků"
+            why: "Smažením potravin se škrobem akrylamid vzniká (s. 106)."
+          - text: "Pečení brambor v troubě"
+            why: "Pečením potravin se škrobem akrylamid vzniká (s. 106)."
+          - text: "Opékání toastového chleba"
+            why: "Pečivo obsahuje škrob a opéká se za sucha nad 120 °C – akrylamid vzniká (s. 100, 106)."
       - id: vyklad
         type: explain
         prompt: "Jak bys klientce vysvětlila, proč nepřipalovat pečivo, brambory a hranolky?"
@@ -281,6 +328,7 @@ points:
       (nařízení (EU) 2019/649). **Ke zkoušce:** platí podle obou – částečně ztužené = vysoký obsah
       trans MK, plně ztužené = minimum.
     criteria: [4a, 1b]
+    confusableWith: [pot.rafinace]
     source: { pages: [98, 111], anchor: "Částečně hydrogenované tuky obsahují vysoký obsah transmastných kyselin" }
     explanation: >-
       Hydrogenace je ztužování tuku – tak se vyrábějí pevné rostlinné tuky a margaríny. Částečně
@@ -348,6 +396,19 @@ points:
         answer: >-
           Rychlé ošetření párou nebo krátké ponoření do vroucí vody; inaktivují se enzymy (i oxidázy
           kyseliny askorbové).
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o kulinárních úpravách podle skript neplatí?"
+        options:
+          - text: "Při dušení jsou ztráty vyšší než při vaření ve vodě"
+            correct: true
+            why: "Neplatí: při dušení se použije méně tekutiny v zavřené nádobě, takže ztráty jsou nižší (s. 98)."
+          - text: "Při vaření přecházejí do vody vitaminy rozpustné ve vodě"
+            why: "Platí: proto ztráty sníží vkládání do vroucí vody a neloupání (s. 98)."
+          - text: "Blanšírování inaktivuje v potravině enzymy"
+            why: "Platí: inaktivuje i oxidázy kyseliny askorbové (s. 99)."
+          - text: "Rychlé zahřátí tuku šetří vitaminy víc než pomalé"
+            why: "Platí: tuk se má co nejrychleji zahřát na cca 180 °C; pomalé zvedání teploty znamená vyšší ztráty vitaminů (s. 99)."
 
   - id: pot.vitaminy-stabilita
     title: Stabilní a labilní vitaminy při zpracování
@@ -355,10 +416,16 @@ points:
     tier: B
     status: course-disputed
     note: >-
-      Kap. 4 (s. 49) uvádí, že vitaminy rozpustné v tucích (A, D, E, K) jsou poměrně stabilní vůči
-      vzduchu i teplu, kap. 12 však řadí vitamin K mezi labilní. S. 99 zároveň popisuje výrazné
-      ztráty vitaminu E při zahřívání olejů a s. 98 jeho ztráty při deodoraci. Na otázku ke
-      zpracování potravin odpovídej podle seznamu z kap. 12.
+      **Skripta:** kap. 12 (s. 100) řadí mezi stabilní vitaminy D, E, biotin, B6, niacin a
+      riboflavin, mezi labilní B12, B9, B5, B1, C a K. Kap. 4 ale píše, že vitaminy rozpustné
+      v tucích (A, D, E, K) jsou poměrně stabilní vůči vzduchu i teplu (s. 49) a vitaminy rozpustné
+      ve vodě obecně méně stabilní (s. 51); s. 98–99 popisují ztráty vitaminu E při deodoraci
+      a zahřívání olejů. **Současné poznatky / předpisy:** stabilita vitaminu závisí na druhu
+      zátěže (teplo, světlo, kyslík, vyluhování do vody) – např. vitamin K snáší teplo poměrně
+      dobře, ale je citlivý na světlo; vitamin E se ničí oxidací, hlavně při smažení. Dělení na
+      stabilní a labilní je proto zjednodušení. **Ke zkoušce:** pokud se otázka výslovně ptá na
+      skripta, platí seznam z kap. 12; u vitaminu K se kapitoly rozcházejí (kap. 12 labilní, kap. 4
+      stabilní).
     criteria: [4a, 1e]
     source: { pages: [100], anchor: "Mezi stabilní vitaminy patří vitaminy D, E, biotin" }
     explanation: >-
@@ -380,6 +447,18 @@ points:
             why: "Skripta ho řadí mezi stabilní."
           - text: "Riboflavin (B2)"
             why: "Skripta ho řadí mezi stabilní."
+      - id: stabilni
+        type: choice
+        prompt: "Který z těchto vitaminů řadí skripta (kap. 12) mezi stabilní?"
+        options:
+          - text: "Niacin (B3)"
+            correct: true
+          - text: "Thiamin (B1)"
+            why: "Skripta ho řadí mezi labilní (s. 100)."
+          - text: "Vitamin C"
+            why: "Skripta ho řadí mezi labilní (s. 100)."
+          - text: "Kyselina listová (B9)"
+            why: "Skripta ji řadí mezi labilní (s. 100)."
       - id: suseni
         type: choice
         prompt: "Které látky se podle skript nejvíce ztrácejí při sušení?"
@@ -475,7 +554,7 @@ points:
             correct: true
           - text: "Bílkoviny"
             why: "Množství bílkovin sterilace neovlivní."
-          - text: "Vitaminy rozpustné v tucích"
+          - text: "Vitaminy rozpustné v tucích (A, D, E, K)"
             why: "Ty se podle skript většinou zachovají."
           - text: "Minerální látky"
             why: "Většina minerálních látek se zachová."
@@ -491,7 +570,8 @@ points:
       zpracováním. Cílem je prevence deficitu (vitaminy B do mouky, jodidovaná sůl, vápník,
       vitamin D a B12 do rostlinných nápojů). Přímá fortifikace obohatí přímo konzumovanou potravinu
       (margaríny, snídaňové cereálie, nápoje). Nepřímá dodá živiny krmením zvířete – omega vejce
-      od slepic krmených lněným semínkem či rybím olejem, omega kapr.
+      od slepic krmených lněným semínkem či rybím olejem, omega kapr. Potravina přirozeně bohatá
+      na živinu (kysané zelí a vitamin C) fortifikovaná není.
     exercises:
       - id: omega-vejce
         type: choice
@@ -505,6 +585,19 @@ points:
             why: "Žádná genetická úprava neprobíhá, mění se jen krmivo."
           - text: "potraviny nového typu"
             why: "Vejce mají dlouhou historii spotřeby."
+      - id: prima
+        type: choice
+        prompt: "Co je příkladem přímé fortifikace?"
+        options:
+          - text: "Snídaňové cereálie obohacené o vitaminy"
+            correct: true
+            why: "Přímá fortifikace obohacuje přímo potravinu určenou ke konzumaci (s. 97)."
+          - text: "Omega vejce od slepic krmených lněným semínkem"
+            why: "To je nepřímá fortifikace – živiny se do vajec dostanou krmením slepic (s. 98)."
+          - text: "Omega kapr krmený lněným semínkem"
+            why: "To je nepřímá fortifikace – živiny se do masa dostanou krmením ryb (s. 98)."
+          - text: "Kysané zelí přirozeně bohaté na vitamin C"
+            why: "Potravina přirozeně bohatá na živinu fortifikovaná není; skripta kysané zelí řadí mezi funkční potraviny (s. 93)."
       - id: priklady
         type: reveal
         prompt: "Uveď dva příklady fortifikovaných potravin a k čemu fortifikace slouží."
@@ -517,6 +610,7 @@ points:
     kind: procedure
     tier: C
     criteria: [4a, 1b]
+    confusableWith: [pot.hydrogenace]
     source: { pages: [98], anchor: "Rafinace navíc zvyšuje tepelnou odolnost tuku" }
     explanation: >-
       Rafinace = lisování za vysokých tlaků a teplot a chemická úprava. Odstraní zbytky, které by se
@@ -527,6 +621,7 @@ points:
     exercises:
       - id: mcpd
         type: choice
+        version: 2
         prompt: "Ve kterém oleji je podle skript nejvíce 3-MCPD?"
         options:
           - text: "V palmovém"
@@ -535,6 +630,8 @@ points:
             why: "Řepkový olej ho má podle skript nejméně."
           - text: "V extra panenském olivovém"
             why: "MCPD se týká rafinovaných olejů."
+          - text: "Ve slunečnicovém"
+            why: "Podle skript je ho nejvíce v palmovém oleji (s. 98)."
       - id: deodorace
         type: reveal
         prompt: "Co se kromě pachových látek ztrácí při deodoraci oleje?"
@@ -552,24 +649,23 @@ points:
       Přídatné látky (aditiva, „éčka“) nejsou samostatné potraviny – přidávají se, aby zlepšily
       vlastnosti potraviny. Smějí se použít jen tehdy, když jsou technologicky potřebné a účelu nelze
       dosáhnout jinak; nesmějí být nadměrným rizikem pro spotřebitele a nesmějí ho uvádět v omyl.
-      Zákon určuje, do kterých potravin a v jakém množství se dané „E“ smí přidat, a existují
-      základní potraviny, do kterých se nesmí přidat žádné.
+      Přírodní původ podmínkou není. Zákon určuje, do kterých potravin a v jakém množství se dané
+      „E“ smí přidat, a existují základní potraviny, do kterých se nesmí přidat žádné.
     exercises:
       - id: podminky
         type: choice
-        multiple: true
-        prompt: "Které podmínky musí podle skript splnit použití přídatné látky?"
+        version: 2
+        prompt: "Co podle skript nepatří mezi podmínky, za kterých se smí použít přídatná látka?"
         options:
-          - text: "Je potřebné z technologického hlediska"
-            correct: true
-          - text: "Účelu nelze dosáhnout jinak"
-            correct: true
-          - text: "Neuvádí spotřebitele v omyl"
-            correct: true
           - text: "Je přírodního původu"
-            why: "Aditiva mohou být přírodní, přírodně identická i syntetická."
-          - text: "Zvyšuje výživovou hodnotu potraviny"
-            why: "Látky přidané kvůli výživové hodnotě (fortifikace) mezi „E“ naopak nepatří."
+            correct: true
+            why: "Nepatří: aditiva mohou být přírodní, přírodně identická i syntetická (s. 107)."
+          - text: "Je technologicky potřebná"
+            why: "Patří: použít se smí, jen když je to potřebné z technologického hlediska (s. 107)."
+          - text: "Je to jediný způsob, jak účelu dosáhnout"
+            why: "Patří: použít ji lze, jen když toho nelze dosáhnout jinak (s. 107)."
+          - text: "Je pro spotřebitele bezpečná"
+            why: "Patří: aditivum nesmí být pro spotřebitele nadměrným rizikem (s. 107)."
       - id: zakladni
         type: reveal
         prompt: "Smí se „éčka“ přidávat do jakékoli potraviny v libovolném množství?"
@@ -630,30 +726,42 @@ points:
     kind: concept
     tier: A
     criteria: [4b]
+    confusableWith: [pot.aditiva-puvod]
     source: { pages: [107], anchor: "konzervanty, antioxidanty, látky určené k tvoření textury, konzistence a zajištění stability" }
     explanation: >-
-      Podle funkce se aditiva dělí na: konzervanty, antioxidanty, látky upravující texturu
-      a konzistenci a zajišťující stabilitu (želírující, zahušťovací, stabilizační), emulgátory,
-      ochucovadla a zvýrazňovače chuti, potravinářská barviva a náhrady cukru (sladidla). Funkci musí
-      etiketa vždy uvést, např. „regulátor kyselosti: E330“, „sladidlo: aspartam“.
+      Podle funkce (účelu v potravině) se aditiva dělí na: konzervanty, antioxidanty, látky
+      upravující texturu a konzistenci a zajišťující stabilitu (želírující, zahušťovací,
+      stabilizační), emulgátory, ochucovadla a zvýrazňovače chuti, potravinářská barviva a náhrady
+      cukru (sladidla). Funkci musí etiketa vždy uvést, např. „regulátor kyselosti: E330“, „sladidlo:
+      aspartam“. Aromata mezi „éčka“ nepatří.
     exercises:
       - id: kategorie
         type: choice
-        multiple: true
-        prompt: "Které z následujících jsou podle skript skupiny přídatných látek?"
+        version: 2
+        prompt: "Co podle skript nepatří mezi skupiny přídatných látek („E“)?"
         options:
-          - text: "Konzervanty"
-            correct: true
-          - text: "Emulgátory"
-            correct: true
-          - text: "Zvýrazňovače chuti"
-            correct: true
-          - text: "Barviva"
-            correct: true
           - text: "Aromata"
-            why: "Aromata mají vlastní legislativu a mezi „E“ nepatří."
-          - text: "Vitaminy přidané k fortifikaci"
-            why: "Látky k úpravě výživové hodnoty nejsou „E“."
+            correct: true
+            why: "Nepatří: aromata nejsou „éčka“, mají vlastní legislativu (s. 107)."
+          - text: "Zvýrazňovače chuti"
+            why: "Patří: ochucovadla a zvýrazňovače chuti jsou skupinou „éček“ – na rozdíl od aromat (s. 107)."
+          - text: "Antioxidanty"
+            why: "Patří: antioxidanty jsou skupinou „éček“ (s. 107)."
+          - text: "Emulgátory"
+            why: "Patří: emulgátory jsou skupinou „éček“ (s. 107)."
+      - id: podle-ceho
+        type: choice
+        prompt: "Podle čeho se aditiva dělí do skupin jako konzervanty, emulgátory nebo barviva?"
+        options:
+          - text: "Podle funkce, kterou v potravině plní"
+            correct: true
+            why: "Každá skupina odpovídá účelu, ke kterému se látka používá (s. 107)."
+          - text: "Podle původu látky"
+            why: "Podle původu se dělí na přírodní, přírodně identická a syntetická – v každé funkční skupině jsou látky různého původu (s. 107)."
+          - text: "Podle míry zdravotního rizika"
+            why: "Skupiny se tvoří podle účelu (konzervovat, barvit…), ne podle rizika (s. 107)."
+          - text: "Podle potravin, do kterých se přidávají"
+            why: "Zákon sice určuje, do kterých potravin se dané „E“ smí přidat, skupiny se ale tvoří podle účelu (s. 107)."
       - id: vyjmenuj
         type: reveal
         prompt: "Vyjmenuj alespoň pět funkčních skupin přídatných látek."
@@ -666,7 +774,7 @@ points:
     kind: comparison
     tier: A
     criteria: [4b]
-    confusableWith: [pot.aromata]
+    confusableWith: [pot.aromata, pot.aditiva-kategorie]
     source: { pages: [107], anchor: "přírodně identická (mají stejnou strukturu jako přírodní ale jsou vyrobeny synteticky" }
     explanation: >-
       Podle původu jsou „éčka“ přírodní (např. pektin, karamel), přírodně identická – mají stejnou
@@ -699,6 +807,19 @@ points:
             why: "Přírodně identická je jen jedna ze tří skupin (např. kyselina askorbová)."
           - text: "Přírodní aditiva mají nižší čísla E než syntetická"
             why: "Číslo o původu nic neříká; éčka se dělí do kategorií podle účelu (konzervanty, barviva…)."
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o původu „éček“ podle skript neplatí?"
+        options:
+          - text: "Přírodně identická aditiva se získávají z přírody"
+            correct: true
+            why: "Neplatí: mají stejnou strukturu jako přírodní látka, ale vyrábějí se synteticky – např. kyselina askorbová (s. 107)."
+          - text: "Pektin a karamel jsou přírodní aditiva"
+            why: "Platí: tak je uvádějí skripta (s. 107)."
+          - text: "Cyklamáty patří mezi syntetická aditiva"
+            why: "Platí: skripta je uvádějí jako příklad syntetických „éček“ (s. 107)."
+          - text: "V každé skupině „éček“ jsou látky různého původu"
+            why: "Platí: proto z E-kódu původ látky nepoznáš (s. 107)."
       - id: rozdeleni
         type: reveal
         prompt: "Jak se dělí „éčka“ podle původu? Ke každé skupině uveď příklad."
@@ -725,23 +846,23 @@ points:
       Mezi „éčka“ nepatří: látky, které jsou samy potravinou (ocet, sůl), látky v potravinách
       přirozeně obsažené (sacharidy), podle skript ani technologicky upravené látky (škroby,
       želatina), aromatické látky (např. chinin, kofein) a látky přidané kvůli výživové hodnotě
-      (fortifikace). Aromata mají vlastní legislativu.
+      (fortifikace). Aromata mají vlastní legislativu. Rozhoduje účel: kyselina askorbová přidaná
+      jako antioxidant „E“ je, vitamin C přidaný k fortifikaci ne.
     exercises:
       - id: nepatri
         type: choice
-        multiple: true
-        prompt: "Které z těchto látek podle skript nepatří mezi aditiva („E“)?"
+        version: 2
+        prompt: "Která z těchto látek podle skript nepatří mezi aditiva („E“)?"
         options:
-          - text: "Kuchyňská sůl"
+          - text: "Vitamin C přidaný k obohacení potraviny"
             correct: true
-          - text: "Kofein použitý jako aromatická látka"
-            correct: true
-          - text: "Vitamin přidaný k fortifikaci"
-            correct: true
-          - text: "Pektin"
-            why: "Pektin je přírodní aditivum (zahušťovadlo)."
-          - text: "Aspartam"
-            why: "Aspartam je sladidlo – aditivum."
+            why: "Nepatří: látky přidané kvůli výživové hodnotě (fortifikace) nejsou „E“ (s. 107)."
+          - text: "Kyselina askorbová přidaná jako antioxidant"
+            why: "Patří: kyselina askorbová je přírodně identické „E“ a antioxidanty jsou skupinou „éček“ (s. 107). Tatáž látka přidaná k obohacení potraviny by „E“ nebyla – rozhoduje účel."
+          - text: "Pektin přidaný jako zahušťovadlo"
+            why: "Patří: pektin je přírodní „E“ (s. 107)."
+          - text: "Aspartam přidaný jako sladidlo"
+            why: "Patří: náhrady cukru (sladidla) jsou skupinou „éček“ (s. 107)."
       - id: proc
         type: reveal
         prompt: "Uveď čtyři skupiny látek, které podle skript nejsou „éčky“."
@@ -756,14 +877,14 @@ points:
     tier: A
     criteria: [4b, 9c]
     prereqs: [pot.aditiva-puvod]
-    source: { pages: [95, 107], anchor: "Za růžovou barvu mohou právě dusitany" }
+    source: { pages: [95, 107, 102], anchor: "Za růžovou barvu mohou právě dusitany" }
     explanation: >-
       Aditiva nejsou automaticky škodlivá – jejich použití je legislativně omezené a v každé skupině
       jsou látky přírodní i syntetické. Skripta přesto doporučují, aby se syntetickým „éčkům“ spíše
       vyhýbaly děti, senioři a lidé s některými nemocemi. Typický rozpor: lidé nechtějí dusitany
       v uzeninách, ale chtějí růžovou, ne šedou šunku – růžovou barvu způsobují právě dusitany
       (obr. 12.7 je přesto řadí mezi éčka, kterým je lepší se vyhnout). Pozor i na mýtus, že BIO je
-      bez „éček“.
+      bez „éček“ – i biopotraviny je smějí obsahovat (podle EU jen ta z užšího povoleného seznamu).
     exercises:
       - id: dusitany
         type: choice
@@ -787,10 +908,23 @@ points:
             correct: true
           - text: "Lidem s celiakií"
             why: "Celiakie se týká lepku, ne éček; doporučení skript míří na děti, seniory a některé nemocné."
-          - text: "Sportovcům a lidem v redukci"
+          - text: "Sportovcům a lidem v redukci hmotnosti"
             why: "Tyto skupiny skripta v doporučení nejmenují; uvádějí děti, seniory a některé nemocné."
           - text: "Těhotným a kojícím ženám"
             why: "Skripta je v tomto doporučení nejmenují; uvádějí děti, seniory a některé nemocné."
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o „éčkách“ podle skript neplatí?"
+        options:
+          - text: "Biopotraviny musí být bez „éček“"
+            correct: true
+            why: "Neplatí: i biopotraviny smějí některá „éčka“ obsahovat – skripta píší, že zakázaná jsou jen některá syntetická, podle EU smějí jen ta z povoleného seznamu (s. 102)."
+          - text: "Růžovou barvu uzenin způsobují dusitany"
+            why: "Platí: bez dusitanů by uzenina byla šedá (s. 95)."
+          - text: "Použití každého „éčka“ omezuje zákon"
+            why: "Platí: zákon určuje, do kterých potravin a v jakém množství se dané „E“ smí přidat (s. 107)."
+          - text: "Dětem se doporučuje syntetická „éčka“ spíše omezovat"
+            why: "Platí: skripta to doporučují dětem, seniorům a některým nemocným (s. 107)."
       - id: vyklad
         type: explain
         version: 2
@@ -864,27 +998,24 @@ points:
       Skripta přebírají orientační pomůcku (obr. 12.7, zdroj ferpotravina.cz). Raději se vyhnout:
       některým barvivům (např. E102, E110, E129), konzervantům – sorbanům (E200–E203), benzoanům
       (E210–E213), siřičitanům (E220–E228) a dusitanům/dusičnanům (E250–E252) –, sladidlům (E420–E421,
-      E950–E952, E954) a glutamátům (E620–E625). Bát se nemusíš např. kyseliny octové (E260),
+      E950–E952, E954; např. aspartam E951) a glutamátům (E620–E625). Bát se nemusíš např. kyseliny octové (E260),
       mléčné (E270), askorbové (E300) či pektinu (E440); plyny ochranné atmosféry po otevření
       vyprchají. Mléčné a masné výrobky se škroby, želatinou či gumami jsou méně kvalitní.
     exercises:
       - id: vyhnout
         type: choice
-        multiple: true
-        prompt: "Která éčka řadí pomůcka ve skriptech (obr. 12.7) mezi ta, kterým je lepší se vyhnout?"
+        version: 2
+        prompt: "Které z těchto éček pomůcka ve skriptech (obr. 12.7) neřadí mezi ta, kterým je lepší se vyhnout?"
         options:
-          - text: "Dusitany a dusičnany (E250–E252)"
-            correct: true
-          - text: "Glutamáty (E620–E625)"
-            correct: true
-          - text: "Aspartam (E951)"
-            correct: true
           - text: "Kyselina askorbová (E300)"
-            why: "Pomůcka ji řadí mezi éčka, kterých se nemusíš bát."
-          - text: "Pektin (E440)"
-            why: "Pomůcka ho řadí mezi éčka, kterých se nemusíš bát."
-          - text: "Dusík jako ochranná atmosféra (E941)"
-            why: "Plyny ochranné atmosféry po otevření obalu vyprchají."
+            correct: true
+            why: "Pomůcka ji řadí mezi éčka, kterých se nemusíš bát (s. 108)."
+          - text: "Dusitany a dusičnany (E250–E252)"
+            why: "Pomůcka je řadí mezi éčka, kterým je lepší se vyhnout – i když dávají uzeninám růžovou barvu (s. 108)."
+          - text: "Glutamáty (E620–E625)"
+            why: "Pomůcka je řadí mezi éčka, kterým je lepší se vyhnout (s. 108)."
+          - text: "Aspartam (E951)"
+            why: "Pomůcka ho řadí mezi sladidla, kterým je lepší se vyhnout (s. 108)."
       - id: kvalita
         type: reveal
         prompt: "Čemu se podle pomůcky ve skriptech vyhnout u mléčných a masných výrobků z pohledu kvality?"
@@ -926,6 +1057,19 @@ points:
             why: "Chybí funkce aditiva."
           - text: "přídatné látky (E330)"
             why: "Souhrnné označení nestačí – u aditiva musí být jeho funkce."
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o uvádění aditiv ve složení neplatí?"
+        options:
+          - text: "Aditiva pod 2 % smějí ve složení chybět"
+            correct: true
+            why: "Neplatí: aditiva se ve složení uvádějí vždy. Hranice 2 % se týká jen pořadí složek a rozepisování směsí, např. koření (s. 109)."
+          - text: "Aditivum lze uvést E-kódem, nebo názvem"
+            why: "Platí: kód i název jsou rovnocenné (s. 107, 109)."
+          - text: "U aditiva se uvádí i jeho funkce"
+            why: "Platí: např. „regulátor kyselosti: E330“ (s. 107)."
+          - text: "U některých aditiv musí být navíc upozornění"
+            why: "Platí: např. siřičitany se značí jako alergen, u aspartamu se uvádí, že je zdrojem fenylalaninu (s. 107)."
       - id: vyklad
         type: explain
         version: 2
@@ -988,10 +1132,23 @@ points:
             correct: true
           - text: "Nadměrná konzumace může mít projímavé účinky"
             why: "To se uvádí u potravin s polyoly (sladidla typu sorbitol)."
-          - text: "Obsahují zdroj fenylalaninu, nevhodné při PKU"
+          - text: "Obsahují zdroj fenylalaninu, nevhodné pro lidi s PKU"
             why: "To se uvádí u aspartamu."
           - text: "Mohou vyvolat alergii, proto se píší tučně"
             why: "Jako alergeny se značí siřičitany nebo sójový lecitin, ne barviva."
+      - id: dvojice
+        type: choice
+        prompt: "Která dvojice „aditivum – povinné upozornění“ je podle skript chybná?"
+        options:
+          - text: "Sójový lecitin – projímavé účinky"
+            correct: true
+            why: "Chybná: sójový lecitin se značí jako alergen; projímavé účinky se podle skript uvádějí u umělých sladidel (s. 107)."
+          - text: "Aspartam – zdroj fenylalaninu"
+            why: "Správná dvojice (s. 107)."
+          - text: "Siřičitany – značení jako alergen"
+            why: "Správná dvojice: oxid siřičitý a siřičitany se značí jako alergeny (s. 107)."
+          - text: "Azobarviva – vliv na pozornost dětí"
+            why: "Správná dvojice: skripta mluví o hyperaktivitě dětí, předpis o vlivu na činnost a pozornost dětí (s. 107)."
       - id: vyklad
         type: explain
         version: 2
@@ -1024,7 +1181,7 @@ points:
       jisté je, že aromata nejsou „E“.
     criteria: [9c, 4b]
     confusableWith: [pot.aditiva-puvod]
-    source: { pages: [107, 109], anchor: "Aromata mají vlastní legislativu" }
+    source: { pages: [107, 109, 102], anchor: "Aromata mají vlastní legislativu" }
     explanation: >-
       Aromata nejsou přídatné látky „E“ – mají vlastní legislativu. Na rozdíl od „éček“ u nich chybí
       mezistupeň „přírodně identické“: jsou buď přírodní, nebo syntetická. Je-li použito přírodní
@@ -1036,14 +1193,28 @@ points:
         version: 2
         prompt: "Ve složení čteš jen „aroma“. Co to podle skript znamená?"
         options:
-          - text: "Není označeno jako přírodní – podle skript jde o syntetické"
+          - text: "Jde o syntetické aroma"
             correct: true
+            why: "Přírodní aroma musí být podle skript označeno slovem „přírodní“ (s. 107)."
           - text: "Jde o přírodní aroma, syntetické by mělo E-kód"
             why: "Aromata E-kódy nemají; přírodní musí být označeno slovem „přírodní“."
           - text: "Jde o přírodně identické aroma"
             why: "U aromat tento mezistupeň neexistuje."
           - text: "Jde o „éčko“ ze skupiny ochucovadel"
             why: "Aromata mezi „E“ nepatří."
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o aromatech podle skript neplatí?"
+        options:
+          - text: "Aromata jsou přídatné látky s E-kódem"
+            correct: true
+            why: "Neplatí: aromata mezi „éčka“ nepatří a E-kódy nemají (s. 107)."
+          - text: "Aromata mají vlastní legislativu"
+            why: "Platí: proto nejsou „E“ (s. 107)."
+          - text: "Aromata smějí obsahovat i biopotraviny"
+            why: "Platí: skripta to uvádějí výslovně; podle předpisů EU jen přírodní aromata (s. 102)."
+          - text: "Aromata jsou buď přírodní, nebo syntetická"
+            why: "Platí: na rozdíl od „éček“ u nich chybí mezistupeň přírodně identických (s. 107)."
       - id: vyklad
         type: explain
         version: 3
@@ -1091,16 +1262,18 @@ points:
             why: "E znamená Evropa."
       - id: proc
         type: choice
+        version: 2
         prompt: "Proč podle skript vznikl systém číselného označování aditiv?"
         options:
-          - text: "Aby bylo i v cizím jazyce jasné, jaká látka byla použita"
+          - text: "Aby šlo látku poznat i v cizím jazyce"
             correct: true
+            why: "Při převozu potravin do jiných zemí nebylo kvůli jazyku jasné, jaké látky byly použity (s. 107)."
           - text: "Aby šlo odlišit přírodní a syntetické látky"
             why: "E-kód o původu látky nic neříká."
           - text: "Aby se aditiva na obalu dala méně nápadně uvést"
             why: "Důvodem byla srozumitelnost při mezinárodním obchodu."
-          - text: "Kvůli výpočtu energetické hodnoty"
-            why: "S energetickou hodnotou kódy nesouvisejí."
+          - text: "Aby spotřebitel poznal zdraví škodlivé látky"
+            why: "E-kód má každé povolené aditivum a o škodlivosti nic neříká; číslování vzniklo kvůli srozumitelnosti napříč jazyky (s. 107)."
       - id: vyklad
         type: explain
         prompt: "Klientka tvrdí, že „E“ znamená emulgátor a že každé éčko je umělá chemie. Uveď to na pravou míru."
@@ -1122,6 +1295,7 @@ points:
     kind: fact
     tier: A
     criteria: [4c, 9a]
+    confusableWith: [pot.etiketa-povinne]
     source: { pages: [94, 109, 85], anchor: "Obsah těchto živin musí být přepočten na 100 g nebo 100 ml" }
     explanation: >-
       Povinné výživové údaje: energetická hodnota (kJ/kcal), tuky, z toho nasycené mastné kyseliny,
@@ -1133,21 +1307,18 @@ points:
     exercises:
       - id: povinne
         type: choice
-        multiple: true
-        prompt: "Které údaje jsou v tabulce výživových údajů povinné?"
+        version: 2
+        prompt: "Který z těchto údajů není v tabulce výživových údajů povinný?"
         options:
-          - text: "Nasycené mastné kyseliny"
-            correct: true
-          - text: "Cukry"
-            correct: true
-          - text: "Sůl"
-            correct: true
           - text: "Vláknina"
-            why: "Vláknina je volitelný údaj."
-          - text: "Cholesterol"
-            why: "Mezi povinné údaje nepatří."
-          - text: "Vitamin C u nefortifikované potraviny bez tvrzení"
-            why: "Vitaminy jsou povinné jen při tvrzení nebo fortifikaci."
+            correct: true
+            why: "Vláknina je volitelný údaj (s. 109)."
+          - text: "Nasycené mastné kyseliny"
+            why: "Povinný: uvádějí se jako „tuky, z toho nasycené mastné kyseliny“ (s. 109)."
+          - text: "Cukry"
+            why: "Povinný: uvádějí se jako „sacharidy, z toho cukry“ (s. 109)."
+          - text: "Sůl"
+            why: "Povinný údaj (s. 109)."
       - id: na-co
         type: choice
         prompt: "Na jaké množství se výživové údaje povinně přepočítávají?"
@@ -1167,7 +1338,7 @@ points:
           - text: "Mono- a disacharidy včetně laktózy z mléka"
             correct: true
             why: "Cukry = všechny mono- a disacharidy (s. 85), přidané i přirozeně přítomné – v jogurtu hlavně laktóza."
-          - text: "Cukr, který do jogurtu přidal výrobce"
+          - text: "Cukr přidaný výrobcem, bez laktózy z mléka"
             why: "Údaj nerozlišuje přidané a přirozené cukry; zahrnuje i mléčnou laktózu."
           - text: "Sacharidy celkem včetně škrobu"
             why: "To je řádek Sacharidy; „z toho cukry“ jsou jen mono- a disacharidy."
@@ -1204,9 +1375,9 @@ points:
     explanation: >-
       Ve složení jsou suroviny seřazeny sestupně podle použitého množství – první je té nejvíce.
       Složky pod 2 % mohou být na konci v libovolném pořadí a u směsí (např. koření) se pod 2 %
-      nemusejí rozepisovat. Ve složení se dále uvádějí aditiva s funkcí, aromata, zvýrazněné
-      alergeny a použití GMO (náhodná příměs až nad 0,9 %); u nápojů nad 1,2 % alkoholu se uvádí
-      jeho obsah.
+      nemusejí rozepisovat – alergeny a aditiva z nich se ale uvádějí vždy. Ve složení dále najdeš
+      aditiva s funkcí, aromata, zvýrazněné alergeny a použití GMO (náhodná příměs až nad 0,9 %); u
+      nápojů nad 1,2 % alkoholu se uvádí jeho obsah.
     exercises:
       - id: musli
         type: choice
@@ -1232,6 +1403,19 @@ points:
             why: "0,9 % je hranice pro označení GMO."
           - text: "Pod 10 %"
             why: "Taková hranice pro pořadí neplatí."
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o seznamu složek na obalu neplatí?"
+        options:
+          - text: "Směs koření pod 2 % se musí rozepsat na složky"
+            correct: true
+            why: "Neplatí: směs (např. koření) se pod 2 % rozepisovat nemusí (s. 109); alergeny a aditiva z ní se ale uvádějí vždy."
+          - text: "Složky jsou seřazené od té, které je ve výrobku nejvíc"
+            why: "Platí: řadí se sestupně podle použitého množství (s. 109)."
+          - text: "Složky pod 2 % smějí být na konci v libovolném pořadí"
+            why: "Platí: pod 2 % na pořadí nezáleží (s. 109)."
+          - text: "U aditiva musí být ve složení uvedena i funkce"
+            why: "Platí: např. „regulátor kyselosti: E330“ (s. 107, 109)."
       - id: vyklad
         type: explain
         prompt: "Jak bys klientce vysvětlila, co jí řekne pořadí složek na obalu?"
@@ -1258,7 +1442,7 @@ points:
       složení“ platí podle obou; pokud se otázka výslovně ptá na skripta, připouštějí i výpis pod
       složením.
     criteria: [4c, 9a]
-    source: { pages: [109], anchor: "Informace o alergenech musí být uvedena buď vytučněně v textu složení" }
+    source: { pages: [109, 107, 110], anchor: "Informace o alergenech musí být uvedena buď vytučněně v textu složení" }
     explanation: >-
       Alergeny musí být uvedeny v seznamu složek a zvýrazněny – typicky tučně (např. „kroupy“);
       skripta připouštějí i výpis pod složením, nařízení EU ale vyžaduje zvýraznění přímo ve
@@ -1268,23 +1452,37 @@ points:
     exercises:
       - id: jak
         type: choice
-        version: 3
+        version: 4
         prompt: "Jak musí být alergeny uvedeny na balené potravině?"
         options:
-          - text: "Zvýrazněně přímo v seznamu složek (např. tučně)"
+          - text: "Zvýrazněně přímo v seznamu složek"
             correct: true
+            why: "Alergen se zvýrazní přímo ve složení, např. „kroupy“ tučně (s. 109)."
           - text: "Symbolem nebo ikonou na přední straně obalu"
             why: "Alergeny se zvýrazňují přímo ve složení."
           - text: "Na webu výrobce, na který odkazuje obal"
             why: "Musí být přímo na obalu, ve složení."
-          - text: "Povinně u potravin určených alergikům"
-            why: "Povinnost platí pro všechny balené potraviny."
+          - text: "Obecnou větou „obsahuje alergeny“ bez výčtu"
+            why: "Uvádí se konkrétní složka, která alergen obsahuje, a ve složení se zvýrazní (s. 109)."
       - id: stopy
         type: reveal
         prompt: "Co znamená na obalu „může obsahovat…“?"
         answer: >-
           Upozornění na riziko alergenu ve stopovém množství (např. kontaminace ve výrobě), i když
           ho složení přímo neobsahuje.
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o značení alergenů neplatí?"
+        options:
+          - text: "„Může obsahovat…“ znamená, že alergen je ve složení"
+            correct: true
+            why: "Neplatí: „může obsahovat…“ upozorňuje jen na riziko stopového množství; alergen, který je složkou, se zvýrazní ve složení (s. 109)."
+          - text: "Alergeny se ve složení zvýrazňují, například tučně"
+            why: "Platí: např. „kroupy“ tučně (s. 109)."
+          - text: "Jako alergeny se značí i siřičitany a sójový lecitin"
+            why: "Platí: i u těchto aditiv je značení alergenu povinné (s. 107)."
+          - text: "Označení „bez lepku“ má zákonem dané podmínky"
+            why: "Platí: patří mezi označení regulovaná státem (s. 110)."
       - id: vyklad
         type: explain
         version: 3
@@ -1318,21 +1516,18 @@ points:
     exercises:
       - id: ktere
         type: choice
-        multiple: true
-        prompt: "Které z těchto patří mezi 14 povinně značených alergenů?"
+        version: 2
+        prompt: "Co z toho nepatří mezi 14 povinně značených alergenů?"
         options:
-          - text: "Celer"
-            correct: true
-          - text: "Hořčice"
-            correct: true
-          - text: "Vlčí bob"
-            correct: true
-          - text: "Rajčata"
-            why: "Rajčata mezi 14 alergenů nepatří."
-          - text: "Kakao"
-            why: "Kakao mezi 14 alergenů nepatří."
           - text: "Jahody"
-            why: "Jahody mezi 14 alergenů nepatří."
+            correct: true
+            why: "Jahody mezi 14 alergenů nepatří, i když u někoho mohou vyvolat reakci."
+          - text: "Celer"
+            why: "Patří mezi 14 povinně značených alergenů."
+          - text: "Hořčice"
+            why: "Patří mezi 14 povinně značených alergenů."
+          - text: "Vlčí bob"
+            why: "Patří mezi 14 povinně značených alergenů (lupina)."
       - id: vyjmenuj
         type: reveal
         prompt: "Vyjmenuj alespoň 10 ze 14 povinně značených alergenů."
@@ -1374,7 +1569,7 @@ points:
             correct: true
           - text: "Neobsahuje mono- ani disacharidy"
             why: "To by odpovídalo tvrzení „bez cukrů“ (podle EU nejvýše 0,5 g na 100 g)."
-          - text: "Je slazená sladidly místo cukru"
+          - text: "Je slazená sladidly místo přidaného cukru"
             why: "Tvrzení o sladidlech nic neříká; nepřidaly se cukry ani sladké potraviny, sladkost je z ovoce."
           - text: "Nejde o výživové tvrzení"
             why: "Výživovým tvrzením není „neslazeno“, „bez přídavku cukrů“ ano."
@@ -1402,7 +1597,7 @@ points:
     kind: fact
     tier: B
     criteria: [4c]
-    confusableWith: [pot.tvrzeni-cukry]
+    confusableWith: [pot.tvrzeni-cukry, pot.zdravotni-tvrzeni]
     source: { pages: [110], anchor: "Vysoký zdroj vlákniny nebo bohatý na vlákninu jsou označení" }
     explanation: >-
       Zdroj vlákniny – alespoň 3 g na 100 g; vysoký obsah vlákniny – alespoň 6 g na 100 g. Zdroj
@@ -1453,13 +1648,15 @@ points:
     tier: B
     criteria: [4c, 8c]
     prereqs: [pot.tvrzeni-limity]
+    confusableWith: [pot.tvrzeni-limity]
     source: { pages: [110], anchor: "Tvrzení, že EPA a DHA přispívají k normální činnosti srdce" }
     explanation: >-
-      Zdravotní tvrzení jsou přesně daná legislativou. Smí se použít jen tehdy, když potravina
-      obsahuje danou živinu v množství potřebném pro příslušné výživové tvrzení, a množství musí být
-      uvedeno v tabulce výživových údajů (u živin s referenční hodnotou i jako % referenční dávky). Příklad: tvrzení o EPA a DHA
-      a činnosti srdce smí nést jen „zdroj omega-3 MK“ a obal musí uvádět, že účinku se dosáhne
-      při 250 mg EPA a DHA denně.
+      Výživové tvrzení uvádí obsah živiny („zdroj omega-3 MK“), zdravotní její vztah ke zdraví
+      („EPA a DHA přispívají k normální činnosti srdce“). Znění i podmínky zdravotních tvrzení dává
+      legislativa: smí se použít, jen když potravina obsahuje živinu v množství pro příslušné
+      výživové tvrzení a množství je uvedeno v tabulce výživových údajů. Tvrzení o srdci tedy smí
+      nést jen potravina, která je zdrojem EPA a DHA (aspoň 40 mg na 100 g a 100 kcal), a obal musí
+      uvádět, že účinku se dosáhne při 250 mg EPA a DHA denně.
     exercises:
       - id: podminka
         type: choice
@@ -1473,6 +1670,19 @@ points:
             why: "Znění i podmínky jsou dané legislativou."
           - text: "Výrobek musí mít certifikát BIO kvality a logo EU"
             why: "BIO s tvrzeními nesouvisí."
+      - id: ktere-zdravotni
+        type: choice
+        prompt: "Které z těchto tvrzení na obalu je zdravotní tvrzení?"
+        options:
+          - text: "EPA a DHA přispívají k normální činnosti srdce"
+            correct: true
+            why: "Spojuje složku potraviny se zdravím – to je zdravotní tvrzení (s. 110)."
+          - text: "Zdroj omega-3 mastných kyselin EPA a DHA"
+            why: "Výživové tvrzení – uvádí jen obsah živiny. Zdravotní tvrzení o srdci smí nést právě jen výrobek, který je takovým zdrojem (s. 110)."
+          - text: "S vysokým obsahem vlákniny"
+            why: "Výživové tvrzení – uvádí obsah živiny (s. 110)."
+          - text: "Se sníženým obsahem soli oproti běžnému výrobku"
+            why: "Výživové tvrzení – srovnává obsah živiny s obdobným výrobkem (s. 110)."
       - id: epa-dha
         type: reveal
         prompt: "Jaký denní příjem EPA a DHA musí obal uvádět u tvrzení o normální činnosti srdce?"
@@ -1484,13 +1694,14 @@ points:
     tier: B
     criteria: [4c, 9d]
     confusableWith: [pot.farmarske-neregulovane]
-    source: { pages: [110], anchor: "U vícesložkových potravin musí z ČR pocházet minimálně 75 % hmotnosti" }
+    source: { pages: [110, 115], anchor: "U vícesložkových potravin musí z ČR pocházet minimálně 75 % hmotnosti" }
     explanation: >-
       Některá loga reguluje stát a mají přesný význam (Česká potravina, regionální potraviny, bez
       lepku, bez laktózy, BIO). Logo Česká potravina je dobrovolné, podmínky stanoví zákon: u jednosložkových potravin (nezpracované
       potraviny, mléko, vinařské produkty) musí vše pocházet z ČR; u vícesložkových musí z ČR
       pocházet alespoň 75 % hmotnosti všech složek (bez vody) a výroba musí proběhnout v ČR.
-      Profesní loga (Klasa, České cechovní normy) garantují určitý stupeň kvality.
+      Profesní loga (Klasa, České cechovní normy) garantují určitý stupeň kvality. Pojem
+      „farmářský“ legislativa nezná.
     exercises:
       - id: procenta
         type: choice
@@ -1500,25 +1711,24 @@ points:
             correct: true
           - text: "100 % složek"
             why: "To platí pro jednosložkové potraviny."
-          - text: "Alespoň 50 % hmotnosti složek"
+          - text: "Alespoň 50 % hmotnosti složek (bez vody)"
             why: "Hranice je vyšší – 75 %."
           - text: "Stačí, když je výrobek v ČR vyroben"
             why: "Výroba v ČR je nutná, ale nestačí – rozhoduje i původ složek."
       - id: regulovana
         type: choice
-        multiple: true
-        prompt: "Která označení jsou podle skript regulovaná státem a mají přesný význam?"
+        version: 2
+        prompt: "Které z těchto označení podle skript není regulované státem?"
         options:
-          - text: "Česká potravina"
-            correct: true
-          - text: "BIO (evropské logo)"
-            correct: true
-          - text: "Bez lepku"
-            correct: true
           - text: "Farmářský"
-            why: "Tento pojem legislativa nezná."
-          - text: "Natural / organic bez certifikačního loga"
-            why: "Taková označení nezaručují biopotravinu."
+            correct: true
+            why: "Tento pojem legislativa nezná a o kvalitě nic neříká (s. 115)."
+          - text: "Česká potravina"
+            why: "Regulované logo – podmínky stanoví zákon (s. 110)."
+          - text: "BIO (evropské logo)"
+            why: "Regulované logo s přesným významem (s. 110)."
+          - text: "Bez lepku"
+            why: "Regulované označení s přesným významem (s. 110)."
       - id: vyklad
         type: explain
         prompt: "Klientka chce nakupovat české potraviny. Vysvětli jí, co znamená logo Česká potravina."
@@ -1588,19 +1798,18 @@ points:
             why: "Po datu spotřeby je prodej zakázán."
       - id: po-dmt
         type: choice
-        multiple: true
-        prompt: "Co platí pro prodej potraviny po datu minimální trvanlivosti?"
+        version: 2
+        prompt: "Potravině uplynulo datum minimální trvanlivosti. Co pro její další prodej neplatí?"
         options:
+          - text: "Za její kvalitu musí dál ručit výrobce"
+            correct: true
+            why: "Neplatí: po datu minimální trvanlivosti ručí za kvalitu prodejce (s. 96)."
           - text: "Musí být nabízena odděleně"
-            correct: true
-          - text: "Tato skutečnost musí být zřetelně uvedena"
-            correct: true
-          - text: "Za kvalitu ručí prodejce"
-            correct: true
-          - text: "Za kvalitu dál ručí výrobce"
-            why: "Po datu minimální trvanlivosti ručí prodejce."
-          - text: "Prodej je zakázán"
-            why: "Zakázán je prodej po datu „spotřebujte do“."
+            why: "Platí (s. 96)."
+          - text: "Musí být zřetelně uvedeno, že datum uplynulo"
+            why: "Platí (s. 96)."
+          - text: "Musí být stále bezpečná"
+            why: "Platí: i po tomto datu se smí prodávat jen bezpečná potravina (zákon č. 110/1997 Sb.)."
       - id: vyklad
         type: explain
         prompt: "Vysvětli klientce rozdíl mezi „spotřebujte do“ a „minimální trvanlivost do“."
@@ -1628,14 +1837,16 @@ points:
       absence mohla klamat (čl. 26). Identifikační značka potravin živočišného původu je oválná
       (nařízení (ES) č. 853/2004).
     criteria: [9a, 4c]
-    source: { pages: [95, 108], anchor: "Ten, kdo je uveden na obale potraviny jako PPP, ručí za potravinu" }
+    confusableWith: [pot.vyzivove-udaje]
+    source: { pages: [95, 108, 96, 109, 110], anchor: "Ten, kdo je uveden na obale potraviny jako PPP, ručí za potravinu" }
     explanation: >-
       Na balené potravině najdeš: zákonný název, složení se zvýrazněnými alergeny, množství hlavní
       složky v %, čisté množství, provozovatele potravinářského podniku (PPP – výrobce, dovozce či
       balírna; ručí za potravinu), datum spotřeby nebo minimální trvanlivosti, případné zvláštní podmínky skladování,
-      energetickou a výživovou hodnotu a u některých potravin zemi původu. Potraviny živočišného původu mají oválné identifikační razítko. U některých se uvádí třída
-      jakosti (vejce, ovoce, zelenina, brambory) nebo čerstvost (pečivo, mléko, vejce), u složitější
-      přípravy návod.
+      energetickou a výživovou hodnotu a u některých potravin zemi původu. Potraviny živočišného
+      původu mají oválné identifikační razítko. U některých se uvádí třída jakosti (vejce, ovoce,
+      zelenina, brambory) nebo čerstvost (pečivo, mléko, vejce), u složitější přípravy návod.
+      Výživová a zdravotní tvrzení jsou dobrovolná.
     exercises:
       - id: rucitel
         type: choice
@@ -1652,19 +1863,31 @@ points:
             why: "Ručí ten, kdo je uveden na obalu jako PPP (provozovatel potravinářského podniku)."
       - id: jakost
         type: choice
-        multiple: true
-        prompt: "U kterých potravin se podle skript uvádí třída jakosti?"
+        version: 2
+        prompt: "U které z těchto potravin se podle skript třída jakosti neuvádí?"
         options:
-          - text: "Vejce"
-            correct: true
-          - text: "Ovoce a zelenina"
-            correct: true
-          - text: "Brambory"
-            correct: true
           - text: "Pečivo"
-            why: "U pečiva se uvádí čerstvost (čerstvé, dopékané, rozmrazené)."
-          - text: "Mléko"
-            why: "U mléka se uvádí údaj o čerstvosti."
+            correct: true
+            why: "U pečiva se uvádí čerstvost (čerstvé, dopékané, rozmrazené), třída jakosti ne (s. 108, 116)."
+          - text: "Vejce"
+            why: "U vajec se třída jakosti uvádí (s. 108)."
+          - text: "Brambory"
+            why: "U brambor se třída jakosti uvádí (s. 108)."
+          - text: "Ovoce a zelenina"
+            why: "U ovoce a zeleniny se třída jakosti uvádí (s. 108)."
+      - id: povinne-ne
+        type: choice
+        prompt: "Co z toho nepatří mezi povinné údaje na obalu balené potraviny?"
+        options:
+          - text: "Výživové tvrzení, např. „zdroj vlákniny“"
+            correct: true
+            why: "Výživová i zdravotní tvrzení jsou dobrovolná; když je ale výrobce použije, musí splnit dané podmínky (s. 110)."
+          - text: "Datum spotřeby nebo minimální trvanlivosti"
+            why: "Povinný údaj (s. 96, 108)."
+          - text: "Údaje o provozovateli potravinářského podniku"
+            why: "Povinný údaj – ten, kdo je uveden jako PPP, za potravinu ručí (s. 108)."
+          - text: "Tabulka výživových údajů"
+            why: "Povinný údaj – energetická a výživová hodnota (s. 109)."
       - id: vyklad
         type: explain
         version: 2
@@ -2191,6 +2414,7 @@ points:
     kind: fact
     tier: B
     criteria: [9b, 4a]
+    confusableWith: [pot.akrylamid]
     source: { pages: [96, 106], anchor: "Polycyklické aromatické uhlovodíky jsou v 65 % případů v potravě jako kontaminanty" }
     explanation: >-
       PAU (polycyklické aromatické uhlovodíky) se do potravin dostávají asi z 65 % z ovzduší
@@ -2213,21 +2437,18 @@ points:
             why: "Mražení ani lyofilizace PAU nevytvářejí."
       - id: kovy
         type: choice
-        multiple: true
-        prompt: "Které těžké kovy uvádějí skripta jako nejčastější kontaminanty?"
+        version: 2
+        prompt: "Který z těchto kovů skripta neuvádějí mezi nejčastějšími kontaminanty potravin?"
         options:
-          - text: "Rtuť (Hg)"
-            correct: true
-          - text: "Olovo (Pb)"
-            correct: true
-          - text: "Arsen (As)"
-            correct: true
-          - text: "Kadmium (Cd)"
-            correct: true
           - text: "Železo (Fe)"
-            why: "Železo je esenciální minerální látka, ne kontaminant."
-          - text: "Zinek (Zn)"
-            why: "Zinek je esenciální minerální látka, ne kontaminant."
+            correct: true
+            why: "Železo je esenciální minerální látka, ne kontaminant. Nejčastější jsou rtuť, olovo, arsen a kadmium (s. 106)."
+          - text: "Rtuť (Hg)"
+            why: "Skripta ji uvádějí mezi nejčastějšími kontaminanty (s. 106)."
+          - text: "Olovo (Pb)"
+            why: "Skripta ho uvádějí mezi nejčastějšími kontaminanty (s. 106)."
+          - text: "Kadmium (Cd)"
+            why: "Skripta ho uvádějí mezi nejčastějšími kontaminanty (s. 106)."
       - id: vyklad
         type: explain
         prompt: "Jaké kontaminanty se mohou vyskytovat v potravinách a odkud se tam berou?"
@@ -2385,19 +2606,18 @@ points:
     exercises:
       - id: nalezitosti
         type: choice
-        multiple: true
-        prompt: "Co musí být podle skript na obalu certifikované biopotraviny?"
+        version: 2
+        prompt: "Co podle skript nepatří mezi povinné údaje na obalu certifikované biopotraviny?"
         options:
-          - text: "Evropské logo BIO"
+          - text: "Nápis „100% bio“"
             correct: true
+            why: "Povinný není a sám o sobě biopotravinu nezaručuje; rozhodují evropské logo, kód kontrolní organizace a místo původu suroviny (s. 103)."
+          - text: "Evropské logo ekologického zemědělství"
+            why: "Povinné (s. 103)."
           - text: "Kód kontrolní organizace"
-            correct: true
+            why: "Povinný (s. 103)."
           - text: "Místo, kde byla surovina vyprodukována"
-            correct: true
-          - text: "Nápis „100% natural“"
-            why: "Takové označení biopotravinu nezaručuje."
-          - text: "Logo Klasa"
-            why: "Klasa je profesní logo kvality, ne BIO."
+            why: "Povinné (s. 103)."
       - id: vyklad
         type: explain
         version: 3
@@ -2527,6 +2747,19 @@ points:
             why: "Takové krmivo se označuje, maso z něj krmených zvířat ne."
           - text: "Ano, pokud GMO tvořilo přes polovinu krmiva"
             why: "Na podíl krmiva se nehledí – produkty zvířat krmených GMO se neoznačují."
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o GMO potravinách v EU neplatí?"
+        options:
+          - text: "K výživě lidí jsou povolené i živočišné GMO"
+            correct: true
+            why: "Neplatí: v Evropě jsou pro výživu lidí omezeně povolené jen rostlinné GMO; živočišné se používají v zámoří (s. 104)."
+          - text: "Použití GMO musí být uvedeno na etiketě"
+            why: "Platí (s. 104)."
+          - text: "Náhodnou příměs GMO je nutné značit až nad 0,9 %"
+            why: "Platí: do 0,9 % se náhodná, technicky nevyhnutelná příměs značit nemusí (s. 104, 109)."
+          - text: "V běžných obchodech jsou GMO výrobky vzácné"
+            why: "Platí: v běžné obchodní síti se téměř nevyskytují (s. 104)."
       - id: vyklad
         type: explain
         version: 2

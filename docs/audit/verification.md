@@ -29,6 +29,7 @@ Format: point id · verdict · source · one line.
 - vit.d-prijem · confirmed · EFSA DRV summary (AI 15 µg); EFSA 2023 UL 100 µg · the UL distractor and its explanation are correct, and consistent with dpl.vitamin-d.
 - vit.folat · confirmed · NHS foods to avoid (liver in pregnancy) · the explain answer no longer suggests liver; consistent with obd.folat.
 - vit.c · confirmed · NIH ODS Vitamin C · the kidney-stone note is correctly labelled as an addition.
+  - Corrected 2026-12-21: the stone risk is in the script after all (p. 239); see G2.
 - min.zelezo-nedostatek · confirmed · https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2015.4254 · PRI 11/16 mg; pregnancy and lactation 16 mg; the hereditary haemochromatosis wording is correct.
 - min.jod · confirmed · EFSA 2014 iodine DRV (AI 150, pregnancy/lactation 200 µg, UL 600 µg) · consistent with obd.tehotenstvi-mikro.
 - dop.fytosteroly · confirmed · ESC/EAS 2019 (2 g/day → LDL −7–10 %); Reg. 1169/2011 Annex III 5.1 (not for people without a need to lower cholesterol; possibly unsuitable in pregnancy, lactation and children < 5) · correct.

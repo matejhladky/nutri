@@ -14,30 +14,46 @@ points:
     kind: concept
     tier: A
     criteria: [1c, 1a]
-    source: { pages: [10], anchor: "jejichž primární funkce je dodat energii" }
+    source: { pages: [10, 11], anchor: "jejichž primární funkce je dodat energii" }
     explanation: >-
       Hlavní funkcí sacharidů je dodat rychle dostupnou energii. Nejsou esenciální živinou: tělo si
       glukózu umí vytvořit i z jiných látek (glukoneogeneze). Bez glukózy se ale tělo neobejde —
-      je jediným zdrojem energie pro červené krvinky a částečně pro mozek.
+      je jediným zdrojem energie pro červené krvinky a částečně pro mozek, který umí využít
+      i ketolátky.
     exercises:
       - id: esencialita
+        version: 2
         type: choice
         prompt: "Které tvrzení o sacharidech odpovídá skriptům?"
         options:
-          - text: "Nejsou esenciální – glukózu si tělo umí vytvořit glukoneogenezí."
+          - text: "Nejsou esenciální, protože si tělo glukózu umí vytvořit samo."
             correct: true
-          - text: "Jsou esenciální, protože mozek umí využít výhradně glukózu."
-            why: "Mozek umí využít i ketolátky."
-          - text: "Jsou esenciální, protože bez nich nelze vytvořit glykogen."
-            why: "Glukózu (a z ní glykogen) lze vytvořit i z glycerolu, laktátu či aminokyselin."
-          - text: "Nejsou esenciální, protože žádná tkáň glukózu nutně nepotřebuje."
-            why: "Červené krvinky jsou na glukóze zcela závislé."
+            why: "Tělo si glukózu vytvoří z jiných látek glukoneogenezí."
+          - text: "Jsou esenciální, protože glukózu potřebují červené krvinky."
+            why: "Červené krvinky glukózu opravdu potřebují, ale tělo si ji umí vytvořit glukoneogenezí."
+          - text: "Jsou esenciální, protože se z nich tvoří glykogen."
+            why: "Glykogen vzniká z glukózy a tu si tělo umí vytvořit i z glycerolu, laktátu či aminokyselin."
+          - text: "Nejsou esenciální, protože mozek glukózu nepotřebuje."
+            why: "Mozek glukózu potřebuje, ketolátkami ji umí nahradit jen částečně."
       - id: funkce
         type: reveal
         prompt: "Jaká je hlavní funkce sacharidů ve výživě a proč nepatří mezi esenciální živiny?"
         answer: >-
           Rychlý zdroj energie. Nejsou esenciální, protože si tělo glukózu umí vyrobit z jiných látek
           (glukoneogeneze).
+      - id: neplati
+        type: choice
+        prompt: "Které tvrzení o sacharidech neplatí?"
+        options:
+          - text: "Mozek umí získat energii jedině z glukózy."
+            correct: true
+            why: "Neplatí – mozek umí využít i ketolátky. Jediným zdrojem energie je glukóza pro červené krvinky."
+          - text: "Červené krvinky umí získat energii jedině z glukózy."
+            why: "Platí – červené krvinky jsou na glukóze zcela závislé."
+          - text: "Tělo si glukózu umí vytvořit i z jiných látek."
+            why: "Platí – glukoneogenezí, například z glycerolu, laktátu či aminokyselin."
+          - text: "Hlavní funkcí sacharidů ve výživě je dodat energii."
+            why: "Platí – sacharidy jsou rychlým zdrojem energie."
 
   - id: sach.glukoza-spotreba
     title: Kdo spotřebovává glukózu
@@ -76,11 +92,12 @@ points:
       Ke zkoušce: pokud se otázka ptá na dělení podle skript, odpověď skript (kap. 2) je oligosacharidy
       2–10, polysacharidy více než 10.
     criteria: [1c, 1a]
-    source: { pages: [10, 11], anchor: "obsahují 2–10 cukerných jednotek" }
+    source: { pages: [10, 11, 12, 13], anchor: "obsahují 2–10 cukerných jednotek" }
     explanation: >-
       Podle počtu cukerných jednotek: monosacharidy (1), oligosacharidy (2–10) a polysacharidy
-      (více než 10). Disacharidy (2 jednotky) se často uvádějí zvlášť. „Jednoduché cukry“ =
-      monosacharidy + disacharidy: sladká chuť a rychlé vstřebání.
+      (více než 10). Disacharidy (2 jednotky: sacharóza, laktóza, maltóza) se často uvádějí zvlášť.
+      „Jednoduché cukry“ = monosacharidy + disacharidy: sladká chuť a rychlé vstřebání.
+      Polysacharidy (komplexní sacharidy) jsou např. škrob, glykogen a vláknina včetně celulózy.
     exercises:
       - id: pocty
         type: reveal
@@ -93,7 +110,15 @@ points:
           - { text: "Monosacharidy a disacharidy", correct: true }
           - { text: "Monosacharidy", why: "Patří sem i disacharidy – mají také sladkou chuť a rychle se vstřebávají." }
           - { text: "Monosacharidy, disacharidy a škrob", why: "Škrob je polysacharid (komplexní sacharid), ne jednoduchý cukr." }
-          - { text: "Všechny oligosacharidy", why: "Jednoduché cukry jsou jen mono- a disacharidy; ostatní oligosacharidy (např. rafinóza) mezi ně nepatří." }
+          - { text: "Oligosacharidy", why: "Jednoduché cukry jsou jen mono- a disacharidy; ostatní oligosacharidy (např. rafinóza) mezi ně nepatří." }
+      - id: nepatri
+        type: choice
+        prompt: "Co z uvedeného nepatří mezi polysacharidy?"
+        options:
+          - { text: "Maltóza", correct: true, why: "Nepatří – maltóza je disacharid ze dvou molekul glukózy." }
+          - { text: "Celulóza", why: "Patří – je to stavební polysacharid rostlin." }
+          - { text: "Glykogen", why: "Patří – je to zásobní polysacharid živočichů." }
+          - { text: "Škrob", why: "Patří – je to zásobní polysacharid rostlin." }
 
   - id: sach.monosacharidy
     title: Monosacharidy a jejich triviální názvy
@@ -107,7 +132,7 @@ points:
       liší od běžné terminologie.
     criteria: [1c]
     prereqs: [sach.deleni]
-    confusableWith: [sach.disacharidy-vyskyt]
+    confusableWith: [sach.disacharidy-vyskyt, sach.disacharidy-slozeni]
     source: { pages: [11, 12], anchor: "Fruktóze se triviálně říká ovocný cukr" }
     explanation: >-
       Tři nutričně důležité monosacharidy: glukóza (hroznový či krevní cukr, starší název
@@ -127,7 +152,15 @@ points:
           - { text: "Galaktóza", correct: true }
           - { text: "Fruktóza", why: "Fruktóza (ovocný cukr) se volně vyskytuje v ovoci a medu; s glukózou tvoří sacharózu." }
           - { text: "Maltóza", why: "Maltóza není monosacharid – je to disacharid ze dvou glukóz." }
-          - { text: "Glukóza", why: "Glukóza je druhou složkou laktózy; hledaná je ta, která se volně nevyskytuje." }
+          - { text: "Dextróza", why: "Dextróza je jiný název glukózy; laktózu tvoří glukóza s galaktózou." }
+      - id: nazvy
+        type: choice
+        prompt: "Který sacharid se triviálně nazývá hroznový nebo krevní cukr?"
+        options:
+          - { text: "Glukóza", correct: true }
+          - { text: "Fruktóza", why: "Fruktóze se říká ovocný cukr." }
+          - { text: "Maltóza", why: "Maltóza je sladový cukr – disacharid ze dvou glukóz." }
+          - { text: "Sacharóza", why: "Sacharóza je běžný bílý či třtinový cukr." }
 
   - id: sach.glykemie-norma
     title: Fyziologická hladina glykémie
@@ -191,6 +224,14 @@ points:
           - { text: "Ve svalech", why: "Fruktózu zpracovávají játra, ne svaly." }
           - { text: "V tukové tkáni", why: "Fruktóza se metabolizuje v játrech; tuk vzniká až jaterní lipogenezí při nadbytku." }
           - { text: "Ve slinivce břišní", why: "Slinivka tvoří inzulin; fruktóza se metabolizuje v játrech." }
+      - id: neplati
+        type: choice
+        prompt: "Které tvrzení o fruktóze neplatí?"
+        options:
+          - { text: "Vyvolává podobnou inzulinovou odezvu jako glukóza.", correct: true, why: "Neplatí – na rozdíl od glukózy nemá fruktóza významnou inzulinovou odezvu." }
+          - { text: "Metabolizuje se v játrech.", why: "Platí – zpracovávají ji játra." }
+          - { text: "Její nadbytek zvyšuje hladinu triacylglycerolů v krvi.", why: "Platí – zvyšuje TAG i LDL cholesterol a podporuje tvorbu tuku v játrech." }
+          - { text: "Její nadbytek může vést ke ztučnění jater.", why: "Platí – podporuje jaterní lipogenezi a může vést až ke steatóze." }
 
   - id: sach.disacharidy-slozeni
     title: Složení disacharidů
@@ -198,7 +239,7 @@ points:
     tier: A
     criteria: [1c]
     prereqs: [sach.monosacharidy]
-    confusableWith: [sach.disacharidy-vyskyt]
+    confusableWith: [sach.disacharidy-vyskyt, sach.monosacharidy]
     source: { pages: [12, 13], anchor: "disacharid skládající se z jedné molekuly glukózy a jedné molekuly galaktózy" }
     explanation: >-
       Sacharóza = glukóza + fruktóza. Laktóza = glukóza + galaktóza. Maltóza = glukóza + glukóza.
@@ -224,6 +265,14 @@ points:
           - { text: "laktóza", why: "Laktóza = glukóza + galaktóza." }
           - { text: "maltóza", why: "Maltóza = glukóza + glukóza." }
           - { text: "rafinóza", why: "Rafinóza je trisacharid (galaktóza navázaná na sacharózu)." }
+      - id: spolecne
+        type: choice
+        prompt: "Co platí pro sacharózu, laktózu i maltózu?"
+        options:
+          - { text: "Všechny obsahují glukózu.", correct: true }
+          - { text: "Všechny obsahují fruktózu.", why: "Fruktózu obsahuje jen sacharóza." }
+          - { text: "Všechny se skládají ze dvou stejných jednotek.", why: "Ze dvou stejných jednotek (dvou glukóz) je jen maltóza." }
+          - { text: "Všechny obsahují galaktózu.", why: "Galaktózu obsahuje jen laktóza." }
 
   - id: sach.disacharidy-vyskyt
     title: Disacharidy – výskyt a názvy
@@ -231,6 +280,7 @@ points:
     tier: B
     criteria: [1c]
     prereqs: [sach.disacharidy-slozeni]
+    confusableWith: [sach.monosacharidy, sach.disacharidy-slozeni]
     source: { pages: [12, 13], anchor: "Říká se jí také sladový cukr" }
     explanation: >-
       Sacharóza = běžný bílý či třtinový cukr (i javorový, datlový sirup); slouží jako měřítko
@@ -296,6 +346,7 @@ points:
     kind: fact
     tier: B
     criteria: [1c]
+    confusableWith: [sach.fos-gos]
     source: { pages: [13], anchor: "Stachyóza a verbaskóza se vyskytují v luštěninách" }
     explanation: >-
       V luštěninách se vyskytují oligosacharidy rafinóza (tri-), stachyóza (tetra-) a verbaskóza
@@ -312,6 +363,7 @@ points:
     kind: concept
     tier: B
     criteria: [1c]
+    confusableWith: [sach.oligosacharidy-lusteniny]
     source: { pages: [13], anchor: "FOS v organizmu působí jako prebiotika" }
     explanation: >-
       Fruktooligosacharidy (FOS) a galaktooligosacharidy (GOS) slouží jako potrava pro střevní
@@ -351,6 +403,14 @@ points:
         type: reveal
         prompt: "Vyjmenuj čtyři funkce polysacharidů uvedené ve skriptech."
         answer: "Zásobní, stavební, pozitivní vliv na trávení, prevence kolorektálního karcinomu."
+      - id: nezasobni
+        type: choice
+        prompt: "Který z uvedených polysacharidů neslouží jako zásobní látka?"
+        options:
+          - { text: "Celulóza", correct: true, why: "Neslouží – celulóza má v rostlinách stavební funkci." }
+          - { text: "Inulin", why: "Slouží – spolu se škrobem je zásobní látkou rostlin; pro člověka je to rozpustná vláknina." }
+          - { text: "Škrob", why: "Slouží – je to zásobní polysacharid rostlin." }
+          - { text: "Glykogen", why: "Slouží – je to zásobní polysacharid živočichů." }
 
   - id: sach.glykogen-zasoby
     title: Glykogen – množství a rozložení
@@ -359,6 +419,7 @@ points:
     status: course-disputed
     criteria: [1c, 2f]
     prereqs: [sach.polysacharidy-funkce]
+    confusableWith: [sach.skrob]
     source: { pages: [10, 14], anchor: "Jedna třetina v játrech zůstává a dvě třetiny" }
     note: >-
       Skripta: s. 10 „přibližně 250–400 g“, s. 14 „přibližně 300–500 g“; glykogen se podle s. 14
@@ -378,7 +439,7 @@ points:
           - { text: "Asi 1/3 v játrech, 2/3 ve svalech", correct: true }
           - { text: "Asi 2/3 v játrech, 1/3 ve svalech", why: "Obráceně – ve svalech jsou asi 2/3, v játrech 1/3." }
           - { text: "Většina v tukové tkáni", why: "Tuková tkáň ukládá tuk (TAG), glykogen je v játrech a svalech." }
-          - { text: "Rovným dílem v játrech, svalech a mozku", why: "Mozek glykogen neskladuje; poměr je 1/3 játra, 2/3 svaly." }
+          - { text: "Rovným dílem v játrech, svalech a mozku", why: "Mozek významné zásoby glykogenu nemá; podle skript je asi 1/3 v játrech a 2/3 ve svalech." }
       - id: mnozstvi
         type: reveal
         prompt: "Kolik glykogenu má tělo přibližně uloženo a kde?"
@@ -422,6 +483,7 @@ points:
     tier: B
     criteria: [1c, 2f]
     prereqs: [sach.polysacharidy-funkce]
+    confusableWith: [sach.glykogen-zasoby]
     source: { pages: [14], anchor: "Jde o směs dvou polysacharidů (amylózy a amylopektinu)" }
     explanation: >-
       Škrob je zásobní polysacharid rostlin: směs amylózy a amylopektinu (asi 1 : 4), obojí z glukózy.
@@ -440,6 +502,14 @@ points:
           - { text: "Laktázy", why: "Laktáza štěpí laktózu (mléčný cukr)." }
           - { text: "Lipázy", why: "Lipázy štěpí tuky." }
           - { text: "Proteázy", why: "Proteázy štěpí bílkoviny." }
+      - id: slozky
+        type: choice
+        prompt: "Z čeho se skládá škrob?"
+        options:
+          - { text: "Z amylózy a amylopektinu", correct: true }
+          - { text: "Z amylázy a amylopektinu", why: "Amyláza je enzym, který škrob štěpí; složkou škrobu je amylóza." }
+          - { text: "Z dextrinů a maltózy", why: "Dextriny a maltóza vznikají štěpením škrobu, nejsou jeho složkami." }
+          - { text: "Z glukózy a fruktózy", why: "Škrob je tvořen jen molekulami glukózy; glukóza a fruktóza tvoří sacharózu." }
 
   - id: sach.rezistentni-skrob
     title: Rezistentní škrob a retrogradace
@@ -447,6 +517,7 @@ points:
     tier: B
     criteria: [1c]
     prereqs: [sach.skrob]
+    confusableWith: [sach.vlaknina-definice]
     source: { pages: [14], anchor: "Při chladnutí potraviny se množství rezistentního škrobu" }
     explanation: >-
       Část škrobu odolává trávení v tenkém střevě — rezistentní škrob. Vzniká retrogradací:
@@ -459,7 +530,7 @@ points:
         options:
           - { text: "Necháme je vychladnout.", correct: true }
           - { text: "Rozvaříme je do měkka.", why: "Rozvaření naopak zpřístupní škrob enzymům (želatinizace)." }
-          - { text: "Přidáme k nim cukr.", why: "Cukr na strukturu škrobu nemá vliv, jen přidá jednoduché sacharidy." }
+          - { text: "Přidáme k nim cukr.", why: "Cukr jen přidá jednoduché sacharidy; rezistentní škrob vzniká chladnutím uvařené potraviny." }
           - { text: "Rozmixujeme je na kaši.", why: "Mechanické zpracování škrob spíš zpřístupní trávení; rezistentní škrob vzniká chladnutím." }
 
   - id: sach.vlaknina-definice
@@ -468,6 +539,7 @@ points:
     tier: B
     criteria: [1c]
     prereqs: [sach.polysacharidy-funkce]
+    confusableWith: [sach.rezistentni-skrob]
     source: { pages: [14], anchor: "kalorická hodnota stanovila na 8" }
     explanation: >-
       Vláknina je rostlinný polysacharid, který odolává trávicím enzymům v tenkém střevě. Část
@@ -488,6 +560,14 @@ points:
         answer: >-
           Rostlinný polysacharid odolný trávicím enzymům tenkého střeva. Část rozkládají bakterie
           tlustého střeva podle složení mikrobiomu, proto je výtěžek energie individuální (EFSA: 8 kJ/g).
+      - id: kde
+        type: choice
+        prompt: "Kde a čím se rozkládá část vlákniny?"
+        options:
+          - { text: "V tlustém střevě, působením bakterií", correct: true }
+          - { text: "V tenkém střevě, enzymy ze slinivky", why: "Vláknina odolává trávicím enzymům tenkého střeva, proto se označuje jako nestravitelná." }
+          - { text: "V žaludku, kyselinou chlorovodíkovou", why: "Kyselina chlorovodíková vlákninu nerozloží; vláknina projde nestrávená až do tlustého střeva." }
+          - { text: "V ústech, slinnou amylázou", why: "Slinná amyláza štěpí škrob; vlákninu rozkládají až bakterie tlustého střeva." }
 
   - id: sach.vlaknina-typy
     title: Rozpustná vs. nerozpustná vláknina
@@ -503,15 +583,14 @@ points:
       může snížit vstřebání železa a zinku.
     exercises:
       - id: rozpustna-ucinek
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které účinky patří k rozpustné vláknině? (vyber všechny správné)"
+        prompt: "Které tvrzení o rozpustné vláknině neplatí?"
         options:
-          - { text: "S vodou vytváří gel", correct: true }
-          - { text: "Zpomaluje vstřebávání glukózy", correct: true }
-          - { text: "Působí jako prebiotikum", correct: true }
-          - { text: "Výrazně urychluje průchod tráveniny střevem", why: "To je typické pro nerozpustnou vlákninu." }
-          - { text: "Zpevňuje zuby a chrání před kazem", why: "To přisuzují skripta nerozpustné vláknině." }
+          - { text: "Urychluje průchod tráveniny.", correct: true, why: "Neplatí – to dělá nerozpustná vláknina. Rozpustná průchod v horní části trávicího traktu naopak zpomaluje." }
+          - { text: "S vodou nabobtná a vytvoří gel.", why: "Platí – gel zvyšuje viskozitu tráveniny." }
+          - { text: "Zpomaluje vstřebávání glukózy.", why: "Platí – brání tak rychlému vzestupu glykémie." }
+          - { text: "Působí jako prebiotikum.", why: "Platí – částečně ji rozkládají bakterie tlustého střeva." }
       - id: porovnani
         type: explain
         prompt: "Vysvětli rozdíl mezi rozpustnou a nerozpustnou vlákninou (účinky + příklady zdrojů)."
@@ -527,7 +606,7 @@ points:
           vstřebávání glukózy a slouží jako potrava pro střevní bakterie.
       - id: zdroj
         type: choice
-        prompt: "Který zdroj je typický pro nerozpustnou vlákninu?"
+        prompt: "Který zdroj je podle skript typický pro nerozpustnou vlákninu?"
         options:
           - { text: "Pšeničné otruby", correct: true }
           - { text: "Ovesné vločky", why: "Oves je typický zdroj rozpustné vlákniny." }
@@ -559,6 +638,14 @@ points:
         type: reveal
         prompt: "Jakou jednoduchou pomůcku pro příjem vlákniny u dětí uvádějí skripta?"
         answer: "5 g + věk dítěte (v letech) za den."
+      - id: pomer
+        type: choice
+        prompt: "Jaký poměr nerozpustné a rozpustné vlákniny doporučují skripta?"
+        options:
+          - { text: "3 : 1 ve prospěch nerozpustné", correct: true }
+          - { text: "3 : 1 ve prospěch rozpustné", why: "Obráceně – převažovat má nerozpustná vláknina." }
+          - { text: "4 : 1 ve prospěch nerozpustné", why: "Směr sedí, ale skripta uvádějí 3 : 1. Poměr 1 : 4 je u škrobu (amylóza : amylopektin)." }
+          - { text: "4 : 1 ve prospěch rozpustné", why: "Převažovat má nerozpustná vláknina, a to v poměru 3 : 1." }
       - id: proc-pridat
         type: explain
         prompt: "Klient jí skoro bez vlákniny. Vysvětli mu, proč by ji měl přidat a na co si dát pozor."
@@ -606,8 +693,9 @@ points:
     source: { pages: [16, 17], anchor: "Měly by tvořit 45–60 %" }
     explanation: >-
       Obecná doporučení: sacharidy 45–60 % denního energetického příjmu. U vytrvalců až kolem 75 %,
-      v praxi poradce často méně — a to nemusí být špatně. Prakticky se množství sacharidů odvodí
-      až nakonec: doplní energii, která zbude po pokrytí bílkovin a tuků.
+      v praxi poradce často méně — a to nemusí být špatně. U běžné populace se množství sacharidů
+      v praxi odvodí až nakonec: doplní energii, která zbude po pokrytí bílkovin a tuků
+      (u nízkosacharidové a ketogenní stravy se postupuje jinak).
     exercises:
       - id: procenta
         type: choice
@@ -621,6 +709,14 @@ points:
         type: reveal
         prompt: "Jak se v praxi u běžné populace stanoví denní množství sacharidů?"
         answer: "Jako zbytek: po pokrytí potřeby bílkovin a tuků doplní sacharidy zbývající energii."
+      - id: neplati
+        type: choice
+        prompt: "Které tvrzení o příjmu sacharidů podle skript neplatí?"
+        options:
+          - { text: "U běžné populace se sacharidy nastavují jako první.", correct: true, why: "Neplatí – u běžné populace se množství sacharidů dopočítá až nakonec, po pokrytí bílkovin a tuků." }
+          - { text: "Obecná doporučení uvádějí 45–60 % denního energetického příjmu.", why: "Platí – sacharidy jsou podle nich hlavní součástí jídelníčku." }
+          - { text: "U vytrvalostních sportovců může podíl dosáhnout až kolem 75 %.", why: "Platí – vytrvalci mají velmi vysoké nároky na sacharidy." }
+          - { text: "I nižší podíl, než uvádějí obecná doporučení, může být v pořádku.", why: "Platí – v praxi poradce se s nižším podílem setkáš často a nemusí to být špatně." }
       - id: klient
         type: explain
         prompt: "Klientka se ptá, kolik sacharidů má denně jíst. Jak k tomu přistoupíš?"
@@ -668,14 +764,23 @@ points:
     criteria: [1c]
     source: { pages: [17, 18], anchor: "Sacharidy najdeme převážně v rostlinných potravinách" }
     explanation: >-
-      Hlavní zdroje: obiloviny a pseudoobiloviny a výrobky z nich, luštěniny (škrob, oligosacharidy),
-      ovoce (jednoduché cukry), zelenina (vláknina) a laktóza v mléčných výrobcích. Preferovat
-      celozrnné potraviny, zeleninu a ovoce kvůli vitaminům, minerálům a vláknině.
+      Sacharidy najdeme převážně v rostlinných potravinách: obiloviny a pseudoobiloviny a výrobky
+      z nich, luštěniny (hlavně škrob a některé oligosacharidy), ovoce (hlavně jednoduché cukry),
+      zelenina (vláknina). Dalším zdrojem je laktóza v mléčných výrobcích. Preferovat celozrnné
+      potraviny, zeleninu a ovoce kvůli vitaminům, minerálům a vláknině.
     exercises:
       - id: preferovat
         type: reveal
         prompt: "Které zdroje sacharidů je vhodné preferovat a proč?"
         answer: "Celozrnné potraviny, zeleninu a ovoce – obsahují více vitaminů, minerálních látek a vlákniny."
+      - id: neplati
+        type: choice
+        prompt: "Které tvrzení o zdrojích sacharidů neplatí?"
+        options:
+          - { text: "Ovoce dodává sacharidy hlavně ve formě škrobu.", correct: true, why: "Neplatí – v ovoci jsou hlavně jednoduché cukry. Škrob je typický pro obiloviny, brambory a luštěniny." }
+          - { text: "Sacharidy najdeme převážně v rostlinných potravinách.", why: "Platí – v obilovinách, luštěninách, ovoci a zelenině." }
+          - { text: "Luštěniny obsahují hlavně škrob a některé oligosacharidy.", why: "Platí – mezi jejich oligosacharidy patří rafinóza, stachyóza a verbaskóza." }
+          - { text: "Mléčné výrobky přirozeně obsahují laktózu.", why: "Platí – laktóza je přirozený cukr mléka a mléčných výrobků." }
 
   - id: sach.gi
     title: Glykemický index – definice a kategorie
@@ -709,6 +814,14 @@ points:
           - { text: "Se sacharózou (GI = 100)", why: "Sacharóza je měřítko sladivosti, ne GI; referencí je čistá glukóza." }
           - { text: "S medem (GI = 100)", why: "Med obsahuje i fruktózu, která glykémii zvedá jen málo; referencí je čistá glukóza." }
           - { text: "S fruktózou (GI = 0)", why: "Fruktóza referencí není; GI se vztahuje k čisté glukóze (100)." }
+      - id: potraviny
+        type: choice
+        prompt: "Která z uvedených potravin má podle skript nízký glykemický index?"
+        options:
+          - { text: "Luštěniny", correct: true }
+          - { text: "Rozvařená rýže", why: "Má vysoký GI – rozvařením škrob zželatinuje a je přístupnější enzymům." }
+          - { text: "Vařené brambory", why: "Skripta je řadí ke střednímu GI, jiné zdroje i k vysokému; nízký GI nemají." }
+          - { text: "Pivo", why: "Skripta ho řadí mezi potraviny s vysokým GI." }
 
   - id: sach.gi-faktory
     title: Co ovlivňuje glykemický index
@@ -723,15 +836,14 @@ points:
       (zpomalí vyprazdňování žaludku), kyselost pokrmu, úprava al dente.
     exercises:
       - id: snizuje
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které úpravy glykemický index pokrmu sníží? (vyber všechny)"
+        prompt: "Která úprava glykemický index pokrmu nesníží?"
         options:
-          - { text: "Přidat k přílohám bílkoviny a trochu tuku", correct: true }
-          - { text: "Uvařit těstoviny al dente", correct: true }
-          - { text: "Přidat kyselou složku (např. ocet, citron)", correct: true }
-          - { text: "Rozvařit rýži do měkka", why: "Rozvaření GI zvyšuje (želatinizace škrobu)." }
-          - { text: "Nahradit celozrnné pečivo pufovanými chlebíčky", why: "Pufované výrobky mají velmi vysoký GI." }
+          - { text: "Rozvaření rýže do měkka", correct: true, why: "Nesníží – rozvaření GI naopak zvyšuje: škrob zželatinuje a je přístupnější enzymům." }
+          - { text: "Přidání bílkovin a trochy tuku k příloze", why: "Sníží – tuk a bílkoviny zpomalují vyprazdňování žaludku." }
+          - { text: "Uvaření těstovin al dente", why: "Sníží – těstoviny al dente mají nižší GI než rozvařené." }
+          - { text: "Přidání kyselé složky, třeba octa nebo citronu", why: "Sníží – kyselost zpomaluje vyprazdňování žaludku." }
       - id: faktory
         type: explain
         prompt: "Vyjmenuj a vysvětli faktory, které ovlivňují glykemický index potraviny."
@@ -752,7 +864,7 @@ points:
     tier: A
     criteria: [1c, 2f]
     prereqs: [sach.gi]
-    confusableWith: [sach.gi]
+    confusableWith: [sach.gi, sach.inzulinovy-index]
     source: { pages: [20], anchor: "GN = GI x g sacharidů / 100" }
     explanation: >-
       Glykemická nálož (GN) zohledňuje i množství sacharidů v porci: GN = GI × g sacharidů / 100.
@@ -779,13 +891,20 @@ points:
           - { text: "Protože GN měří odezvu inzulinu, ne glukózy.", why: "Odezvu inzulinu popisuje inzulinový index." }
           - { text: "Protože GN se počítá na 100 g potraviny.", why: "GN se počítá pro konkrétní porci – z GI a gramů sacharidů v ní." }
       - id: kategorie
+        version: 2
         type: choice
-        prompt: "Potravina má GI 50 a porce obsahuje 30 g sacharidů. Jakou má porce glykemickou nálož?"
+        prompt: "Jaká glykemická nálož se považuje za vysokou?"
         options:
-          - { text: "Střední", correct: true, why: "GN = 50 × 30 / 100 = 15; střední nálož je 10–20." }
-          - { text: "Nízkou", why: "Nízký je GI (do 55), ale nálož vyjde 15 – nízká je jen do 10." }
-          - { text: "Vysokou", why: "Vysoká nálož je nad 20; tady vyjde 15." }
-          - { text: "Nedá se určit bez inzulinového indexu", why: "Stačí GI a gramy sacharidů v porci: GN = GI × g / 100." }
+          - { text: "Nad 20", correct: true }
+          - { text: "Nad 10", why: "Od 10 do 20 je nálož střední; vysoká je až nad 20." }
+          - { text: "Nad 55", why: "55 je hranice glykemického indexu (nízký do 55), ne nálože." }
+          - { text: "Nad 70", why: "Nad 70 je vysoký glykemický index; vysoká nálož je nad 20." }
+      - id: udaje
+        type: reveal
+        prompt: "Z jakých údajů se počítá glykemická nálož a kdy je nízká, střední a vysoká?"
+        answer: >-
+          Z glykemického indexu potraviny a množství sacharidů v porci (GN = GI × g sacharidů / 100).
+          Nízká do 10, střední 10–20, vysoká nad 20.
 
   - id: sach.inzulinovy-index
     title: Inzulinový index
@@ -793,6 +912,7 @@ points:
     tier: B
     criteria: [1c, 2f]
     prereqs: [sach.gi]
+    confusableWith: [sach.gi, sach.gn]
     source: { pages: [20], anchor: "Inzulínový index je hodnota vyjadřující zvýšení koncentrace inzulinu" }
     explanation: >-
       Inzulinový index vyjadřuje zvýšení koncentrace inzulinu 2 hodiny po jídle s definovanou
@@ -837,10 +957,11 @@ points:
       chladí v ústech. Ve vyšších dávkách působí laxativně (nadýmání, průjem).
     exercises:
       - id: vlastnosti
+        version: 2
         type: choice
-        prompt: "Co platí o polyolech (např. xylitol, erythritol)?"
+        prompt: "Které tvrzení o polyolech (např. xylitol, erythritol) neplatí?"
         options:
-          - { text: "Nezpůsobují zubní kaz, ale ve vyšších dávkách mohou působit projímavě.", correct: true }
-          - { text: "Mají stejnou energetickou hodnotu jako cukr, jen sladší chuť.", why: "Mají nižší energii – xylitol asi polovinu, erythritol téměř nulu." }
-          - { text: "Výrazně zvyšují glykémii, proto se diabetikům nedoporučují.", why: "Na glykémii mají jen minimální vliv." }
-          - { text: "Jsou to čistě syntetická sladidla, v přírodě se nevyskytují.", why: "Přirozeně se vyskytují v některém ovoci a zelenině." }
+          - { text: "Zvyšují glykémii podobně jako sacharóza.", correct: true, why: "Neplatí – na hladinu krevního cukru mají jen minimální vliv." }
+          - { text: "Jsou šetrné k zubům.", why: "Platí – na rozdíl od cukru nezpůsobují zubní kaz." }
+          - { text: "Ve vyšších dávkách mohou působit projímavě.", why: "Platí – mohou způsobit nadýmání nebo průjem." }
+          - { text: "Mají nižší energetickou hodnotu než cukr.", why: "Platí – xylitol asi polovinu kalorií cukru, erythritol téměř nulu." }

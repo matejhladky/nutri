@@ -14,20 +14,19 @@ points:
     kind: concept
     tier: A
     criteria: [1e, 1a]
-    source: { pages: [49, 51], anchor: "U člověka rozlišujeme 13 vitaminů" }
+    source: { pages: [8, 49, 51], anchor: "U člověka rozlišujeme 13 vitaminů" }
     explanation: >-
       Vitaminy jsou nízkomolekulární organické látky, které tělo potřebuje v malém množství a musí je
-      získat potravou (jsou esenciální). U člověka rozlišujeme 13 vitaminů. Dělí se podle
+      získat potravou (jsou esenciální). Patří spolu s minerálními látkami mezi mikroživiny: energii nedodávají (to dělají
+      makroživiny), účastní se biochemických procesů. U člověka rozlišujeme 13 vitaminů. Dělí se podle
       rozpustnosti: v tucích jsou A, D, E, K (pomůcka „DEKA“), ve vodě je vitamin C a osm vitaminů
       skupiny B (B1, B2, niacin, kyselina pantothenová, B6, biotin, kyselina listová, B12).
     exercises:
       - id: v-tucich
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které z těchto vitaminů jsou rozpustné v tucích?"
+        prompt: "Který z těchto vitaminů je rozpustný v tucích?"
         options:
-          - { text: "Vitamin A", correct: true }
-          - { text: "Vitamin D", correct: true }
           - { text: "Vitamin K", correct: true }
           - { text: "Vitamin C", why: "Vitamin C je rozpustný ve vodě." }
           - { text: "Vitamin B12", why: "B12 je rozpustný ve vodě, i když se ukládá do zásob." }
@@ -47,6 +46,14 @@ points:
         answer: >-
           V tucích: A, D, E, K. Ve vodě: C a skupina B – B1 (thiamin), B2 (riboflavin), niacin (B3),
           kyselina pantothenová (B5), B6, biotin (B7), kyselina listová (B9), B12.
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o vitaminech neplatí?"
+        options:
+          - { text: "Dodávají tělu energii, podobně jako makroživiny.", correct: true, why: "Neplatí: energii dodávají makroživiny (sacharidy, tuky, bílkoviny). Vitaminy jsou mikroživiny a účastní se biochemických procesů." }
+          - { text: "Patří spolu s minerálními látkami mezi mikroživiny.", why: "Platí: mikroživiny jsou vitaminy a minerální látky." }
+          - { text: "Tělu jich stačí relativně malé množství.", why: "Platí: na rozdíl od dalších esenciálních živin jich stačí málo." }
+          - { text: "Jsou to nízkomolekulární organické látky.", why: "Platí: tak je skripta definují." }
 
   - id: vit.rozpustnost-dusledky
     title: Důsledky rozpustnosti – vstřebávání, zásoby, toxicita
@@ -63,14 +70,15 @@ points:
     criteria: [1e]
     prereqs: [vit.definice-deleni]
     source:
-      pages: [49, 51]
+      pages: [49, 51, 75]
       anchor: "tyto vitaminy ukládají do jater a do tukové tkáně"
     explanation: >-
-      Vitaminy rozpustné v tucích se vstřebávají společně s tukem, proto je dobré je jíst s tukem.
-      Ukládají se v játrech a tukové tkáni, takže se jimi lze předávkovat. Jsou poměrně stabilní
-      vůči teplu a vzduchu. Vitaminy rozpustné ve vodě se ukládají méně (výjimka: B12, zásoby na
-      roky), přebytek se vylučuje močí. Vysoké dávky ze suplementů ale škodit mohou. Jsou méně stabilní
-      (teplo, světlo, kyslík, vyluhování do vody).
+      Vitaminy rozpustné v tucích se vstřebávají společně s tukem a potřebují k tomu žluč, proto je
+      dobré je jíst s tukem. Ukládají se v játrech a tukové tkáni, takže se jimi lze předávkovat. Jsou
+      poměrně stabilní vůči teplu a vzduchu. Vitaminy rozpustné ve vodě se vstřebávají pomocí
+      speciálních přenašečů, ukládají se méně (výjimka: B12, zásoby na roky) a přebytek se vylučuje
+      močí. Vysoké dávky ze suplementů ale škodit mohou. Jsou méně stabilní (teplo, světlo, kyslík,
+      vyluhování do vody).
     exercises:
       - id: predavkovani
         type: choice
@@ -99,6 +107,14 @@ points:
           V tucích: vstřebávání s tukem, ukládání v játrech a tukové tkáni → riziko předávkování,
           poměrně stabilní. Ve vodě: malé zásoby (kromě B12), přebytek odchází močí, méně stabilní
           (teplo, světlo, kyslík, vyluhování).
+      - id: vstrebani
+        type: choice
+        prompt: "Co je potřeba pro vstřebání vitaminů A, D, E a K?"
+        options:
+          - { text: "Tuk ve stravě a žluč", correct: true, why: "Vstřebávají se společně s tuky a ty se bez žluči nestráví." }
+          - { text: "Vnitřní faktor ze žaludku", why: "Vnitřní faktor potřebuje ke vstřebání vitamin B12." }
+          - { text: "Kyselina chlorovodíková v žaludku", why: "Žaludeční kyselina zvyšuje vstřebávání železa; vitaminy A, D, E, K se vstřebávají společně s tuky a k tomu je potřeba žluč." }
+          - { text: "Vitamin C ve stejném jídle", why: "Vitamin C zvyšuje vstřebávání nehemového železa, ne vitaminů rozpustných v tucích." }
 
   - id: vit.a
     title: Vitamin A (retinol)
@@ -130,15 +146,14 @@ points:
           - { text: "vitaminu D", why: "Nedostatek D vede ke křivici a osteomalácii." }
           - { text: "vitaminu B2", why: "Nedostatek B2 se projevuje praskáním koutků a zánětem jazyka." }
           - { text: "vitaminu K", why: "Nedostatek K se projevuje krvácivostí." }
-      - id: tehotenstvi
-        version: 2
+      - id: vyrok-ne
         type: choice
-        prompt: "Proč je nadbytek vitaminu A nebezpečný hlavně v těhotenství?"
+        prompt: "Který výrok o vitaminu A neplatí?"
         options:
-          - { text: "Retinol může způsobit vrozené vady plodu.", correct: true }
-          - { text: "Retinol může u plodu vyvolat karotenémii.", why: "Karotenémie (žlutooranžová kůže) vzniká z nadbytku karotenoidů, ne retinolu." }
-          - { text: "Nadbytek může u plodu vyvolat šeroslepost.", why: "Šeroslepost je projev nedostatku vitaminu A, ne nadbytku." }
-          - { text: "Snižuje vstřebávání železa a hrozí chudokrevnost.", why: "To skripta u vitaminu A neuvádějí; riziko v těhotenství je teratogenita – poškození plodu." }
+          - { text: "Jeho nedostatek vede u dětí ke křivici.", correct: true, why: "Neplatí: křivice vzniká z nedostatku vitaminu D. Nedostatek vitaminu A se projevuje hlavně šeroslepostí a vysycháním očí." }
+          - { text: "Podílí se na tvorbě zrakového pigmentu.", why: "Platí: tělo z něj tvoří retinal, součást zrakového pigmentu." }
+          - { text: "Některé karotenoidy z rostlin jsou jeho provitaminem.", why: "Platí: například beta-karoten se v těle mění na vitamin A." }
+          - { text: "Vysoké dávky retinolu mohou v těhotenství poškodit plod.", why: "Platí: retinol působí teratogenně, proto těhotná hlídá retinol v doplňcích." }
       - id: tehotna-praxe
         type: choice
         prompt: "Těhotná klientka se ptá na vitamin A. Co jí poradíš?"
@@ -169,10 +184,10 @@ points:
     explanation: >-
       Vitamin D (kalciferol) je netypický vitamin – působí podobně jako hormon (prohormon). Řídí
       metabolismus vápníku a fosforu, a tím mineralizaci kostí a zubů; podporuje imunitu. Hlavním
-      zdrojem je vlastní syntéza v kůži po UV záření (závisí na zeměpisné šířce, ročním období,
-      pigmentaci, věku). Ze stravy: tučné ryby, mléčné výrobky, vejce, houby. Nedostatek: únava,
-      infekce, u dospělých osteomalácie, u dětí křivice (rachitida). Nadbytek (suplementy):
-      hyperkalcémie, kalcifikace měkkých tkání, poškození ledvin.
+      zdrojem je vlastní syntéza, kterou spouští UV záření (závisí na zeměpisné šířce, ročním období, pigmentaci,
+      věku): začíná v kůži, pokračuje v játrech a končí v ledvinách. Ze stravy: tučné ryby, mléčné
+      výrobky, vejce, houby. Nedostatek: únava, infekce, u dospělých osteomalácie, u dětí křivice
+      (rachitida). Nadbytek (suplementy): hyperkalcémie, kalcifikace měkkých tkání, poškození ledvin.
     exercises:
       - id: zdroj
         type: choice
@@ -196,6 +211,14 @@ points:
         answer: >-
           Tělo si ho samo tvoří (kůže → játra → ledviny) a působí podobně jako hormon. Hlavní funkce:
           řídí hospodaření s vápníkem a fosforem → mineralizace kostí a zubů; dále imunita.
+      - id: tvorba
+        type: choice
+        prompt: "Ve kterém orgánu se dokončuje tvorba aktivní formy vitaminu D?"
+        options:
+          - { text: "V ledvinách", correct: true, why: "Tvorba začíná v kůži, pokračuje v játrech a končí v ledvinách." }
+          - { text: "V játrech", why: "V játrech tvorba jen pokračuje; dokončuje se v ledvinách." }
+          - { text: "V kůži", why: "V kůži tvorba působením UV záření teprve začíná." }
+          - { text: "V tenkém střevě", why: "Střevo je cílová tkáň: vitamin D v něm podporuje vstřebávání vápníku." }
 
   - id: vit.d-prijem
     title: Vitamin D – doporučený příjem a suplementace
@@ -260,6 +283,14 @@ points:
         type: reveal
         prompt: "Jakou hlavní roli má vitamin E a proč ho najdeme hlavně v olejích?"
         answer: "Je to antioxidant – v olejích, semenech a ořeších chrání nenasycené mastné kyseliny před oxidací."
+      - id: antioxidant
+        type: choice
+        prompt: "Který vitamin chrání v rostlinných olejích a semenech nenasycené mastné kyseliny před oxidací?"
+        options:
+          - { text: "Vitamin E", correct: true }
+          - { text: "Vitamin A", why: "Retinol slouží hlavně vidění, sliznicím a imunitě; antioxidační účinky mají spíš některé karotenoidy." }
+          - { text: "Vitamin K", why: "Hlavní funkcí vitaminu K je srážení krve." }
+          - { text: "Vitamin C", why: "Vitamin C je také antioxidant, ale rozpustný ve vodě; v olejích tuto roli plní vitamin E." }
 
   - id: vit.k
     title: Vitamin K – srážení krve a warfarin
@@ -268,7 +299,7 @@ points:
     safety: true
     criteria: [1e]
     prereqs: [vit.definice-deleni]
-    confusableWith: [vit.d]
+    confusableWith: [vit.d, vit.c]
     source: { pages: [50, 243], anchor: "Jeho hlavní funkcí je podíl na procesu srážení krve" }
     explanation: >-
       Vitamin K je skupina látek: K1 (fylochinon) a K2 (menachinony). Hlavní funkcí je srážení krve,
@@ -305,6 +336,14 @@ points:
         answer: >-
           K1 – fylochinon (listová zelenina, kiwi, avokádo, ořechy); K2 – menachinony, některé formy
           tvoří i střevní mikrobiota.
+      - id: mimo-stravu
+        type: choice
+        prompt: "Jak tělo získává část vitaminu K jinak než ze stravy?"
+        options:
+          - { text: "Vzniká činností střevních bakterií.", correct: true, why: "Některé formy vitaminu K2 tvoří bakterie střevní mikrobioty." }
+          - { text: "Vzniká v kůži působením UV záření.", why: "Takto vzniká vitamin D." }
+          - { text: "Vzniká v těle z beta-karotenu.", why: "Z beta-karotenu a dalších karotenoidů s aktivitou provitaminu vzniká vitamin A." }
+          - { text: "Vzniká v těle z tryptofanu.", why: "Z aminokyseliny tryptofanu si tělo zčásti tvoří niacin (B3)." }
 
   - id: vit.b-skupina
     title: Vitaminy skupiny B – názvy a společná role
@@ -354,16 +393,16 @@ points:
       Thiamin se podílí na metabolismu sacharidů a energetickém metabolismu, na činnosti nervů a svalů
       (včetně srdce) a peristaltice střev. Potřeba roste s energetickým příjmem. Zdroje: maso,
       vnitřnosti, kvasnice, celozrnné obiloviny, ořechy, luštěniny. Nedostatek: únava, slabost,
-      otoky, neurologické potíže; těžký deficit = beri-beri (nervy a srdce). Riziko mají hlavně lidé
-      s nadměrným pitím alkoholu, malnutricí či poruchou vstřebávání.
+      otoky, neurologické potíže; těžký deficit = beri-beri (nervy a srdce). Vyšší riziko mají například
+      lidé s chronickým nadměrným pitím alkoholu, závažnou malnutricí či poruchou vstřebávání.
     exercises:
       - id: riziko
         type: choice
-        prompt: "Kdo je podle skript nejvíce ohrožen nedostatkem thiaminu?"
+        prompt: "Kdo má podle skript vyšší riziko nedostatku thiaminu?"
         options:
-          - { text: "Lidé s chronickým nadměrným příjmem alkoholu", correct: true }
-          - { text: "Vegani", why: "U veganů je typickým rizikem vitamin B12." }
-          - { text: "Kuřáci", why: "Kuřáci mají vyšší potřebu vitaminu C." }
+          - { text: "Lidé s nadměrným pitím alkoholu", correct: true }
+          - { text: "Lidé s veganskou stravou", why: "U veganů je typickým rizikem vitamin B12." }
+          - { text: "Lidé, kteří denně kouří", why: "Kuřáci mají vyšší potřebu vitaminu C." }
           - { text: "Lidé s nízkým příjmem mléčných výrobků", why: "To se týká spíš vápníku a B2." }
       - id: potreba
         type: reveal
@@ -517,7 +556,7 @@ points:
     criteria: [1e, 6a]
     prereqs: [vit.b-skupina]
     confusableWith: [vit.folat]
-    source: { pages: [53, 54], anchor: "vnitřní faktor (intrinsic factor), bílkovina tvořená v žaludku" }
+    source: { pages: [53, 54, 74, 75], anchor: "vnitřní faktor (intrinsic factor), bílkovina tvořená v žaludku" }
     explanation: >-
       B12 (kobalamin) obsahuje kobalt. K vstřebání potřebuje vnitřní faktor tvořený v žaludku; komplex
       se vstřebává v koncové části tenkého střeva. Ukládá se v játrech, zásoby vydrží roky. Funkce:
@@ -535,13 +574,22 @@ points:
           - { text: "Vitamin C", why: "Vitamin C je hlavně v ovoci a zelenině." }
           - { text: "Vitamin K", why: "Vitamin K je v listové zelenině." }
       - id: vnitrni-faktor
+        version: 2
         type: choice
         prompt: "Co je nezbytné pro běžné vstřebávání vitaminu B12?"
         options:
           - { text: "Vnitřní faktor ze žaludku", correct: true }
           - { text: "Současný příjem tuku", why: "Tuk potřebují vitaminy A, D, E, K." }
           - { text: "Vitamin C ve stejném jídle", why: "Vitamin C zvyšuje vstřebávání nehemového železa." }
-          - { text: "Žlučové kyseliny v tlustém střevě", why: "B12 se vstřebává v koncové části tenkého střeva." }
+          - { text: "Chymosin ze žaludku", why: "Chymosin podle skript usnadňuje trávení mléka u dětí; B12 se váže na vnitřní faktor." }
+      - id: vstrebani-misto
+        type: choice
+        prompt: "Kde se vitamin B12 vstřebává?"
+        options:
+          - { text: "V koncové části tenkého střeva", correct: true, why: "Vstřebává se tam komplex B12 s vnitřním faktorem." }
+          - { text: "V žaludku, kde vzniká vnitřní faktor", why: "V žaludku vnitřní faktor jen vzniká; komplex B12 s vnitřním faktorem se vstřebává až v koncové části tenkého střeva." }
+          - { text: "Ve dvanáctníku, hned za žaludkem", why: "Dvanáctník je počáteční úsek tenkého střeva; B12 se vstřebává až v koncové části tenkého střeva." }
+          - { text: "V tlustém střevě, kde ho tvoří bakterie", why: "Bakterie tlustého střeva B12 sice tvoří, ale ne v potřebném množství; vstřebává se v koncové části tenkého střeva." }
       - id: rizikove-skupiny
         type: explain
         prompt: "Kdo je ohrožen nedostatkem vitaminu B12 a čím se nedostatek projeví?"
@@ -564,16 +612,14 @@ points:
     tier: B
     criteria: [1e]
     prereqs: [vit.definice-deleni]
-    note: >-
-      Skripta (s. 54) u vysokých dávek uvádějí jen zažívací obtíže (průjem). Zmínka o ledvinových
-      kamenech u predisponovaných je doplněna podle NIH ODS (vysoké dávky zvyšují vylučování oxalátu).
-    source: { pages: [54], anchor: "Vitamin C je chemicky označován jako kyselina askorbová" }
+    confusableWith: [vit.k]
+    source: { pages: [54, 239], anchor: "Vitamin C je chemicky označován jako kyselina askorbová" }
     explanation: >-
       Vitamin C (kyselina askorbová, E300) si člověk na rozdíl od většiny savců neumí vytvořit.
       Podporuje imunitu, nervovou soustavu, hojení ran a syntézu kolagenu, je silný antioxidant
       a zvyšuje vstřebávání nehemového železa. Zdroje: ovoce a zelenina, hlavně šípky, černý rybíz,
       paprika. Vyšší potřebu mají kuřáci. Nedostatek: únava, horší hojení, krvácení z dásní; těžký
-      deficit = kurděje (skorbut). Vysoké dávky: průjem, u predisponovaných riziko ledvinových kamenů.
+      deficit = kurděje (skorbut). Vysoké dávky z doplňků: průjem, u predisponovaných riziko močových kamenů.
     exercises:
       - id: zelezo
         type: choice
@@ -597,6 +643,14 @@ points:
         answer: >-
           Imunita, nervová soustava, hojení ran, syntéza kolagenu, antioxidant, vstřebávání nehemového
           železa. Vyšší potřebu mají kuřáci.
+      - id: netvori
+        type: choice
+        prompt: "Který z těchto vitaminů si lidské tělo neumí vytvořit ani z jiné látky?"
+        options:
+          - { text: "Vitamin C", correct: true, why: "Člověku na rozdíl od většiny savců chybí enzym pro poslední krok jeho syntézy." }
+          - { text: "Vitamin D", why: "Tělo ho tvoří z cholesterolu; syntéza začíná v kůži působením UV záření." }
+          - { text: "Niacin (B3)", why: "Část niacinu si tělo vytvoří z aminokyseliny tryptofanu." }
+          - { text: "Vitamin A", why: "Tělo ho vytvoří z karotenoidů s aktivitou provitaminu A, například z beta-karotenu." }
 
   - id: vit.avitaminozy
     title: Avitaminózy – který nedostatek způsobuje kterou nemoc
@@ -604,6 +658,7 @@ points:
     tier: A
     criteria: [1e]
     prereqs: [vit.definice-deleni]
+    confusableWith: [vit.hypo-hyper]
     source: { pages: [52, 54], anchor: "závažný nedostatek vitaminu C způsobuje kurděje" }
     explanation: >-
       Typické nemoci z těžkého nedostatku: vitamin C → kurděje (skorbut, krvácení z dásní);
@@ -631,6 +686,14 @@ points:
         type: reveal
         prompt: "Přiřaď vitaminy ke kurdějím, beri-beri, pelagře a křivici."
         answer: "Kurděje – C; beri-beri – B1 (thiamin); pelagra – niacin (B3); křivice – D (u dětí)."
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o nemocech z nedostatku vitaminů neplatí?"
+        options:
+          - { text: "Pelagru způsobuje nedostatek vitaminu B1.", correct: true, why: "Neplatí: pelagru způsobuje nedostatek niacinu (B3). Nedostatek vitaminu B1 (thiaminu) vede k beri-beri." }
+          - { text: "Kurděje způsobuje nedostatek vitaminu C.", why: "Platí: kurděje (skorbut) vznikají při závažném dlouhodobém nedostatku vitaminu C." }
+          - { text: "Křivici způsobuje nedostatek vitaminu D v dětství.", why: "Platí: u dospělých vede závažný nedostatek vitaminu D k osteomalácii." }
+          - { text: "Megaloblastovou anémii způsobuje nedostatek vitaminu B12.", why: "Platí: stejně jako nedostatek folátu." }
 
   - id: vit.hypo-hyper
     title: Hypovitaminóza, avitaminóza, hypervitaminóza
@@ -673,6 +736,14 @@ points:
           Hypo- = nedostatečné zásobení (různá závažnost); a- = závažný až úplný nedostatek s typickou
           nemocí; hyper- = nadbytek s nežádoucími až toxickými účinky (hlavně z doplňků, častěji
           u vitaminů rozpustných v tucích).
+      - id: vyrok-ne
+        type: choice
+        prompt: "Který výrok o hypervitaminóze neplatí?"
+        options:
+          - { text: "Riziko je vyšší u vitaminů rozpustných ve vodě.", correct: true, why: "Neplatí: riziko je vyšší u vitaminů rozpustných v tucích, protože se některé z nich ukládají do zásob." }
+          - { text: "U vitaminu B6 ji mohou způsobit vysoké dávky z doplňků.", why: "Platí: dlouhodobě vysoké dávky B6 mohou poškodit periferní nervy, i když jde o vitamin rozpustný ve vodě." }
+          - { text: "Při běžné pestré stravě vzniká velmi vzácně.", why: "Platí: riziko souvisí hlavně s vysokými dávkami doplňků." }
+          - { text: "Projevuje se nežádoucími až toxickými účinky.", why: "Platí: tak skripta hypervitaminózu definují." }
 
   - id: vit.rhp-efsa
     title: Referenční hodnoty EFSA vs. RHP na etiketě

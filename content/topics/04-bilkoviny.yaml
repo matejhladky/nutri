@@ -16,11 +16,11 @@ points:
     criteria: [1d]
     source: { pages: [36, 37, 8], anchor: "jejich primární funkce je spíše stavební" }
     explanation: >-
-      Bílkoviny jsou esenciální makroživina. Dodávají energii (17 kJ / 4 kcal na 1 g), ale jejich
-      hlavní funkce je stavební. Mají největší sytící efekt ze všech makroživin a jejich zpracování
-      stojí tělo víc energie než u tuků. Chemicky jde o polymery aminokyselin (běžně přes 100)
-      spojených peptidovou vazbou (-CO-NH-). Bílkoviny se staví z 20 aminokyselin (někdy se uvádí
-      21–22: selenocystein, pyrrolyzin).
+      Bílkoviny jsou esenciální makroživina – člověk je musí přijímat stravou. Dodávají energii
+      (17 kJ / 4 kcal na 1 g), ale jejich hlavní funkce je stavební. Mají největší sytící efekt ze
+      všech makroživin a jejich zpracování stojí tělo víc energie než u tuků. Chemicky jde o řetězce
+      aminokyselin spojených peptidovou vazbou (-CO-NH-); jedna molekula jich běžně obsahuje přes 100.
+      Staví se ale jen z 20 druhů aminokyselin (někdy se uvádí 21–22: selenocystein, pyrrolyzin).
     exercises:
       - id: vazba
         type: choice
@@ -42,6 +42,14 @@ points:
         type: reveal
         prompt: "Proč jsou bílkoviny oblíbené u lidí v redukci? Uveď dva důvody ze skript."
         answer: "Mají největší sytící efekt ze všech makroživin a jejich zpracování stojí tělo víc energie."
+      - id: stavba
+        type: choice
+        prompt: "Který výrok o bílkovinách neplatí?"
+        options:
+          - { text: "Skládají se z více než sta druhů aminokyselin.", correct: true, why: "Neplatí: bílkoviny se staví jen z 20 druhů aminokyselin (někdy se uvádí 21–22). Přes sto aminokyselin bývá v jedné molekule." }
+          - { text: "Aminokyseliny jsou v nich spojeny peptidovou vazbou.", why: "Platí – vazba -CO-NH- je řadí do řetězců." }
+          - { text: "Člověk je musí přijímat stravou.", why: "Platí – bílkoviny patří mezi esenciální živiny." }
+          - { text: "1 g bílkovin dodá asi 17 kJ (4 kcal).", why: "Platí – energii dodávají, i když jejich hlavní funkce je stavební." }
 
   - id: bil.denaturace
     title: Denaturace bílkovin
@@ -49,13 +57,14 @@ points:
     tier: B
     criteria: [1d, 4a]
     prereqs: [bil.charakteristika]
-    source: { pages: [36, 40], anchor: "nevratný proces, při kterém vlivem okolních podmínek dochází ke změně prostorové struktury" }
+    source: { pages: [36, 40, 74], anchor: "nevratný proces, při kterém vlivem okolních podmínek dochází ke změně prostorové struktury" }
     explanation: >-
       Denaturace je nevratná změna prostorové struktury bílkoviny a s ní i některých vlastností.
       Vyvolávají ji fyzikální vlivy (teplo, UV záření) a chemické vlivy (kyseliny, hydroxidy,
       soli těžkých kovů). Tepelně denaturované bílkoviny jsou lépe stravitelné – enzymy se snáz
       dostanou k peptidovým vazbám –, ale ztrácejí biologické funkce (např. vliv na imunitu).
-      Typický příklad: vaření vajec.
+      Typický příklad: vaření vajec. V žaludku bílkoviny denaturuje kyselina chlorovodíková
+      a zpřístupní je tak pepsinu.
     exercises:
       - id: dusledek
         version: 2
@@ -67,15 +76,14 @@ points:
           - { text: "Změna je vratná – po vychladnutí se struktura obnoví.", why: "Denaturace je nevratná." }
           - { text: "Struktura se zpevní a bílkovina je hůře stravitelná.", why: "Naopak – enzymy se k denaturované bílkovině dostanou snáz." }
       - id: priciny
-        version: 2
+        version: 3
         type: choice
-        multiple: true
-        prompt: "Co může podle skript způsobit denaturaci bílkovin?"
+        prompt: "Co denaturaci bílkovin nezpůsobuje?"
         options:
-          - { text: "Zvýšení teploty", correct: true }
-          - { text: "UV záření", correct: true }
-          - { text: "Kyseliny", correct: true }
-          - { text: "Rozpuštění ve vodě", why: "Rozpuštění strukturu nemění; denaturaci způsobí teplo, UV záření, kyseliny, hydroxidy a soli těžkých kovů." }
+          - { text: "Rozpuštění ve vodě", correct: true, why: "Rozpuštěním se prostorová struktura nemění; denaturaci způsobí teplo, UV záření, kyseliny, hydroxidy a soli těžkých kovů." }
+          - { text: "Kyselina chlorovodíková v žaludku", why: "Způsobuje – bílkoviny denaturuje a zpřístupní je pepsinu." }
+          - { text: "UV záření", why: "Způsobuje – je to fyzikální vliv, stejně jako teplo." }
+          - { text: "Soli těžkých kovů", why: "Způsobují – je to chemický vliv, stejně jako kyseliny a hydroxidy." }
 
   - id: bil.funkce
     title: Funkce bílkovin v organismu
@@ -83,14 +91,15 @@ points:
     tier: A
     criteria: [1d]
     prereqs: [bil.charakteristika]
+    confusableWith: [bil.deleni-skladba]
     source: { pages: [37], anchor: "Obecná funkce bílkovin v organizmu je velmi různorodá" }
     explanation: >-
       Stavební (tvorba a obnova struktur – kolagen, keratin), regulační (hormony, enzymy,
       receptory), obranná (protilátky, imunoglobuliny; fibrinogen a fibrin při srážení krve),
-      katalytická (urychlování reakcí), transportní (hemoglobin přenáší kyslík a CO2), senzorická
-      (rhodopsin v sítnici) a zásobní (ferritin skladuje železo). Aminokyseliny slouží i k tvorbě
-      nebílkovinných dusíkatých látek (nukleové kyseliny) a při nedostatku sacharidů a tuků jako
-      zdroj energie.
+      katalytická (urychlování reakcí), transportní (hemoglobin nese kyslík z plic do tkání a CO2
+      zpět do plic), senzorická (rhodopsin v sítnici, díky němu vidíme) a zásobní (ferritin skladuje železo).
+      Aminokyseliny slouží i k tvorbě nebílkovinných dusíkatých látek (nukleové kyseliny) a při
+      nedostatku sacharidů a tuků jako zdroj energie.
     exercises:
       - id: ferritin
         type: choice
@@ -114,6 +123,14 @@ points:
         answer: >-
           Stavební (kolagen, keratin), regulační (hormony, enzymy), obranná (protilátky, fibrinogen),
           katalytická (enzymy), transportní (hemoglobin), senzorická (rhodopsin), zásobní (ferritin).
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o bílkovinách v těle neplatí?"
+        options:
+          - { text: "Ferritin přenáší kyslík z plic do tkání.", correct: true, why: "Neplatí: kyslík přenáší hemoglobin (transportní funkce); ferritin skladuje železo (zásobní funkce)." }
+          - { text: "Hemoglobin přenáší oxid uhličitý z tkání do plic.", why: "Platí – opačným směrem, z plic do tkání, nese kyslík." }
+          - { text: "Fibrinogen se podílí na srážení krve.", why: "Platí – skripta ho řadí k obranným bílkovinám." }
+          - { text: "Rhodopsin v sítnici nám umožňuje vidět.", why: "Platí – je příkladem senzorické funkce." }
 
   - id: bil.esencialni-ak
     title: Esenciální aminokyseliny
@@ -134,20 +151,21 @@ points:
     source: { pages: [38, 39], anchor: "Specifické jsou dvě podmíněně esenciální kyseliny" }
     explanation: >-
       Esenciální AK si tělo neumí vytvořit. Podle skript jich je 8: valin, leucin, isoleucin,
-      threonin, methionin, lysin, fenylalanin a tryptofan. Podmíněně esenciální jsou arginin
-      a histidin – v dětství je vlastní syntéza nedostatečná, v dospělosti už stačí. Neesenciální
-      jsou např. glycin, alanin, serin, cystein, kyselina asparagová a glutamová, tyrosin, prolin.
+      threonin, methionin, lysin, fenylalanin a tryptofan. Nedostatek jediné z nich může omezit
+      tvorbu bílkovin, i když ostatních je dost; v rostlinných zdrojích bývá některé z nich málo.
+      Podmíněně esenciální jsou arginin a histidin – v dětství je vlastní syntéza nedostatečná,
+      v dospělosti už stačí. Neesenciální jsou např. glycin, alanin, serin, cystein, kyselina
+      asparagová a glutamová, tyrosin, prolin.
     exercises:
       - id: ktere
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které z těchto aminokyselin jsou podle skript esenciální?"
+        prompt: "Která z těchto aminokyselin je esenciální?"
         options:
-          - { text: "Leucin", correct: true }
-          - { text: "Lysin", correct: true }
-          - { text: "Tryptofan", correct: true }
-          - { text: "Glycin", why: "Glycin je neesenciální." }
-          - { text: "Arginin", why: "Arginin je podle skript podmíněně esenciální." }
+          - { text: "Methionin", correct: true }
+          - { text: "Cystein", why: "Cystein je podle skript neesenciální. V tabulce ideální bílkoviny se počítá spolu s methioninem, esenciální je ale jen methionin." }
+          - { text: "Tyrosin", why: "Tyrosin je podle skript neesenciální (v tabulce ideální bílkoviny se počítá s fenylalaninem); nezaměň ho s tryptofanem, ten esenciální je." }
+          - { text: "Alanin", why: "Alanin je neesenciální." }
       - id: podminene
         version: 2
         type: choice
@@ -161,6 +179,14 @@ points:
         type: reveal
         prompt: "Proč se některé aminokyseliny označují jako podmíněně esenciální?"
         answer: "V dětství si je tělo neumí vytvořit v dostatečném množství, v dospělosti už vlastní syntéza stačí."
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o esenciálních aminokyselinách neplatí?"
+        options:
+          - { text: "V dospělosti si je tělo vytvoří samo.", correct: true, why: "Neplatí: to skripta uvádějí u podmíněně esenciálních (arginin, histidin). Esenciální aminokyseliny si tělo nevytvoří v žádném věku, musí je dostat ze stravy." }
+          - { text: "Patří mezi ně leucin, valin a isoleucin.", why: "Platí – všechny tři jsou esenciální." }
+          - { text: "Nedostatek jediné z nich může omezit tvorbu bílkovin.", why: "Platí – i když ostatních aminokyselin je dost." }
+          - { text: "V rostlinných zdrojích bývá některé z nich málo.", why: "Platí – taková aminokyselina je pak limitující, u obilovin třeba lysin." }
 
   - id: bil.limitujici-ak
     title: Limitující aminokyselina a kombinace zdrojů
@@ -168,7 +194,7 @@ points:
     tier: A
     criteria: [1d, 6a]
     prereqs: [bil.esencialni-ak]
-    confusableWith: [bil.esencialni-ak]
+    confusableWith: [bil.esencialni-ak, bil.plnohodnotne]
     source: { pages: [39], anchor: "Pojmem limitující aminokyselina označujeme takovou aminokyselinu" }
     explanation: >-
       Limitující aminokyselina je ta, které je v potravině vzhledem k potřebě relativně nejméně –
@@ -219,13 +245,14 @@ points:
     tier: B
     criteria: [1d]
     prereqs: [bil.limitujici-ak]
+    confusableWith: [bil.limitujici-ak]
     source: { pages: [39, 40], anchor: "Živočišné bílkoviny mají komplexnější spektrum aminokyselin" }
     explanation: >-
       Podle původu dělíme bílkoviny na živočišné a rostlinné. Živočišné (maso, ryby, vejce, mléko
       a mléčné výrobky) mají komplexní spektrum AK, bez limitující AK, podobají se bílkovinám
       lidského těla – jsou plnohodnotné. Rostlinné (luštěniny, obiloviny) mají většinou alespoň
-      jednu limitující AK – jsou neplnohodnotné, jejich hodnotu ale zvýší vhodná kombinace.
-      Ideální je vyvážený poměr obou.
+      jednu limitující AK – jsou neplnohodnotné; vhodnou kombinací (obiloviny + luštěniny) ale
+      získáme plnohodnotnou bílkovinu. Ideální je vyvážený poměr obou.
     exercises:
       - id: plnohodnotny
         type: choice
@@ -241,6 +268,14 @@ points:
         answer: >-
           Většinou mají alespoň jednu limitující aminokyselinu a jejich skladba se liší od bílkovin
           těla. Hodnotu zvýšíme kombinací zdrojů (obiloviny + luštěniny).
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o plnohodnotných bílkovinách neplatí?"
+        options:
+          - { text: "Mají aspoň jednu limitující aminokyselinu.", correct: true, why: "Neplatí: limitující aminokyselinu mívají neplnohodnotné, většinou rostlinné bílkoviny. Plnohodnotné mají komplexní spektrum aminokyselin." }
+          - { text: "Patří k nim bílkoviny vajec, ryb a mléka.", why: "Platí – plnohodnotné jsou hlavně živočišné bílkoviny." }
+          - { text: "Skladbou se podobají bílkovinám lidského těla.", why: "Platí – proto se označují jako plnohodnotné." }
+          - { text: "Získáš je i kombinací obilovin a luštěnin.", why: "Platí – třeba těstoviny s luštěninami se navzájem doplní." }
 
   - id: bil.deleni-skladba
     title: Jednoduché a složené bílkoviny
@@ -248,12 +283,14 @@ points:
     tier: B
     criteria: [1d]
     prereqs: [bil.charakteristika]
+    confusableWith: [bil.funkce]
     source: { pages: [39, 40], anchor: "Bílkoviny tedy v první řadě dělíme na jednoduché a složené" }
     explanation: >-
       Jednoduché bílkoviny jsou jen z aminokyselin: fibrilární (vláknité, nerozpustné ve vodě,
-      strukturní – kolagen, keratin, aktin, myosin) a globulární (klubíčka, bývají rozpustné –
-      albumin). Složené mají navíc nebílkovinnou část: glykoproteiny (sacharid), lipoproteiny
-      (lipid) a metaloproteiny (kovový iont, např. hemoproteiny se železem).
+      strukturní – kolagen v pojivových tkáních, keratin ve vlasech, aktin a myosin ve svalech)
+      a globulární (klubíčka, bývají rozpustné – albumin). Složené mají navíc nebílkovinnou část:
+      glykoproteiny (sacharid), lipoproteiny (lipid) a metaloproteiny (kovový iont, např.
+      hemoproteiny se železem).
     exercises:
       - id: slozene
         type: choice
@@ -271,6 +308,14 @@ points:
           - { text: "Albumin", why: "Albumin je globulární." }
           - { text: "Hemoglobin", why: "Hemoglobin je složená bílkovina (hemoprotein)." }
           - { text: "Ferritin", why: "Ferritin je zásobní bílkovina skladující železo, ne vláknitá strukturní." }
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o dělení bílkovin podle skladby neplatí?"
+        options:
+          - { text: "Fibrilární bílkoviny se ve vodě rozpouštějí.", correct: true, why: "Neplatí: fibrilární (vláknité) bílkoviny jsou ve vodě nerozpustné. Rozpustné bývají globulární, například albumin." }
+          - { text: "Jednoduché bílkoviny se skládají jen z aminokyselin.", why: "Platí – nemají žádnou nebílkovinnou část." }
+          - { text: "Glykoproteiny mají navázaný sacharid.", why: "Platí – patří ke složeným bílkovinám." }
+          - { text: "Keratin ve vlasech je fibrilární bílkovina.", why: "Platí – stejně jako kolagen v pojivových tkáních." }
 
   - id: bil.vyuzitelnost
     title: Využitelnost bílkovin
@@ -278,11 +323,13 @@ points:
     tier: B
     criteria: [1d]
     prereqs: [bil.plnohodnotne]
+    confusableWith: [bil.bv]
     source: { pages: [41], anchor: "Živočišné bílkoviny mají vyšší využitelnost než rostlinné" }
     explanation: >-
-      Využitelnost vyjadřuje v procentech, kolik přijaté bílkoviny tělo skutečně využije. Maso,
-      vejce a mléčné výrobky asi 91–98 %, syrovátkový protein až 100 %. Luštěniny a obiloviny
-      55–60 %; při vhodné kombinaci zdrojů až 80 %.
+      Využitelnost vyjadřuje v procentech, kolik přijaté bílkoviny tělo skutečně využije. Živočišné
+      bílkoviny ji mají vyšší než rostlinné: maso, vejce a mléčné výrobky asi 91–98 %; syrovátkový
+      protein může dosáhnout až 100 %, tedy nejvyšší možné hodnoty. Luštěniny a obiloviny 55–60 %; při vhodné kombinaci
+      zdrojů až 80 %.
     exercises:
       - id: rostlinne
         type: choice
@@ -292,6 +339,14 @@ points:
           - { text: "91–98 %", why: "To platí pro živočišné zdroje." }
           - { text: "Až 80 %", why: "Tolik lze dosáhnout jen vhodnou kombinací zdrojů." }
           - { text: "Až 100 %", why: "To uvádějí skripta pro syrovátkový protein." }
+      - id: nejvyssi
+        type: choice
+        prompt: "Který zdroj bílkovin může mít podle skript nejvyšší využitelnost?"
+        options:
+          - { text: "Syrovátkový protein", correct: true, why: "Jeho využitelnost může dosáhnout až 100 %." }
+          - { text: "Vejce", why: "Vejce, maso i mléčné výrobky tělo využije z 91–98 %. Hodnotu 100 má vaječný bílek u biologické hodnoty, což je jiný ukazatel." }
+          - { text: "Hovězí maso", why: "Maso tělo využije z 91–98 %." }
+          - { text: "Kombinace obilovin s luštěninami", why: "Vhodná kombinace rostlinných zdrojů dosáhne až 80 %." }
 
   - id: bil.bv
     title: Biologická hodnota bílkovin (BV)
@@ -299,7 +354,7 @@ points:
     tier: B
     criteria: [1d]
     prereqs: [bil.plnohodnotne]
-    confusableWith: [bil.pdcaas-diaas]
+    confusableWith: [bil.pdcaas-diaas, bil.vyuzitelnost]
     source: { pages: [42], anchor: "Ideální hodnotu 100 má bílkovina vaječného bílku" }
     explanation: >-
       Biologická hodnota (BV) udává, kolik gramů tělesných bílkovin vznikne ze 100 g bílkovin
@@ -320,6 +375,14 @@ points:
         type: reveal
         prompt: "Co vyjadřuje biologická hodnota bílkovin a v jakém rozmezí se pohybuje?"
         answer: "Kolik g tělesných bílkovin vznikne ze 100 g bílkovin ze stravy; rozmezí 0–100."
+      - id: plati
+        type: choice
+        prompt: "Co podle skript platí o biologické hodnotě bílkovin?"
+        options:
+          - { text: "Bílkoviny s nízkou BV slouží spíš jako zdroj energie.", correct: true, why: "Pro růst a regeneraci je tělo využije méně." }
+          - { text: "Udává, kolik gramů bílkovin obsahuje 100 g dané potraviny.", why: "Neudává obsah bílkovin, ale jejich kvalitu: kolik gramů tělesných bílkovin vznikne ze 100 g bílkovin ze stravy." }
+          - { text: "Obvykle se vyjadřuje číslem v rozmezí od 0 do 1.", why: "Rozmezí 0–1 má AAS a PDCAAS; biologická hodnota nabývá hodnot 0–100." }
+          - { text: "Zohledňuje i další osud bílkovin v organismu.", why: "Nezohledňuje – to je její nevýhoda: sleduje jen vstup a výstup." }
 
   - id: bil.pdcaas-diaas
     title: AAS, PDCAAS a DIAAS
@@ -351,6 +414,14 @@ points:
           - { text: "DIAAS", why: "DIAAS je nejnovější, ne nejpoužívanější." }
           - { text: "Biologická hodnota", why: "BV je starší ukazatel; nejpoužívanější je podle skript PDCAAS." }
           - { text: "Dusíková bilance", why: "Ta sleduje metabolismus bílkovin v těle, kvalitu potraviny nehodnotí." }
+      - id: tenke-strevo
+        type: choice
+        prompt: "Která metoda hodnotí stravitelnost bílkovin pouze v tenkém střevě?"
+        options:
+          - { text: "DIAAS", correct: true, why: "V tenkém střevě se aminokyseliny vstřebávají; DIAAS navíc nemá horní hranici." }
+          - { text: "PDCAAS", why: "PDCAAS měří stravitelnost až na konci trávicího traktu, ve stolici." }
+          - { text: "Aminokyselinové skóre (AAS)", why: "AAS stravitelnost nezohledňuje, jen srovnává zastoupení aminokyselin s ideální bílkovinou." }
+          - { text: "Biologická hodnota (BV)", why: "BV udává, kolik tělesných bílkovin vznikne ze 100 g bílkovin ze stravy." }
 
   - id: bil.prijem-zakladni
     title: Doporučený příjem bílkovin – základ
@@ -365,6 +436,7 @@ points:
       u seniorů 1,0–1,2 g/kg. Ke zkoušce: hodnoty EFSA/WHO 0,83 a DACH 0,8 / 1,0 g/kg ze skript
       odpovídají zdrojům; u seniorů se kapitoly liší, rozhodující je, na co se otázka ptá.
     criteria: [1d]
+    confusableWith: [bil.prijem-zvyseny]
     source: { pages: [43], anchor: "Obecná výživová doporučení uvádějí, že by bílkoviny měly" }
     explanation: >-
       Obecná doporučení: bílkoviny 10–15 % denního energetického příjmu – pro řadu klientů je to
@@ -392,6 +464,14 @@ points:
         type: reveal
         prompt: "Kolik bílkovin doporučuje DACH pro dospělé 19–64 let a pro lidi nad 65 let?"
         answer: "19–64 let: 0,8 g/kg; 65+: 1 g/kg."
+      - id: senior
+        type: choice
+        prompt: "Kolik bílkovin doporučuje DACH lidem od 65 let?"
+        options:
+          - { text: "1 g/kg", correct: true }
+          - { text: "0,8 g/kg", why: "To DACH doporučuje dospělým ve věku 19–64 let." }
+          - { text: "0,83 g/kg", why: "To je dostačující příjem podle EFSA a WHO." }
+          - { text: "1,2–2 g/kg", why: "To je obvyklé rozmezí zvýšené potřeby, třeba u sportovců." }
 
   - id: bil.prijem-zvyseny
     title: Zvýšená potřeba bílkovin
@@ -401,18 +481,21 @@ points:
     note: >-
       Skripta: kap. 4 (s. 43) 1,2–2 g/kg pro skupiny se zvýšenou potřebou; sportovní kap. (s. 204,
       211) 1,4–2,0 g/kg, (s. 207) 1,6–2,2 g/kg, v redukci (s. 205) 1,6–2,4 g/kg; s. 137 přínos nad asi
-      1,6 g/kg slábne; s. 209 do 1,8 g/kg; kap. 21 (s. 225) 1,2–2,0 g/kg. Současné poznatky: ACSM
+      1,6 g/kg slábne; s. 209 do 1,8 g/kg; kap. 21 (s. 225) 1,2–2,0 g/kg; kap. 22 (s. 238) při
+      selhávání ledvin se příjem bílkovin omezuje a výživa patří lékařům. Současné poznatky: ACSM
       (2016) pro sportovce 1,2–2,0 g/kg, ISSN 1,4–2,0 g/kg; u chronického onemocnění ledvin KDIGO
       (2024) vysoký příjem (nad 1,3 g/kg) nedoporučuje. Ke zkoušce: rozmezí 1,2–2 g/kg je správně
       podle skript (kap. 4) i podle ACSM; pokud se otázka ptá na sportovní kapitolu, její čísla se liší.
     criteria: [1d, 7d]
     prereqs: [bil.prijem-zakladni]
-    source: { pages: [43], anchor: "Vyšší potřeba bílkovin obvykle dosahuje rozmezí 1,2–2 g bílkovin" }
+    confusableWith: [bil.prijem-zakladni, bil.porce]
+    source: { pages: [43, 238], anchor: "Vyšší potřeba bílkovin obvykle dosahuje rozmezí 1,2–2 g bílkovin" }
     explanation: >-
       Vyšší potřebu mají těhotné a kojící ženy, sportovci, lidé v redukci hmotnosti a lidé po
       úrazech. Obvykle jde o 1,2–2 g bílkovin na kg. Ještě víc přijímají spíš kulturisté – pro
       běžné lidi to není nutné. Nižší hodnoty volíme u lidí nezvyklých na vyšší příjem, s nízkým
-      energetickým příjmem nebo málo aktivních. Při onemocnění ledvin příjem bílkovin určuje lékař.
+      energetickým příjmem nebo málo aktivních. Při onemocnění ledvin se příjem bílkovin spíš
+      omezuje a určuje ho lékař.
     exercises:
       - id: rozmezi
         type: choice
@@ -423,16 +506,14 @@ points:
           - { text: "2,5–3,5 g/kg", why: "Tak vysoký příjem pro běžné lidi potřeba není; obvyklé rozmezí je 1,2–2 g/kg." }
           - { text: "0,4–0,6 g/kg", why: "Takové dávky se ve skriptech uvádějí na jedno jídlo." }
       - id: skupiny
-        version: 2
+        version: 3
         type: choice
-        multiple: true
-        prompt: "Komu doporučíš zvýšit příjem bílkovin nad běžnou potřebu?"
+        prompt: "Komu zvýšený příjem bílkovin nedoporučíš?"
         options:
-          - { text: "Kojící ženě", correct: true }
-          - { text: "Klientce v redukci hmotnosti", correct: true }
-          - { text: "Klientovi po úrazu", correct: true }
-          - { text: "Klientovi s chronickým onemocněním ledvin", why: "Tady příjem bílkovin určuje lékař; vysoký příjem se u nemocných ledvin nedoporučuje." }
-          - { text: "Málo aktivnímu klientovi, který nehubne", why: "U málo aktivních se volí spíš nižší hodnoty; běžné doporučení mu stačí." }
+          - { text: "Klientovi s onemocněním ledvin", correct: true, why: "U nemocných ledvin se příjem bílkovin spíš omezuje a určuje ho lékař." }
+          - { text: "Kojící ženě", why: "Těhotné a kojící ženy mají potřebu bílkovin vyšší." }
+          - { text: "Klientovi, který se zotavuje po úrazu", why: "Po úrazech je potřeba bílkovin vyšší." }
+          - { text: "Sportovkyni v redukci hmotnosti", why: "Sport i redukce hmotnosti potřebu bílkovin zvyšují." }
       - id: vypocet
         type: numeric
         formula: per-kg
@@ -470,6 +551,7 @@ points:
       otázka ptá na kapitolu o bílkovinách, odpověď skript je 20–50 g; u sportovní výživy 20–40 g.
     criteria: [1d, 7d]
     prereqs: [bil.prijem-zvyseny]
+    confusableWith: [bil.prijem-zvyseny]
     source: { pages: [44], anchor: "Obecně se jako optimální dávka udává 20–50 g bílkovin v jedné porci" }
     explanation: >-
       Jako optimální dávka pro proteosyntézu se uvádí 20–50 g bílkovin v jedné porci, při

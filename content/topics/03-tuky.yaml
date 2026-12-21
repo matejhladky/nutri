@@ -17,8 +17,9 @@ points:
     source: { pages: [22], anchor: "zásadní pro vstřebání vitaminů rozpustných v tucích" }
     explanation: >-
       Ve stravě: nejbohatší zdroj energie (38 kJ / 9 kcal na 1 g), zasytí (pomalé trávení), nesou
-      chuť a jsou nutné pro vstřebání vitaminů rozpustných v tucích – proto i v redukci přidat
-      k zelenině trochu oleje či semínek. V těle: tuková tkáň jako energetická zásoba, tepelná
+      chuť a jsou nutné pro vstřebání vitaminů rozpustných v tucích (A, D, E, K) – proto i v redukci
+      přidat k zelenině trochu oleje či semínek. V těle slouží především jako dlouhodobá zásoba
+      energie v tukové tkáni (pohotovostní zásobou pro výkon je glykogen), dále jako tepelná
       a mechanická izolace; esenciální MK pro tvorbu hormonů a zdraví pokožky; MK jsou součástí
       buněčných membrán.
     exercises:
@@ -32,16 +33,14 @@ points:
           - { text: "Tuk je nutný pro vstřebání železa z rostlinných zdrojů.", why: "Vstřebávání železa z rostlin (nehemového) podporuje vitamin C, ne tuk. Důvodem jsou vitaminy A, D, E, K." }
           - { text: "Tuk urychlí vyprázdnění žaludku a zelenina se lépe stráví.", why: "Tuk vyprazdňování žaludku naopak zpomaluje (s. 19). Důvodem jsou vitaminy A, D, E, K." }
       - id: funkce-telo
-        version: 2
+        version: 3
         type: choice
-        multiple: true
-        prompt: "Které funkce plní tuky podle skript v lidském těle?"
+        prompt: "Co podle skript nepatří mezi funkce tuků v těle?"
         options:
-          - { text: "Tepelná a mechanická izolace", correct: true }
-          - { text: "Dlouhodobá zásoba energie", correct: true }
-          - { text: "Součást buněčných membrán", correct: true }
-          - { text: "Pohotovostní energie pro rychlý výkon", why: "Pohotovostním zdrojem energie pro výkon je svalový glykogen; tuk je dlouhodobá zásoba." }
-          - { text: "Zdroj energie pro červené krvinky", why: "Červené krvinky využívají výhradně glukózu." }
+          - { text: "Pohotovostní zásoba energie", correct: true, why: "Nepatří: pohotovostní zásobou energie pro výkon je svalový glykogen (s. 14); tuk slouží především jako dlouhodobá zásoba." }
+          - { text: "Dlouhodobá zásoba energie", why: "Patří: k tomu tuky v těle slouží především." }
+          - { text: "Tepelná a mechanická izolace", why: "Patří: tuková tkáň chrání před chladem i před nárazy a pády." }
+          - { text: "Součást buněčných membrán", why: "Patří: mastné kyseliny jsou nezbytnou součástí membrán." }
       - id: shrnuti
         type: reveal
         prompt: "Vyjmenuj funkce tuků ve výživě (ve stravě)."
@@ -71,6 +70,14 @@ points:
         type: reveal
         prompt: "Která část tuku je z hlediska výživy nejdůležitější a proč?"
         answer: "Mastné kyseliny – jejich druh (nasycenost, délka, typ vazby) určuje kvalitu tuku."
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o stavbě tuků neplatí?"
+        options:
+          - { text: "Kvalitu tuku určuje hlavně glycerol.", correct: true, why: "Neplatí: kvalitu tuku určuje druh mastných kyselin – ty jsou z hlediska výživy nejdůležitější." }
+          - { text: "Glycerol je trojsytný alkohol.", why: "Platí: proto se na něj vážou tři mastné kyseliny." }
+          - { text: "Mastná kyselina se na glycerol váže karboxylovou skupinou.", why: "Platí: karboxylovou skupinu (-COOH) má každá mastná kyselina na jednom konci." }
+          - { text: "Mastné kyseliny mají obvykle sudý počet uhlíků.", why: "Platí: jejich řetězce bývají různě dlouhé, ale počet uhlíků v nich je obvykle sudý." }
 
   - id: tuk.deleni-mk
     title: Dělení mastných kyselin podle dvojných vazeb
@@ -84,7 +91,7 @@ points:
       (MUFA) právě jednu, polynenasycené (PUFA) více než jednu. Dvojné vazby řetězec ohýbají – čím
       víc dvojných vazeb, tím je tuk kapalnější. Proto je sádlo (převaha SFA) při pokojové teplotě
       tuhé a olivový olej (nenasycené MK) tekutý. MK se dále dělí podle délky řetězce, esenciality
-      a typu vazby (cis/trans).
+      a typu dvojné vazby (cis/trans), který se týká jen nenasycených MK.
     exercises:
       - id: dve-vazby
         type: choice
@@ -109,6 +116,14 @@ points:
         answer: >-
           Délka řetězce, schopnost těla je syntetizovat (esenciální/neesenciální), přítomnost a počet
           dvojných vazeb (SFA, MUFA, PUFA) a typ dvojné vazby (cis/trans).
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o mastných kyselinách neplatí?"
+        options:
+          - { text: "Čím víc dvojných vazeb MK mají, tím je tuk tužší.", correct: true, why: "Neplatí: dvojné vazby řetězec ohýbají, takže čím víc jich je, tím je tuk kapalnější." }
+          - { text: "Nasycené MK mají v řetězci jen jednoduché vazby.", why: "Platí: dvojnou vazbu nemají žádnou, proto jsou nasycené." }
+          - { text: "Polynenasycené MK mají víc než jednu dvojnou vazbu.", why: "Platí: mononenasycené mají právě jednu." }
+          - { text: "Uspořádání cis a trans rozlišujeme jen u nenasycených MK.", why: "Platí: týká se dvojné vazby, a tu mají jen nenasycené MK." }
 
   - id: tuk.delka-retezce
     title: Délka řetězce mastných kyselin
@@ -134,30 +149,48 @@ points:
     title: Esenciální mastné kyseliny
     kind: fact
     tier: A
+    status: course-disputed
+    note: >-
+      Skripta: kap. 3 (s. 24, 26) – esenciální jsou jen kyselina linolová a alfa-linolenová, ostatní
+      MK esenciální nejsou; kap. 13 o doplňcích (s. 130) ale o EPA a DHA píše, že jde o esenciální
+      živiny. Současné poznatky: esenciální jsou LA a ALA, protože je tělo nedokáže vytvořit (EFSA 2010:
+      adekvátní příjem 4 % a 0,5 % energie). EPA a DHA si tělo z ALA vytvoří, ale jen málo; v užším
+      smyslu esenciální nejsou, EFSA pro ně přesto stanovuje u dospělých adekvátní příjem 250 mg denně
+      (kvůli srdci a cévám). Ke zkoušce: nevíme, ze které
+      kapitoly otázka vychází; odpověď kapitoly o tucích (linolová a alfa-linolenová) odpovídá
+      i současným poznatkům. Že si tělo EPA a DHA z ALA vytvoří jen málo, platí podle obou míst skript.
     criteria: [1b, 1a]
     prereqs: [tuk.deleni-mk]
-    confusableWith: [tuk.pufa-n3-n6]
-    source: { pages: [23, 24], anchor: "Mezi esenciální MK patří kyselina linolová a kyselina alfa-linolenová" }
+    confusableWith: [tuk.pufa-n3-n6, tuk.konverze-ala]
+    source: { pages: [23, 24, 26], anchor: "Mezi esenciální MK patří kyselina linolová a kyselina alfa-linolenová" }
     explanation: >-
-      Esenciální jsou jen dvě MK: kyselina linolová (LA, řada n-6) a kyselina alfa-linolenová (ALA,
-      řada n-3). Tělo si je neumí vyrobit, musí přijít stravou. Kyselina arachidonová je podmíněně
-      esenciální – vzniká z linolové. EPA a DHA tělo z ALA vytvoří, ale jen v malé míře, takže jich
-      obvykle není dost.
+      Esenciální jsou jen dvě polynenasycené MK: kyselina linolová (LA, řada n-6) a alfa-linolenová
+      (ALA, řada n-3). Tělo si je neumí vyrobit, musí přijít stravou; ostatní MK si vytvoří samo
+      (např. kyselinu olejovou či nasycené MK). Kyselina arachidonová je podmíněně esenciální –
+      vzniká z linolové. EPA a DHA tělo z ALA vytvoří, ale jen v malé míře, takže jich obvykle není
+      dost.
     exercises:
       - id: ktere
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které mastné kyseliny jsou podle skript esenciální?"
+        prompt: "Které dvě mastné kyseliny jsou podle skript esenciální?"
         options:
-          - { text: "Kyselina linolová", correct: true }
-          - { text: "Kyselina alfa-linolenová", correct: true }
-          - { text: "Kyselina olejová", why: "Je to MUFA, tělo si ji umí vytvořit." }
-          - { text: "Kyselina arachidonová", why: "Je jen podmíněně esenciální – vzniká z kyseliny linolové." }
-          - { text: "Kyselina palmitová", why: "Nasycené MK si tělo vytvoří samo." }
+          - { text: "Linolová a alfa-linolenová", correct: true, why: "Tělo si je neumí vytvořit, musí je přijímat stravou." }
+          - { text: "Linolová a gama-linolenová", why: "Gama-linolenovou si tělo tvoří z linolové, esenciální tedy není." }
+          - { text: "Alfa-linolenová a arachidonová", why: "Arachidonová je jen podmíněně esenciální – tělo ji tvoří z linolové." }
+          - { text: "Arachidonová a olejová", why: "Ani jedna není esenciální: arachidonová vzniká z linolové, olejovou si tělo vytvoří samo." }
       - id: arachidonova
         type: reveal
         prompt: "Proč je kyselina arachidonová označována jako podmíněně esenciální?"
         answer: "Tělo ji umí vytvořit, ale jen z kyseliny linolové – její syntéza závisí na příjmu LA."
+      - id: neplati
+        type: choice
+        prompt: "Co o esenciálních mastných kyselinách podle skript neplatí?"
+        options:
+          - { text: "Z ALA si tělo vytvoří dostatek EPA a DHA.", correct: true, why: "Neplatí: přeměna ALA na EPA a DHA je jen velmi malá, proto jich v těle obvykle není dost." }
+          - { text: "Patří mezi polynenasycené mastné kyseliny.", why: "Platí: linolová i alfa-linolenová mají víc dvojných vazeb." }
+          - { text: "Tělo je musí přijímat ve stravě.", why: "Platí: samo si je vytvořit neumí, proto se jim říká esenciální." }
+          - { text: "Patří mezi ně kyselina linolová z řady n-6.", why: "Platí: druhou esenciální MK je alfa-linolenová z řady n-3." }
 
   - id: tuk.sfa
     title: Nasycené mastné kyseliny (SFA)
@@ -165,7 +198,7 @@ points:
     tier: B
     criteria: [1b]
     prereqs: [tuk.deleni-mk]
-    confusableWith: [tuk.mufa]
+    confusableWith: [tuk.mufa, tuk.trans]
     note: >-
       Skripta (s. 25): SFA slouží hlavně jako zdroj energie a „lze je nahradit sacharidy“ – míněno,
       že nejsou esenciální. WHO (2023) doporučuje SFA nejvýš 10 % energie a nahrazovat je přednostně
@@ -188,15 +221,14 @@ points:
           - { text: "Kyselina linolová", why: "Je polynenasycená n-6." }
           - { text: "Kyselina eikosapentaenová", why: "EPA je polynenasycená n-3." }
       - id: zdroje
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které potraviny jsou významným zdrojem nasycených MK?"
+        prompt: "Co z toho nepatří mezi významné zdroje nasycených mastných kyselin?"
         options:
-          - { text: "Sádlo", correct: true }
-          - { text: "Kokosový tuk", correct: true }
-          - { text: "Uzeniny", correct: true }
-          - { text: "Řepkový olej", why: "V řepkovém oleji převažují MUFA, obsahuje i n-3 MK." }
-          - { text: "Losos", why: "Tučné mořské ryby jsou zdrojem PUFA (n-3)." }
+          - { text: "Řepkový olej", correct: true, why: "Nepatří: v řepkovém oleji převažují MUFA a obsahuje i n-3 MK." }
+          - { text: "Sádlo", why: "Patří: sádlo je typický živočišný zdroj nasycených MK." }
+          - { text: "Kokosový tuk", why: "Patří: tropické tuky jsou výjimkou mezi rostlinnými – převažují v nich nasycené MK." }
+          - { text: "Uzeniny", why: "Patří: v české kuchyni jsou jedním z významných zdrojů nasycených MK." }
       - id: esencialita
         type: reveal
         prompt: "Jsou nasycené MK esenciální? K čemu primárně slouží?"
@@ -208,12 +240,12 @@ points:
     tier: B
     criteria: [1b]
     prereqs: [tuk.deleni-mk]
-    confusableWith: [tuk.sfa, tuk.pufa-n3-n6]
-    source: { pages: [25], anchor: "MUFA pomáhají vyrovnávat hladiny LDL a HDL cholesterolu" }
+    confusableWith: [tuk.sfa, tuk.pufa-n3-n6, tuk.zdroje-n3-n6]
+    source: { pages: [25, 30], anchor: "MUFA pomáhají vyrovnávat hladiny LDL a HDL cholesterolu" }
     explanation: >-
       MUFA mají jednu dvojnou vazbu. Hlavním zástupcem je kyselina olejová (dále palmitoolejová).
-      Zdroje: olivový a řepkový olej, olivy, avokádo, arašídy, některé ořechy a semínka. Pomáhají
-      vyrovnávat hladiny LDL a HDL cholesterolu a jsou stabilní vůči vlivům okolí.
+      Zdroje: olivový a řepkový olej (MUFA v nich převažují), olivy, avokádo, arašídy, některé ořechy
+      a semínka. Pomáhají vyrovnávat hladiny LDL a HDL cholesterolu a jsou stabilní vůči vlivům okolí.
     exercises:
       - id: olejova
         type: choice
@@ -255,15 +287,14 @@ points:
       jen málo (na EPA asi 5–10 %).
     exercises:
       - id: n3
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Které mastné kyseliny patří do řady n-3?"
+        prompt: "Která mastná kyselina nepatří do řady n-3?"
         options:
-          - { text: "Kyselina alfa-linolenová (ALA)", correct: true }
-          - { text: "Kyselina eikosapentaenová (EPA)", correct: true }
-          - { text: "Kyselina dokosahexaenová (DHA)", correct: true }
-          - { text: "Kyselina arachidonová (AA)", why: "Patří do řady n-6." }
-          - { text: "Kyselina linolová (LA)", why: "Patří do řady n-6." }
+          - { text: "Kyselina linolová (LA)", correct: true, why: "Nepatří: kyselina linolová je z řady n-6. Do řady n-3 patří alfa-linolenová." }
+          - { text: "Kyselina alfa-linolenová (ALA)", why: "Patří: je to esenciální MK řady n-3." }
+          - { text: "Kyselina eikosapentaenová (EPA)", why: "Patří: tělo ji tvoří z ALA, hlavně ji ale dodávají tučné mořské ryby." }
+          - { text: "Kyselina dokosahexaenová (DHA)", why: "Patří: vzniká z EPA, hlavním zdrojem jsou tučné mořské ryby." }
       - id: oznaceni
         type: choice
         prompt: "Co vyjadřuje označení n-6 (omega-6)?"
@@ -293,6 +324,7 @@ points:
     tier: B
     criteria: [1b]
     prereqs: [tuk.pufa-n3-n6]
+    confusableWith: [tuk.mufa]
     source: { pages: [27, 30], anchor: "Mezi zdroje bohaté na kyselinu alfa-linolenovou patří" }
     explanation: >-
       Výběr olejů v kuchyni ovlivňuje poměr n-3 a n-6. Bohaté na n-3 kyselinu alfa-linolenovou:
@@ -311,6 +343,14 @@ points:
         type: reveal
         prompt: "Vyjmenuj alespoň tři oleje bohaté na kyselinu linolovou (n-6)."
         answer: "Slunečnicový, sójový, kukuřičný, arašídový."
+      - id: n6
+        type: choice
+        prompt: "Který olej je bohatým zdrojem n-6 kyseliny linolové?"
+        options:
+          - { text: "Sójový olej", correct: true, why: "Patří mezi oleje bohaté na kyselinu linolovou spolu se slunečnicovým, kukuřičným a arašídovým." }
+          - { text: "Lněný olej", why: "Je bohatý hlavně na n-3 kyselinu alfa-linolenovou." }
+          - { text: "Olivový olej", why: "Převažují v něm mononenasycené MK (kyselina olejová)." }
+          - { text: "Palmový olej", why: "Převažují v něm nasycené MK." }
 
   - id: tuk.konverze-ala
     title: Přeměna ALA na EPA a DHA
@@ -324,6 +364,7 @@ points:
       pro EPA; že je přeměna velmi omezená, platí podle obou zdrojů.
     criteria: [2e, 1b]
     prereqs: [tuk.esencialni-mk, tuk.pufa-n3-n6]
+    confusableWith: [tuk.esencialni-mk]
     source: { pages: [24, 26], anchor: "míra přeměny z ALA na EPA je jen velmi omezená" }
     explanation: >-
       Z ALA tělo tvoří EPA a dál DHA, z kyseliny linolové GLA a dál arachidonovou kyselinu. Přeměna
@@ -345,6 +386,14 @@ points:
         answer: >-
           Obě řady používají při přeměně stejný enzym s omezenou kapacitou. Při nadbytku n-6 je
           enzym využit hlavně pro ně a přeměna ALA na EPA/DHA je ještě menší.
+      - id: z-ala
+        type: choice
+        prompt: "Která mastná kyselina vzniká v těle z kyseliny alfa-linolenové?"
+        options:
+          - { text: "Kyselina eikosapentaenová (EPA)", correct: true, why: "Z ALA vzniká EPA a z ní dál DHA – přeměna je ale jen velmi omezená." }
+          - { text: "Kyselina arachidonová (AA)", why: "Ta vzniká z n-6 kyseliny linolové, ne z ALA." }
+          - { text: "Kyselina linolová (LA)", why: "Je esenciální – tělo si ji nevytvoří, musí ji přijmout stravou." }
+          - { text: "Kyselina gama-linolenová (GLA)", why: "Vzniká z kyseliny linolové na cestě ke kyselině arachidonové." }
 
   - id: tuk.eikosanoidy-pomer
     title: "Eikosanoidy a poměr n-6 : n-3"
@@ -365,22 +414,23 @@ points:
       poměr n-3 : n-6 odhaduje kolem 1 : 25 – n-6 výrazně převažují.
     exercises:
       - id: pomer
-        version: 3
+        version: 4
         type: choice
         prompt: "Jaký poměr n-6 : n-3 mastných kyselin doporučují skripta?"
         options:
           - { text: "2–5 : 1", correct: true }
           - { text: "25 : 1", why: "To je odhad skutečného stavu v ČR, ne doporučení." }
           - { text: "1 : 2–5", why: "Obráceně – n-6 má být 2–5× víc než n-3. Skripta poměr píšou v obou směrech (s. 26: n-3 : n-6 = 1 : 2–5), hlídej si pořadí." }
-          - { text: "10 : 1", why: "Tak velká převaha n-6 je nevhodná; doporučení je 2–5 : 1." }
+          - { text: "1 : 25", why: "To by znamenalo 25× víc n-3 než n-6. Číslo 25 patří k odhadu skutečného stavu v ČR, kde naopak výrazně převažují n-6." }
       - id: ucinek
+        version: 2
         type: choice
         prompt: "Jak působí eikosanoidy odvozené od n-3 kyseliny EPA?"
         options:
           - { text: "Spíše protizánětlivě a ředí krev", correct: true }
           - { text: "Spíše prozánětlivě a podporují srážení krve", why: "Tak působí eikosanoidy z n-6 kyseliny arachidonové." }
-          - { text: "Zvyšují hladinu LDL cholesterolu", why: "Zvýšení LDL skripta spojují s trans a nasycenými MK, ne s eikosanoidy z EPA." }
-          - { text: "Nemají žádný vliv na zánět", why: "Eikosanoidy řídí právě zánětlivé reakce – ty z EPA zánět spíše tlumí." }
+          - { text: "Spíše prozánětlivě a ředí krev", why: "Eikosanoidy z EPA zánět spíše tlumí; prozánětlivé jsou ty z kyseliny arachidonové." }
+          - { text: "Spíše protizánětlivě a podporují srážení krve", why: "Srážení krve podporují eikosanoidy z kyseliny arachidonové; ty z EPA krev spíše ředí." }
       - id: proc
         type: reveal
         prompt: "Proč záleží na poměru n-3 a n-6 mastných kyselin?"
@@ -432,6 +482,7 @@ points:
     tier: A
     criteria: [1b, 10d]
     prereqs: [tuk.deleni-mk]
+    confusableWith: [tuk.sfa]
     source: { pages: [27, 28], anchor: "Denní dávka by neměla přesáhnout 1 % celkového energetického příjmu" }
     explanation: >-
       U cis vazby jsou vodíky na stejné straně, u trans na opačných.
@@ -491,7 +542,7 @@ points:
     source: { pages: [28, 29], anchor: "Tropické oleje i mořské ryby chladných vod představují výjimky" }
     explanation: >-
       Živočišné tuky jsou hlavně zdrojem nasycených MK (máslo, sádlo, tučné maso, uzeniny).
-      Výjimkou jsou tučné mořské ryby chladných vod – zdroj PUFA a nejvýznamnější přirozený zdroj
+      Výjimkou jsou tučné mořské ryby chladných vod – významný zdroj PUFA a nejvýznamnější přirozený zdroj
       n-3 MK. Rostlinné tuky jsou většinou zdrojem nenasycených MK (oleje, ořechy, semínka).
       Výjimkou jsou tropické oleje (kokosový, palmový) s převahou SFA.
     exercises:
@@ -504,8 +555,9 @@ points:
           - { text: "Olivový olej", why: "V olivovém oleji převažují MUFA." }
           - { text: "Lněný olej", why: "Lněný olej je bohatý na PUFA, hlavně n-3." }
       - id: vyjimka-zivocisna
+        version: 2
         type: choice
-        prompt: "Který živočišný zdroj tuku je výjimkou, protože dodává hlavně polynenasycené MK?"
+        prompt: "Který živočišný zdroj tuku je výjimkou, protože je významným zdrojem polynenasycených MK?"
         options:
           - { text: "Tučné mořské ryby", correct: true }
           - { text: "Vepřové sádlo", why: "Sádlo obsahuje převážně nasycené MK." }
@@ -521,7 +573,7 @@ points:
     kind: concept
     tier: A
     status: course-disputed
-    confusableWith: [met.lipoproteiny]
+    confusableWith: [met.lipoproteiny, tuk.fosfolipidy]
     note: >-
       Skripta: s. 29 – doporučený příjem „okolo 300 mg denně“ (asi 1,5 vejce) a cholesterol ze stravy
       zvyšuje LDL; s. 40 chybně řadí cholesterol mezi lipoproteiny. Současné poznatky: ESC/EAS (2019)
@@ -560,6 +612,14 @@ points:
         answer: >-
           Většinu si vyrobí samo (asi 1 g/den), ze stravy asi 0,3 g/den. Vyskytuje se jen
           v živočišných potravinách (vejce, maso, mléčné výrobky).
+      - id: neplati
+        type: choice
+        prompt: "Který výrok o cholesterolu podle skript neplatí?"
+        options:
+          - { text: "Většinu cholesterolu přijímáme ze stravy.", correct: true, why: "Neplatí: většinu (asi 1 g denně) si tělo vyrobí samo, ze stravy přijímáme asi 0,3 g." }
+          - { text: "Je součástí každé buňky v těle.", why: "Platí: je i stavební jednotkou nervů a některých hormonů." }
+          - { text: "Ve stravě ho najdeme jen v živočišných potravinách.", why: "Platí: rostlinné potraviny cholesterol neobsahují." }
+          - { text: "Nadbytek LDL cholesterolu může vést k ateroskleróze.", why: "Platí: ukládá se do stěn tepen, a zvyšuje tak riziko infarktu a mrtvice." }
 
   - id: tuk.fosfolipidy
     title: Fosfolipidy
@@ -567,6 +627,7 @@ points:
     tier: B
     criteria: [1b]
     prereqs: [tuk.stavba]
+    confusableWith: [tuk.cholesterol]
     source: { pages: [29], anchor: "Fosfolipidy patří mezi složené lipidy obsahující fosfor" }
     explanation: >-
       Fosfolipidy jsou složené lipidy obsahující fosfor. Jsou hlavní součástí buněčných membrán
@@ -725,20 +786,21 @@ points:
     source: { pages: [32, 33, 34], anchor: "Rafinované oleje snášejí vyšší teploty než jejich panenské varianty" }
     explanation: >-
       Kouřový bod je teplota, kdy z oleje začne stoupat kouř a olej se znehodnocuje. Určuje ho
-      složení MK (nasycené snesou víc než nenasycené) a úprava oleje (rafinovaný snese víc než
-      panenský). Na vaření a dušení stačí kouřový bod aspoň 100 °C (např. extra panenský olivový),
-      na rychlé restování nad 160 °C, na prudké smažení a fritování nad 180 °C (avokádový olej,
-      ghí, kokosový, řepkový). Nejnižší mají lněný olej, panenský slunečnicový a máslo.
+      složení MK (nasycené snesou víc než nenasycené) a úprava oleje (rafinovaný má vždy vyšší
+      kouřový bod než jeho panenská varianta). Na vaření a dušení stačí kouřový bod aspoň 100 °C
+      (např. extra panenský olivový), na rychlé restování nad 160 °C, na prudké smažení a fritování
+      nad 180 °C (avokádový olej, ghí, kokosový, řepkový). Nejnižší mají lněný olej, panenský
+      slunečnicový a máslo.
     exercises:
       - id: faktory
+        version: 2
         type: choice
-        multiple: true
-        prompt: "Co podle skript určuje kouřový bod oleje?"
+        prompt: "Který výrok o kouřovém bodu platí podle skript?"
         options:
-          - { text: "Složení mastných kyselin", correct: true }
-          - { text: "Zda je olej rafinovaný, nebo panenský", correct: true }
-          - { text: "Barva lahve", why: "Ta ovlivňuje skladování, ne kouřový bod." }
-          - { text: "Obsah cholesterolu", why: "Rostlinné oleje cholesterol neobsahují." }
+          - { text: "Rafinovaný olej má vždy vyšší kouřový bod než jeho panenská varianta.", correct: true, why: "Látky odstraněné při rafinaci se v oleji přepalují jako první." }
+          - { text: "Nenasycené MK snášejí vyšší teploty než nasycené.", why: "Je to naopak – vyšší teploty snášejí nasycené MK." }
+          - { text: "Kouřový bod závisí jen na složení mastných kyselin oleje.", why: "Závisí i na úpravě oleje – rafinovaný snese víc než panenský." }
+          - { text: "Kouřový bod je teplota, při které olej začne vřít.", why: "Je to teplota, kdy z oleje začne stoupat kouř a olej se začne znehodnocovat." }
       - id: lneny
         type: choice
         prompt: "Který tuk se nehodí k tepelné úpravě kvůli nejnižšímu kouřovému bodu?"

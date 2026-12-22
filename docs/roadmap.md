@@ -511,6 +511,17 @@ somersault, wiggle, pirouette); five quick taps make it dizzy; asleep, it wakes 
 Reduced motion: still, no tricks. e2e: after she has answered today it no longer waits; five taps make it dizzy; found
 playing dead, a tap gets it up.
 
+## R27 — The countdown as a week calendar ✅ (2026-12-22)
+
+The line of one dot per day under "Do zkoušky zbývá N dní" stretched across the whole width on a wide screen and was
+squeezed on a phone (weekday labels hidden). Now a small calendar, a week a row (po–ne, today's weekday in the header
+marked): from her first study day of the last 14 to the exam — study days as dots sized by answers, days without study
+as specks, today ringed, the days left as small rings, the exam as a diamond with "zkouška" under it. On a phone the
+seven columns spread across the width (Monday's at the text edge, Sunday's at the right edge); on a wide screen the
+calendar is compact (about 190 px) and sits beside the knowledge map under one hairline, so neither floats in empty
+space. A distant exam's week follows the next five weeks after "⋮". Same calendar on the admin
+overview; the screen-reader sentence is unchanged. Unit tests: days drawn, start, gap, label.
+
 ## Status
 
 The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam on Sat 16 Jan 2027; Danča uses the

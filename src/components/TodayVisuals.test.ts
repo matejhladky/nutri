@@ -9,30 +9,34 @@ import { ExamPath, KnowledgeMap } from "./TodayVisuals";
 const now = new Date("2026-11-23T10:00:00Z"); // Monday 23. 11., 11:00 Prague
 const path = (answersByDay: Record<string, number>, examDate: string) =>
   renderToStaticMarkup(createElement(ExamPath, { answersByDay, examDate, now }));
-const columns = (html: string) => (html.match(/<li/g) ?? []).length;
+/** The days drawn in the calendar, in order. */
+const days = (html: string) => [...html.matchAll(/data-day="([\d-]+)"/g)].map((m) => m[1]);
 
-describe("path to the exam", () => {
-  it("starts today for a new learner and ends with the exam", () => {
+describe("calendar to the exam", () => {
+  it("starts today for a new learner, a week a row, and ends with the exam and its label under it", () => {
     const html = path({}, "2026-12-04");
-    expect(columns(html)).toBe(12); // today + 10 days between + the exam
+    expect(days(html)).toHaveLength(12); // today + 10 days between + the exam
+    expect(days(html)[0]).toBe("2026-11-23");
+    expect(days(html).at(-1)).toBe("2026-12-04");
     expect(html).toContain("Do zkoušky zbývá <strong");
     expect(html).toContain("11 dní");
-    expect(html).toContain("zkouška");
+    expect(html).toContain('grid-column-start:5">zkouška'); // under the exam, a Friday
     expect(html).toContain("Zkouška pá 4. 12."); // screen-reader summary
-    expect(html).not.toContain("…");
+    expect(html).not.toContain("⋮");
   });
 
   it("starts at her first study day of the last 14, ignoring older ones", () => {
     const html = path({ "2026-11-10": 3, "2026-11-20": 8, "2026-11-01": 50 }, "2026-12-04");
-    expect(columns(html)).toBe(13 + 12);
-    expect(html.indexOf(">út<")).toBeGreaterThan(-1); // first column = Tuesday 10. 11.
+    expect(days(html)).toHaveLength(14 + 10 + 1);
+    expect(days(html)[0]).toBe("2026-11-10"); // a Tuesday: its week's Monday stays empty
     expect(html).toContain("Za posledních 14 dní jsi studovala 2 dny");
   });
 
-  it("puts a gap before a distant exam, says 'zítra' the day before, and disappears on exam day", () => {
+  it("shows five weeks and then the week of a distant exam, says 'zítra' the day before, and disappears on exam day", () => {
     const far = path({}, "2027-02-01");
-    expect(far).toContain("…");
-    expect(columns(far)).toBe(1 + 20 + 1 + 1);
+    expect(far).toContain("⋮");
+    expect(days(far)).toHaveLength(5 * 7 + 1);
+    expect(days(far).at(-2)).toBe("2026-12-27");
     expect(path({}, "2026-11-24")).toContain("zbývá <strong");
     expect(path({}, "2026-11-25")).toContain("zbývají <strong"); // 2 dny
     expect(path({}, "2026-11-23")).toBe("");

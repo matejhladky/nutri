@@ -174,20 +174,21 @@ export function TodayView() {
         )}
       </section>
 
-      {!examDay && (
-        <div className="mt-7 border-t border-line pt-4 lg:mt-9 lg:pt-5">
-          <ExamPath answersByDay={answersByDay} examDate={learner.examDate} now={now} />
-        </div>
-      )}
-
-      <section aria-labelledby="mapa" className="mt-[22px] flex flex-col gap-3 border-t border-line pt-4 lg:mt-7 lg:gap-3.5 lg:pt-5">
-        <h2 id="mapa" className="text-[14.5px] font-normal lg:text-[15px]">
-          <Link href="/pokrok" className="text-muted hover:text-ink">
-            Probráno <strong className="font-semibold text-sage-700">{seen}</strong> z {core.length} poznatků <span className="text-sage-600">→</span>
-          </Link>
-        </h2>
-        <KnowledgeMap points={points} states={states} now={now} />
-      </section>
+      {/* The countdown calendar and the knowledge map: stacked on a phone, side by side on a wide screen. */}
+      <div className="mt-7 flex flex-col gap-[22px] border-t border-line pt-4 lg:mt-9 lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-x-16 lg:pt-5">
+        {!examDay && <ExamPath answersByDay={answersByDay} examDate={learner.examDate} now={now} />}
+        <section
+          aria-labelledby="mapa"
+          className={`flex flex-col gap-3 lg:gap-3.5 ${examDay ? "" : "border-t border-line pt-4 lg:border-t-0 lg:pt-0"}`}
+        >
+          <h2 id="mapa" className="text-[14.5px] font-normal lg:text-[15px]">
+            <Link href="/pokrok" className="text-muted hover:text-ink">
+              Probráno <strong className="font-semibold text-sage-700">{seen}</strong> z {core.length} poznatků <span className="text-sage-600">→</span>
+            </Link>
+          </h2>
+          <KnowledgeMap points={points} states={states} now={now} />
+        </section>
+      </div>
 
       {(pending > 0 || syncError) && (
         <p className="mt-6 text-[13.5px] text-faint">{syncError ? "Jsi offline. Odpovědi se uloží, až bude spojení." : "Ukládám…"}</p>

@@ -496,6 +496,21 @@ every written criterion met — predicted recall 0.92–0.98, for a weaker learn
 100 real minutes a day; at 60 min/day 178/186 key points (weaker 165, recall 0.54–0.92, additives and food technology
 weakest); at 45 min/day 154/186. For her: 90 minutes a day (60 at the least), every day.
 
+## R26 — The narwhal follows her day ✅ (2026-12-22)
+
+The narwhal on Dnes (R22) gets a spiky tusk and a mood from her own data (`src/lib/narwhal.ts`, unit-tested): before
+she starts it waits and now and then nods towards the button; in the middle of the plan it works along in reading
+glasses, swimming faster; with the plan done it rejoices (hearts among its bubbles, tricks of its own); at night
+(22:00–06:00) it sleeps, unless she is mid-plan. Arriving at Dnes it celebrates the finished plan, greets her the first
+time and after two days without studying, and cheers on exam day; 3 and 7 days in a row put hearts among its bubbles.
+It never sulks over a missed day. Now and then (1 in 4) when she opens the app — or comes back to it after 10 minutes
+away — it lies on its back playing dead, a cross for an eye and the tongue out; twice it opens the eye a little to see
+whether she is watching, then it jumps back up and swims on laughing; tapped, it gets up at once. Not while it sleeps,
+nor instead of celebrating the finished plan or cheering on exam day. Tapped, it does a trick (hop, barrel roll,
+somersault, wiggle, pirouette); five quick taps make it dizzy; asleep, it wakes up for a few seconds. No text, no hints.
+Reduced motion: still, no tricks. e2e: after she has answered today it no longer waits; five taps make it dizzy; found
+playing dead, a tap gets it up.
+
 ## Status
 
 The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam on Sat 16 Jan 2027; Danča uses the

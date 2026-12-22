@@ -75,9 +75,9 @@
       transform: translateY(-10px);
     }
   }
-  /* Dnes: the narwhal in the plan card (Narwhal.tsx). One 22 s cycle: at the left end, facing left, it blows
-     bubbles (0–7 %), turns quickly (12–14.5 %; never thinner than a quarter, so it doesn't vanish mid-turn), swims
-     right (16–50 %); at the right end the same, mirrored. */
+  /* Dnes: the narwhal in the plan card (Narwhal.tsx). One cycle (22 s; Narwhal.tsx sets its length per mood): at the
+     left end, facing left, it blows bubbles (0–7 %), turns quickly (12–14.5 %; never thinner than a quarter, so it
+     doesn't vanish mid-turn), swims right (16–50 %); at the right end the same, mirrored. */
   --animate-narwhal-swim: narwhal-swim 22s ease-in-out infinite;
   --animate-narwhal-turn: narwhal-turn 22s ease-in-out infinite;
   --animate-narwhal-bubble: narwhal-bubble 22s linear infinite;
@@ -184,6 +184,201 @@
       opacity: 1;
       transform: none;
     }
+  }
+}
+
+/* The narwhal's tricks, faces and bursts: Narwhal.tsx sets them inline, with their lengths. Every keyframe of one
+   trick lists the same transform functions, so turns go all the way round instead of taking a shortcut. */
+@keyframes narwhal-hop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-13px) rotate(-14deg);
+  }
+  70% {
+    transform: translateY(1px) rotate(5deg);
+  }
+}
+@keyframes narwhal-hop-high {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translateY(-16px) rotate(-18deg) scale(1.06);
+  }
+  55% {
+    transform: translateY(-12px) rotate(-6deg) scale(1.06);
+  }
+  80% {
+    transform: translateY(1px) rotate(4deg) scale(1);
+  }
+}
+@keyframes narwhal-roll {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(360deg);
+  }
+}
+@keyframes narwhal-loop {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  25% {
+    transform: translateY(-3px) rotate(-90deg) scale(0.78);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-180deg) scale(0.72);
+  }
+  75% {
+    transform: translateY(-3px) rotate(-270deg) scale(0.78);
+  }
+  100% {
+    transform: translateY(0) rotate(-360deg) scale(1);
+  }
+}
+@keyframes narwhal-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  15%,
+  55% {
+    transform: rotate(-9deg);
+  }
+  35%,
+  75% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes narwhal-spin {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+@keyframes narwhal-nod {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+  22%,
+  72% {
+    transform: rotate(14deg);
+  }
+}
+/* Getting back up after playing dead (2.6 s): from its back, a crouch, a jump that turns it right side up, a landing and
+   a giggle. */
+@keyframes narwhal-get-up {
+  0% {
+    transform: translateY(0) rotate(0deg) rotateX(180deg);
+  }
+  8% {
+    transform: translateY(2px) rotate(0deg) rotateX(180deg);
+  }
+  22% {
+    transform: translateY(-14px) rotate(-14deg) rotateX(340deg);
+  }
+  31% {
+    transform: translateY(1px) rotate(4deg) rotateX(360deg);
+  }
+  37% {
+    transform: translateY(0) rotate(0deg) rotateX(360deg);
+  }
+  45%,
+  61%,
+  77% {
+    transform: translateY(-3px) rotate(-4deg) rotateX(360deg);
+  }
+  53%,
+  69% {
+    transform: translateY(0) rotate(1deg) rotateX(360deg);
+  }
+  86%,
+  100% {
+    transform: translateY(0) rotate(0deg) rotateX(360deg);
+  }
+}
+@keyframes narwhal-wake {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-7px) rotate(-9deg);
+  }
+  60% {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+@keyframes narwhal-dizzy {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  45% {
+    transform: rotate(-720deg) scale(0.78);
+  }
+  60% {
+    transform: rotate(-735deg) scale(0.9);
+  }
+  75% {
+    transform: rotate(-708deg) scale(1);
+  }
+  88%,
+  100% {
+    transform: rotate(-720deg) scale(1);
+  }
+}
+@keyframes narwhal-twirl {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes narwhal-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), -30px) scale(1.15);
+  }
+}
+@keyframes narwhal-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.15) rotate(30deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(80deg);
+  }
+}
+@keyframes narwhal-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(9px, -20px) scale(1.1);
   }
 }
 

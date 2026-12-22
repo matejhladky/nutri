@@ -12,6 +12,7 @@ import { NEWS, newsContext, pendingNews, startedAt } from "@/lib/news";
 import { dayKey } from "@/engine/time";
 import { plural } from "@/lib/format";
 import { pickQuote } from "@/lib/quotes";
+import { narwhalMood } from "@/lib/narwhal";
 import { Narwhal } from "./Narwhal";
 
 const noSubscribe = () => () => {};
@@ -64,6 +65,10 @@ export function TodayView() {
   const finalDays = plan.daysLeft !== null && plan.daysLeft <= REVIEW_DAYS;
   const sweepOnly = finalDays || plan.remainingNew === 0;
   const examDay = plan.daysLeft !== null && plan.daysLeft <= 0;
+  const narwhal = useMemo(
+    () => narwhalMood({ now, todayCards, answersByDay, goalReached: plan.goalReached, examDay }),
+    [now, todayCards, answersByDay, plan.goalReached, examDay],
+  );
   const minutes = Math.max(5, plan.estimatedMinutes);
 
   // The card speaks in time and questions — what they experience — not in the planner's terms.
@@ -111,7 +116,7 @@ export function TodayView() {
         className="mt-6 flex flex-col gap-[18px] rounded-[18px] bg-sage-700 p-[22px] text-cream lg:mt-7 lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:grid-rows-[1fr_auto] lg:items-end lg:gap-x-10 lg:gap-y-4 lg:rounded-[20px] lg:px-9 lg:py-8"
       >
         {/* The card is the narwhal's sea: a strip at its top on a phone, the space above the button on a wide screen. */}
-        <Narwhal className="h-14 lg:col-start-2 lg:row-start-1 lg:h-auto lg:min-h-[72px] lg:self-stretch" />
+        <Narwhal mood={narwhal} className="h-14 lg:col-start-2 lg:row-start-1 lg:h-auto lg:min-h-[72px] lg:self-stretch" />
         <div className="flex flex-col gap-[18px] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-[22px]">
           <div className="flex flex-col gap-2 lg:gap-2.5">
             <span id="plan" className="text-[13.5px] font-semibold text-sage-200">

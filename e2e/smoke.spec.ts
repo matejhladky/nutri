@@ -411,10 +411,41 @@ test("today's answer count comes from the server, so another device sees it", as
   await expect(other.getByText(new RegExp(`Probráno`))).toBeVisible();
   expect(await count(other)).toBe(before + answered);
   if (before + answered > 0) await expect(other.getByText(/^Máš za sebou \d+ otáz/)).toBeVisible();
+  // The narwhal follows her day: once she has answered today, it no longer waits for her.
+  if (before + answered > 0) await expect(other.locator("[data-mood]")).not.toHaveAttribute("data-mood", "waiting");
   // The plan card speaks in time, not in planner terms.
   await expect(other.getByRole("heading", { level: 2, name: /^(Asi \d+ minut|Ještě asi \d+ minut|Pro dnešek hotovo|Zatím hotovo)$/ })).toBeVisible();
   await expect(other.getByText(/nevejde/)).toHaveCount(0);
   await other.close();
+});
+
+test("the narwhal on Dnes plays along: tapped, it does a trick; five quick taps make it dizzy", async ({ page }) => {
+  await login(page);
+  await expect(page.locator("[data-mood]")).toHaveAttribute("data-mood", /^(waiting|busy|happy|sleepy)$/);
+  const narwhal = page.locator("[data-narwhal]");
+  // It swims all the time, so the click doesn't wait for it to hold still.
+  await narwhal.click({ force: true });
+  await expect(narwhal).toHaveAttribute("data-trick", /./);
+  // Mid-trick it can be edge-on to the screen, so the next quick taps go to it directly.
+  for (let i = 0; i < 4; i++) await narwhal.dispatchEvent("pointerdown", { button: 0 });
+  await expect(narwhal).toHaveAttribute("data-trick", "dizzy");
+  await expect(narwhal).not.toHaveAttribute("data-trick", "dizzy", { timeout: 5000 });
+});
+
+test("now and then the narwhal greets her playing dead, and a tap gets it back up", async ({ page }) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0.01;
+  });
+  // As learner 2, whose plan the suite never finishes (with it done, the narwhal celebrates instead).
+  await login(page, PASS_2);
+  const mood = await page.locator("[data-mood]").getAttribute("data-mood");
+  // Asleep at night it doesn't, nor when it celebrates the finished plan.
+  test.skip(mood === "sleepy" || mood === "happy", `the narwhal is ${mood}`);
+  const narwhal = page.locator("[data-narwhal]");
+  await expect(narwhal).toHaveAttribute("data-trick", "playDead");
+  await narwhal.click({ force: true });
+  await expect(narwhal).toHaveAttribute("data-trick", "getUp");
+  await expect(narwhal).not.toHaveAttribute("data-trick", { timeout: 5000 });
 });
 
 test("explain self-check: key points one at a time, then what was missed and the model answer", async ({ page }) => {

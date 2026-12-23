@@ -33,10 +33,11 @@ export async function conversationContext(owner: TutorOwner, id: string, db?: Db
   return parsed.success ? parsed.data : null;
 }
 
-export async function addQuestion(owner: TutorOwner, conversationId: string, text: string, db?: Db): Promise<number> {
+/** Her message (`auto`: sent for her by the app, the correction after an answer). */
+export async function addQuestion(owner: TutorOwner, conversationId: string, text: string, db?: Db, auto = false): Promise<number> {
   const rows = await (await db_(db)).query<{ id: number }>(
-    `INSERT INTO tutor_messages (conversation_id, learner_id, role, text) VALUES ($1, $2, 'user', $3) RETURNING id`,
-    [conversationId, owner, text],
+    `INSERT INTO tutor_messages (conversation_id, learner_id, role, text, auto) VALUES ($1, $2, 'user', $3, $4) RETURNING id`,
+    [conversationId, owner, text, auto],
   );
   return Number(rows[0].id);
 }
@@ -75,10 +76,14 @@ export async function history(owner: TutorOwner, conversationId: string, db?: Db
   ]);
 }
 
-/** Her messages since a moment (all conversations), and in one conversation. */
-export async function countQuestions(owner: TutorOwner, opts: { since?: Date; conversationId?: string }, db?: Db): Promise<number> {
+/**
+ * Her messages since a moment (all conversations), and in one conversation. `auto`: only the ones the app sent for
+ * her (true) or only hers (false); both when left out.
+ */
+export async function countQuestions(owner: TutorOwner, opts: { since?: Date; conversationId?: string; auto?: boolean }, db?: Db): Promise<number> {
   const where = [`learner_id = $1`, `role = 'user'`];
   const params: unknown[] = [owner];
+  if (opts.auto !== undefined) where.push(`auto = $${params.push(opts.auto)}`);
   if (opts.since) where.push(`created_at > $${params.push(opts.since.toISOString())}`);
   if (opts.conversationId) where.push(`conversation_id = $${params.push(opts.conversationId)}`);
   const rows = await (await db_(db)).query<{ n: number }>(`SELECT count(*)::int AS n FROM tutor_messages WHERE ${where.join(" AND ")}`, params);
@@ -99,6 +104,8 @@ export type TutorMessageRow = {
   id: number;
   role: "user" | "assistant";
   text: string;
+  /** Sent for her by the app (the correction after an answer). */
+  auto: boolean;
   stopReason: string | null;
   createdAt: string;
   flaggedAt: string | null;
@@ -117,8 +124,8 @@ export async function listConversations(owner: TutorOwner, limit: number, db: Db
     [owner, limit],
   );
   if (!convs.length) return [];
-  const msgs = await db.query<{ id: number; conversation_id: string; role: string; text: string; stop_reason: string | null; created_at: unknown; flagged_at: unknown }>(
-    `SELECT id, conversation_id, role, text, stop_reason, created_at, flagged_at FROM tutor_messages
+  const msgs = await db.query<{ id: number; conversation_id: string; role: string; text: string; auto: boolean | null; stop_reason: string | null; created_at: unknown; flagged_at: unknown }>(
+    `SELECT id, conversation_id, role, text, auto, stop_reason, created_at, flagged_at FROM tutor_messages
       WHERE learner_id = $1 AND conversation_id = ANY($2::text[]) ORDER BY id`,
     [owner, convs.map((c) => c.id)],
   );
@@ -136,6 +143,7 @@ export async function listConversations(owner: TutorOwner, limit: number, db: Db
           id: Number(m.id),
           role: m.role === "assistant" ? "assistant" : "user",
           text: m.text,
+          auto: !!m.auto,
           stopReason: m.stop_reason,
           createdAt: iso(m.created_at),
           flaggedAt: m.flagged_at ? iso(m.flagged_at) : null,

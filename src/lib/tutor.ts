@@ -1,19 +1,31 @@
 /**
- * The tutor chat ("Zeptat se"): what the client sends and what the server streams back. Shared by the API routes,
- * the prompt builder and the chat sheet. The course material itself stays the checked YAML; the tutor only explains
- * around it (docs/architecture.md, 2026-12-18).
+ * The tutor ("Zeptat se", and the correction under an answer): what the client sends and what the server streams
+ * back. Shared by the API routes, the prompt builder, the chat sheet and the cards. The course material itself stays
+ * the checked YAML; the tutor only explains around it (docs/architecture.md, 2026-12-18).
  */
 import { z } from "zod";
-import type { Response as StudyResponse } from "@/engine/types";
+import type { Outcome, Response as StudyResponse } from "@/engine/types";
 
-/** Her longest message, her messages per conversation, and per learner in any 24 hours. */
-export const TUTOR_LIMITS = { message: 1000, perConversation: 20, perDay: 40 } as const;
+/**
+ * Her longest message, her messages per conversation, her messages per learner in any 24 hours, and the corrections
+ * the app asks for her in any 24 hours (counted apart: they come with her answers, not from her).
+ */
+export const TUTOR_LIMITS = { message: 1000, perConversation: 20, perDay: 40, correctionsPerDay: 60 } as const;
+
+/** The message the app sends for her right after she answers: the tutor corrects her answer (prompt.ts). */
+export const CORRECTION_REQUEST = "Oprav mi odpověď.";
 
 /** How she answered the exercise she asks about (same shapes as the study events; no hints, seeds or cases). */
 export const TutorAnswer = z.union([
   z.object({ type: z.literal("dontKnow") }),
-  z.object({ type: z.literal("reveal"), selfGrade: z.enum(["again", "hard", "good"]) }),
-  z.object({ type: z.literal("choice"), selected: z.array(z.number().int().min(0).max(20)).max(20), guessed: z.boolean() }),
+  /** No `selfGrade` yet: the answer is shown and she hasn't rated herself (the correction comes before that). */
+  z.object({ type: z.literal("reveal"), selfGrade: z.enum(["again", "hard", "good"]).optional(), text: z.string().max(3000).optional() }),
+  z.object({
+    type: z.literal("choice"),
+    selected: z.array(z.number().int().min(0).max(20)).max(20),
+    guessed: z.boolean(),
+    recall: z.string().max(1000).optional(),
+  }),
   z.object({
     type: z.literal("explain"),
     covered: z.array(z.number().int().min(0).max(20)).max(20),
@@ -31,8 +43,13 @@ export const TutorContext = z.object({
 });
 export type TutorContext = z.infer<typeof TutorContext>;
 
-/** A new conversation carries its context; a later message names the conversation. */
+/**
+ * A new conversation carries its context; a later message names the conversation. `correction`: the app asks for her,
+ * right after she answered (the message is CORRECTION_REQUEST).
+ */
 export const TutorPost = z.union([
+  z.object({ context: TutorContext, correction: z.literal(true) }),
+  z.object({ conversationId: z.uuid(), correction: z.literal(true) }),
   z.object({ context: TutorContext, message: z.string().trim().min(1).max(TUTOR_LIMITS.message) }),
   z.object({ conversationId: z.uuid(), message: z.string().trim().min(1).max(TUTOR_LIMITS.message) }),
 ]);
@@ -66,12 +83,37 @@ export function tutorAnswer(r: StudyResponse | null | undefined): TutorAnswer | 
     case "dontKnow":
       return { type: "dontKnow" };
     case "reveal":
-      return { type: "reveal", selfGrade: r.selfGrade };
+      return { type: "reveal", selfGrade: r.selfGrade, ...own("text", r.text, 3000) };
     case "choice":
-      return { type: "choice", selected: r.selected, guessed: r.guessed };
+      return { type: "choice", selected: r.selected, guessed: r.guessed, ...own("recall", r.recall, 1000) };
     case "explain":
-      return { type: "explain", covered: r.covered, ...(r.text?.trim() ? { text: r.text.trim().slice(0, 3000) } : {}) };
+      return { type: "explain", covered: r.covered, ...own("text", r.text, 3000) };
     default:
       return undefined;
+  }
+}
+
+/** What she wrote in her own words, if anything, under `key`. */
+function own<K extends string>(key: K, text: string | undefined, max: number): Partial<Record<K, string>> {
+  const t = text?.trim();
+  return (t ? { [key]: t.slice(0, max) } : {}) as Partial<Record<K, string>>;
+}
+
+/**
+ * Whether the tutor corrects her answer on its own, right after it: when she didn't know, didn't get it (fully)
+ * right, only guessed, or wrote something in her own words to be read. A right pick with nothing written needs none.
+ */
+export function wantsCorrection(a: TutorAnswer | undefined, outcome?: Outcome): boolean {
+  switch (a?.type) {
+    case "dontKnow":
+      return true;
+    case "choice":
+      return !!a.recall || a.guessed || (outcome !== undefined && outcome !== "correct");
+    case "reveal":
+      return !!a.text;
+    case "explain":
+      return !!a.text || (outcome !== undefined && outcome !== "correct");
+    default:
+      return false;
   }
 }

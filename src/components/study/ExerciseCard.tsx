@@ -6,10 +6,11 @@ import { evaluate } from "@/engine/evaluate";
 import type { Evaluation } from "@/engine/types";
 import { topicsById } from "@/lib/content";
 import { plural } from "@/lib/format";
-import { tutorAnswer } from "@/lib/tutor";
+import { recallFirst } from "@/lib/recall";
+import { tutorAnswer, wantsCorrection, type TutorAnswer } from "@/lib/tutor";
 import { ActionBar, Button, CardMeta } from "../ui";
 import { FeedbackFooter, MetaLine, Reading, useKeys, VerdictBadge } from "./shared";
-import { AskButton } from "./Tutor";
+import { AskButton, Correction, useTutorChat } from "./Tutor";
 import { FormulaNote, GuessToggle, HintButton, KeyPointResult, KeyPointReview, NumberInput, OptionList, Prompt, useRecorder, useShuffled, Worked, type ExerciseProps as Props } from "./parts";
 import { CaseView } from "./CaseView";
 
@@ -35,20 +36,21 @@ export function ExerciseCard(props: Props) {
 
 function RevealView(props: Props & { exercise: RevealExercise }) {
   const { exercise, point, onNext } = props;
-  const { record, hintUsed, setHintUsed, response } = useRecorder(props);
+  const { record, hintUsed, setHintUsed, response, live } = useRecorder(props);
   const [phase, setPhase] = useState<"think" | "revealed" | "dontKnow" | "done">(() =>
     !props.restored ? "think" : props.restored.response.type === "dontKnow" ? "dontKnow" : "done",
   );
+  const [text, setText] = useState("");
 
   const grade = (selfGrade: "again" | "hard" | "good") => {
-    record({ type: "reveal", selfGrade });
+    record({ type: "reveal", selfGrade, text: text.trim() || undefined });
     onNext();
   };
   const dontKnow = () => {
     record({ type: "dontKnow" });
     setPhase("dontKnow");
   };
-  useKeys({ Space: () => setPhase("revealed"), Enter: () => setPhase("revealed") }, phase === "think");
+  useKeys({ Space: () => setPhase("revealed"), Enter: () => setPhase("revealed") }, phase === "think", ENTER);
   useKeys({ "1": () => grade("again"), "2": () => grade("hard"), "3": () => grade("good") }, phase === "revealed");
 
   return (
@@ -56,6 +58,7 @@ function RevealView(props: Props & { exercise: RevealExercise }) {
       <Prompt>{exercise.prompt}</Prompt>
       {phase === "think" && (
         <>
+          <OwnWords value={text} onChange={setText} />
           <HintButton hint={exercise.hint} shown={hintUsed} onShow={() => setHintUsed(true)} />
           <ActionBar>
             <Button variant="ghost" size="lg" onClick={dontKnow}>
@@ -67,11 +70,15 @@ function RevealView(props: Props & { exercise: RevealExercise }) {
           </ActionBar>
         </>
       )}
+      {phase === "revealed" && text.trim() && <Mine text={text} />}
       {phase !== "think" && <Reading className="rounded-2xl bg-sage-50 px-5 py-4 text-ink animate-rise">{exercise.answer}</Reading>}
-      {phase === "revealed" && props.reason === "new" && <Reading>{point.explanation}</Reading>}
+      {phase === "revealed" && (
+        <Revealed props={props} live={live} answer={{ type: "reveal", ...(text.trim() ? { text: text.trim() } : {}) }}>
+          {props.reason === "new" && <Reading>{point.explanation}</Reading>}
+        </Revealed>
+      )}
       {phase === "revealed" && (
         <>
-          <AskButton context={{ pointId: point.id, place: "exercise", exerciseId: exercise.id }} title={point.title} />
           <MetaLine point={point} exerciseId={exercise.id} />
           <p className="-mb-3 font-medium text-muted md:mb-0 md:text-right">Jak to šlo?</p>
           <ActionBar className="md:!mt-0">
@@ -87,21 +94,67 @@ function RevealView(props: Props & { exercise: RevealExercise }) {
           </ActionBar>
         </>
       )}
-      {(phase === "dontKnow" || phase === "done") && <FeedbackFooter point={point} exerciseId={exercise.id} answer={tutorAnswer(response)} onNext={onNext} />}
+      {(phase === "dontKnow" || phase === "done") && (
+        <FeedbackFooter point={point} exerciseId={exercise.id} answer={tutorAnswer(response)} correct={live && phase === "dontKnow"} onNext={onNext} />
+      )}
     </>
   );
+}
+
+/** A revealed answer, before she rates herself: the correction of what she wrote, the explanation, the tutor. */
+function Revealed({ props, live, answer, children }: { props: Props & { exercise: RevealExercise }; live: boolean; answer: TutorAnswer; children: React.ReactNode }) {
+  const { point, exercise } = props;
+  const context = { pointId: point.id, place: "exercise" as const, exerciseId: exercise.id, answer };
+  const chat = useTutorChat(context, live && wantsCorrection(answer));
+  const ask = <AskButton context={context} title={point.title} chat={chat} />;
+  return (
+    <>
+      {chat.correcting && <Correction chat={chat} ask={ask} />}
+      {children}
+      {!chat.correcting && ask}
+    </>
+  );
+}
+
+/** Keys that work while she types her own words: Enter shows the answer or the options (Shift+Enter: a new line). */
+const ENTER = ["Enter"];
+
+/** Her answer from memory, in her own words (optional: she may only think it). */
+function OwnWords({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <textarea
+      rows={2}
+      value={value}
+      maxLength={1000}
+      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && e.shiftKey) e.stopPropagation();
+      }}
+      aria-label="Tvoje odpověď"
+      placeholder="Tvoje odpověď…"
+      className="rounded-2xl border border-line-strong bg-card px-4 py-3 text-[16px] leading-relaxed outline-none focus:border-sage-600"
+    />
+  );
+}
+
+/** What she wrote from memory, kept in sight once the answer or the options show. */
+function Mine({ text }: { text: string }) {
+  return <p className="rounded-2xl bg-card px-4 py-3 text-[15px] whitespace-pre-line text-muted ring-1 ring-line animate-rise">{text.trim()}</p>;
 }
 
 // ---------- choice ----------
 
 function ChoiceView(props: Props & { exercise: ChoiceExercise }) {
   const { exercise, point, seed, onNext } = props;
-  const { record, hintUsed, setHintUsed, response } = useRecorder(props);
+  const { record, hintUsed, setHintUsed, response, live } = useRecorder(props);
   const order = useShuffled(exercise.options.length, seed);
   const prev = props.restored?.response.type === "choice" ? props.restored.response : null;
   const [selected, setSelected] = useState<number[]>(prev?.selected ?? []);
   const [guessed, setGuessed] = useState(prev?.guessed ?? false);
   const [result, setResult] = useState<Evaluation | null>(props.restored?.evaluation ?? null);
+  /** Recall first (lib/recall.ts): the question alone, her answer from memory, then the options. */
+  const [recalling, setRecalling] = useState(() => !props.restored && !props.review && recallFirst(exercise));
+  const [recall, setRecall] = useState(prev?.recall ?? "");
 
   const toggle = (orig: number) => {
     if (result) return;
@@ -109,15 +162,33 @@ function ChoiceView(props: Props & { exercise: ChoiceExercise }) {
   };
   const submit = () => {
     if (result || !selected.length) return;
-    setResult(record({ type: "choice", selected, guessed }));
+    setResult(record({ type: "choice", selected, guessed, recall: recall.trim() || undefined }));
   };
   const dontKnow = () => {
     if (result) return;
+    setRecalling(false);
     setResult(record({ type: "dontKnow" }));
   };
   const keys: Record<string, () => void> = { Enter: submit };
   order.forEach((orig, i) => (keys[String(i + 1)] = () => toggle(orig)));
-  useKeys(keys, !result);
+  useKeys(keys, !result && !recalling);
+  useKeys({ Space: () => setRecalling(false), Enter: () => setRecalling(false) }, recalling, ENTER);
+
+  if (recalling)
+    return (
+      <>
+        <Prompt>{exercise.prompt}</Prompt>
+        <OwnWords value={recall} onChange={setRecall} />
+        <ActionBar>
+          <Button variant="ghost" size="lg" onClick={dontKnow}>
+            Nevím
+          </Button>
+          <Button size="lg" className="flex-1 md:flex-none md:min-w-48" onClick={() => setRecalling(false)} kbd="↵">
+            Ukázat možnosti
+          </Button>
+        </ActionBar>
+      </>
+    );
 
   return (
     <>
@@ -125,6 +196,7 @@ function ChoiceView(props: Props & { exercise: ChoiceExercise }) {
         <Prompt>{exercise.prompt}</Prompt>
         {exercise.multiple && !result && <p className="text-[15px] text-muted">Vyber všechny správné.</p>}
       </div>
+      {recall.trim() && <Mine text={recall} />}
       <OptionList options={exercise.options} order={order} selected={selected} multiple={exercise.multiple} revealed={!!result} onToggle={toggle} />
       {!result && (
         <>
@@ -147,6 +219,7 @@ function ChoiceView(props: Props & { exercise: ChoiceExercise }) {
           point={point}
           exerciseId={exercise.id}
           answer={tutorAnswer(response)}
+          correct={live && wantsCorrection(tutorAnswer(response), result.outcome)}
           onNext={onNext}
           showExplanation={props.reason === "new" || result.outcome !== "correct" || guessed}
         >
@@ -227,7 +300,7 @@ function NumericView(props: Props & { exercise: NumericExercise }) {
 
 function ExplainView(props: Props & { exercise: ExplainExercise }) {
   const { exercise, point, onNext } = props;
-  const { record, response } = useRecorder(props);
+  const { record, response, live } = useRecorder(props);
   const prev = props.restored?.response.type === "explain" ? props.restored.response : null;
   const [phase, setPhase] = useState<"answer" | "check" | "dontKnow" | "done">(() =>
     !props.restored ? "answer" : props.restored.response.type === "dontKnow" ? "dontKnow" : "done",
@@ -294,7 +367,14 @@ function ExplainView(props: Props & { exercise: ExplainExercise }) {
         </div>
       )}
       {phase === "done" && result && (
-        <FeedbackFooter point={point} exerciseId={exercise.id} answer={tutorAnswer(response)} onNext={onNext} showExplanation={result.outcome !== "correct"}>
+        <FeedbackFooter
+          point={point}
+          exerciseId={exercise.id}
+          answer={tutorAnswer(response)}
+          correct={live && wantsCorrection(tutorAnswer(response), result.outcome)}
+          onNext={onNext}
+          showExplanation={result.outcome !== "correct"}
+        >
           <VerdictBadge verdict={result.outcome}>
             {covered.length} z {n} bodů
           </VerdictBadge>
@@ -302,7 +382,7 @@ function ExplainView(props: Props & { exercise: ExplainExercise }) {
         </FeedbackFooter>
       )}
       {phase === "dontKnow" && (
-        <FeedbackFooter point={point} exerciseId={exercise.id} answer={tutorAnswer(response)} onNext={onNext} showExplanation={false}>
+        <FeedbackFooter point={point} exerciseId={exercise.id} answer={tutorAnswer(response)} correct={live} onNext={onNext} showExplanation={false}>
           <VerdictBadge verdict="unknown" />
           <Reading>{exercise.modelAnswer}</Reading>
           <ul className="flex list-disc flex-col gap-1 pl-5 text-[15.5px] text-muted">

@@ -12,7 +12,7 @@ import { EXAM_DATE } from "@/lib/exam";
 import { NOTE_TAGS, seedFor } from "@/lib/review";
 import { ExerciseCard } from "@/components/study/ExerciseCard";
 import { IntroCard } from "@/components/study/IntroCard";
-import { useKeys } from "@/components/study/shared";
+import { NotesOpen, useKeys } from "@/components/study/shared";
 import { Button, Icon } from "@/components/ui";
 
 export type EntryNote = { id: number; note: string; tags: string[] };
@@ -160,12 +160,14 @@ export function ReviewScreen({ scope, scopes, entries, startKey }: { scope: stri
             className="touch-pan-y [&_[data-action-bar]]:static [&_[data-action-bar]]:mt-2 [&_[data-action-bar]]:border-0 [&_[data-action-bar]]:bg-transparent [&_[data-action-bar]]:p-0 [&_[data-action-bar]]:backdrop-blur-none"
           >
             <PreviewProvider examDate={EXAM_DATE}>
-              {exercise ? (
-                // The option order comes from the item, so the server and the browser show the same one.
-                <ExerciseCard key={entry.key} point={point} exercise={exercise} seed={seedFor(entry.key)} reason="review" onRecord={() => {}} onNext={() => go(i + 1)} />
-              ) : (
-                <IntroCard key={entry.key} point={point} onDone={() => go(i + 1)} />
-              )}
+              <NotesOpen value>
+                {exercise ? (
+                  // The option order comes from the item, so the server and the browser show the same one.
+                  <ExerciseCard key={entry.key} point={point} exercise={exercise} seed={seedFor(entry.key)} reason="review" review onRecord={() => {}} onNext={() => go(i + 1)} />
+                ) : (
+                  <IntroCard key={entry.key} point={point} onDone={() => go(i + 1)} />
+                )}
+              </NotesOpen>
             </PreviewProvider>
           </div>
 

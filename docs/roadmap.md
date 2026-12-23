@@ -548,6 +548,25 @@ Stopped, it settles and swims on from where it is; at the song's end it bows and
 motion. Tests: dance (the layout, no jump between frames across the whole song, styles, the flop, turns, notes), proxy
 (the file isn't public), e2e (plays, dances, pauses; none for Danča).
 
+## R29 — Recall first, and the tutor corrects her answer 🚧 (code 2026-12-23; behind `TUTOR`)
+
+From how Lucka studied with Claude while the app was closed (a short card, answer from memory, correction, teach it
+back). **Recall first** (no AI): a single-answer question whose wording stands without its options (`src/lib/recall.ts`:
+not "který výrok", not a negative, not "z uvedených"; about 4 in 5) shows the question alone. She answers from memory,
+typing a few words if she likes, then "Ukázat možnosti"; her words stay above the options. A recall card ("Ukázat
+odpověď") takes her words too. Her words are recorded with the answer (`recall`, `text`). The admin's Revize shows the
+options at once. **The correction** (AI): after a wrong answer, a guess, "Nevím" or anything she wrote, the tutor's
+reply appears under the answer on its own: what's right first, at most three fixes each with a memory aid, the words
+she might confuse; after "Nevím", step by step. On a recall card it comes before she rates herself. It is the start of
+the card's conversation ("Zeptat se" goes on from it; the request the app sent is stored as `auto` and not shown). Not
+for a right pick with nothing written, a card restored after a reload, or Revize. Its own limit: 60 a learner a day,
+apart from her 40 messages. Scheduling is unchanged. Claude's mark (Simple Icons, in Claude's colour) is on every
+"Zeptat se", the correction and the chat; with a correction, "Zeptat se" sits in its box. The yellow notes ("Skripta se
+tu liší", "Nad rámec skript") start closed, below "Zeptat se" (open in Revize and Obsah, where they are reviewed). Tests: unit (which questions go blind, when a correction comes,
+the prompt, the API and its limits), e2e (recall first, the correction on a choice and on a recall card, none for a
+right pick, the admin try-out). Before Lucka gets it: the owner tries it in the preview (`TUTOR=admin`), then
+`pnpm tutor:eval --yes` on the real model. Later, maybe: teach-back after a few new topics.
+
 ## Status
 
 The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam on Sat 16 Jan 2027; Danča uses the

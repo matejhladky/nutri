@@ -123,6 +123,8 @@ const SCHEMA = [
    )`,
   `CREATE INDEX IF NOT EXISTS tutor_messages_conversation_idx ON tutor_messages (conversation_id, id)`,
   `CREATE INDEX IF NOT EXISTS tutor_messages_learner_idx ON tutor_messages (learner_id, created_at)`,
+  // A message the app sent for her (the correction right after an answer), not one she typed.
+  `ALTER TABLE tutor_messages ADD COLUMN IF NOT EXISTS auto BOOLEAN NOT NULL DEFAULT false`,
 ];
 
 /** Create the schema and migrate an older one (idempotent). */

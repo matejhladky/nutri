@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pointsById, topicsById } from "@/lib/content";
-import { tutorAnswer, type TutorContext } from "@/lib/tutor";
+import { CORRECTION_REQUEST, tutorAnswer, wantsCorrection, type TutorContext } from "@/lib/tutor";
 import { checkContext, situation, STATIC_BLOCK, systemPrompt } from "./prompt";
 
 const P = "pot.alergeny"; // disputed point: choice "jak", reveal "stopy", explain "vyklad"
@@ -63,6 +63,15 @@ describe("tutor prompt", () => {
     expect(situation(pointsById.get("sach.gn")!, { pointId: "sach.gn", place: "exercise", exerciseId: "vypocet" })).toBe("She has just practised this point.");
   });
 
+  it("passes on what she wrote from memory, and how to correct her answer", () => {
+    const recalled = situation(point, { pointId: P, place: "exercise", exerciseId: "jak", answer: { type: "choice", selected: [wrong], guessed: false, recall: "jen lepek" } });
+    expect(recalled).toContain("Before the options appeared, she answered from memory in her own words: „jen lepek“. She chose");
+    const wrote = situation(point, { pointId: P, place: "exercise", exerciseId: "stopy", answer: { type: "reveal", text: "nevím přesně" } });
+    expect(wrote).toContain("in her own words: „nevím přesně“. Then she revealed the answer; she hasn't rated herself yet.");
+    expect(situation(point, { pointId: P, place: "exercise", exerciseId: "stopy", answer: { type: "reveal", text: "x", selfGrade: "good" } })).toMatch(/rated herself: she knew it\.$/);
+    expect(STATIC_BLOCK).toContain(`When her message is exactly "${CORRECTION_REQUEST}"`);
+  });
+
   it("marks the question she has just answered, and only that one", () => {
     const t = text({ pointId: P, place: "exercise", exerciseId: "stopy", answer: { type: "reveal", selfGrade: "good" } });
     expect(t.match(/current="/g)).toHaveLength(1);
@@ -88,8 +97,29 @@ describe("tutor context check", () => {
 
   it("takes her recorded answer as the study event has it", () => {
     expect(tutorAnswer({ type: "choice", selected: [1], guessed: false })).toEqual({ type: "choice", selected: [1], guessed: false });
+    expect(tutorAnswer({ type: "choice", selected: [1], guessed: false, recall: " v žaludku " })).toEqual({ type: "choice", selected: [1], guessed: false, recall: "v žaludku" });
+    expect(tutorAnswer({ type: "reveal", selfGrade: "hard", text: "slinivka" })).toEqual({ type: "reveal", selfGrade: "hard", text: "slinivka" });
     expect(tutorAnswer({ type: "explain", covered: [0, 2], text: "  " })).toEqual({ type: "explain", covered: [0, 2] });
     expect(tutorAnswer({ type: "numeric", value: "12", seed: 1 })).toBeUndefined();
     expect(tutorAnswer(null)).toBeUndefined();
+  });
+});
+
+describe("the correction after an answer", () => {
+  it("comes when she didn't know, didn't get it right, guessed, or wrote her own words", () => {
+    expect(wantsCorrection({ type: "dontKnow" })).toBe(true);
+    expect(wantsCorrection({ type: "choice", selected: [0], guessed: false }, "wrong")).toBe(true);
+    expect(wantsCorrection({ type: "choice", selected: [0], guessed: true }, "correct")).toBe(true);
+    expect(wantsCorrection({ type: "choice", selected: [0], guessed: false, recall: "pepsin" }, "correct")).toBe(true);
+    expect(wantsCorrection({ type: "reveal", text: "pepsin" })).toBe(true);
+    expect(wantsCorrection({ type: "explain", covered: [0] }, "partial")).toBe(true);
+    expect(wantsCorrection({ type: "explain", covered: [0, 1], text: "takhle" }, "correct")).toBe(true);
+  });
+
+  it("doesn't come for a right answer with nothing written", () => {
+    expect(wantsCorrection({ type: "choice", selected: [0], guessed: false }, "correct")).toBe(false);
+    expect(wantsCorrection({ type: "reveal" })).toBe(false);
+    expect(wantsCorrection({ type: "explain", covered: [0, 1] }, "correct")).toBe(false);
+    expect(wantsCorrection(undefined)).toBe(false);
   });
 });

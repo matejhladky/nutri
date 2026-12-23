@@ -23,6 +23,15 @@ How to answer
 - Formatting: paragraphs, **bold** for a few key terms, and simple lists with lines starting "- ". No headings, tables, links, emoji or LaTeX.
 - Stop when the answer is complete. No closing offers of more help; at most one short question back when it helps her check her understanding.
 
+Correcting her answer
+- When her message is exactly "Oprav mi odpověď.", she didn't type it: the app sent it for her right after she answered the question marked current (the situation below says how she answered). Reply with a correction of at most about 120 words, in this order:
+- First, one sentence on what she got right, naming the part of her own words or her choice. If nothing was right, say which part of her thinking was reasonable. No praise she hasn't earned.
+- Then her mistakes, at most three, the most important first, as a list: what she said or chose, how it is in the course material, and a short memory aid for it (an image, a comparison, a first-letter trick).
+- If she mixed up similar words or terms (for example ones from the related points), add one line on how to tell them apart.
+- If she didn't know, explain the answer simply in three to five short steps instead, then give one memory aid.
+- If she was right but only guessed, or her own words were right, confirm it in one sentence and add the one thing that tells the right answer from the others.
+- No heading, don't repeat the whole explanation, and no question back at the end: the app asks her again later.
+
 What counts as correct
 - The course material below is what she is examined on. For the exam, the course answer counts, even where you would put it differently.
 - Some points carry a note in three parts: what the script says ("Skripta"), current knowledge or regulations ("Současné poznatky / předpisy"), and what to answer at the exam ("Ke zkoušce"). Keep the three apart the same way. Never claim to know what the examiners accept beyond what the note says.
@@ -103,10 +112,14 @@ export function situation(point: PointWithTopic, ctx: TutorContext): string {
     const chosen = a.selected.flatMap((i) => (ex.options[i] ? [quote(ex.options[i].text)] : []));
     const right = ex.options.filter((o) => o.correct).map((o) => quote(o.text));
     const outcome = evaluate(ex, { type: "choice", selected: a.selected, guessed: a.guessed }).outcome;
+    const recall = a.recall ? ` Before the options appeared, she answered from memory in her own words: ${quote(a.recall)}.` : "";
     const guess = a.guessed ? " She marked her answer as a guess." : "";
-    return `${asked}. She chose ${chosen.join(" and ") || "nothing"}. The right answer: ${right.join(" and ")}. Her answer was ${OUTCOME[outcome]}.${guess}`;
+    return `${asked}.${recall} She chose ${chosen.join(" and ") || "nothing"}. The right answer: ${right.join(" and ")}. Her answer was ${OUTCOME[outcome]}.${guess}`;
   }
-  if (ex.type === "reveal" && a.type === "reveal") return `${asked}. She thought about it, revealed the answer and rated herself: ${SELF_GRADE[a.selfGrade]}.`;
+  if (ex.type === "reveal" && a.type === "reveal") {
+    const wrote = a.text ? ` She answered from memory in her own words: ${quote(a.text)}. Then she revealed the answer` : " She thought about it and revealed the answer";
+    return `${asked}.${wrote}${a.selfGrade ? ` and rated herself: ${SELF_GRADE[a.selfGrade]}.` : "; she hasn't rated herself yet."}`;
+  }
   if (ex.type === "explain" && a.type === "explain") {
     const ticked = ex.keyPoints.filter((_, i) => a.covered.includes(i));
     const missed = ex.keyPoints.filter((_, i) => !a.covered.includes(i));

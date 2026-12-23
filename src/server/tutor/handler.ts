@@ -4,7 +4,7 @@ import "server-only";
  * request and the limits, store her message, stream the reply as NDJSON (src/lib/tutor.ts, TutorEvent) and store it.
  */
 import { NextResponse } from "next/server";
-import { TUTOR_LIMITS, TUTOR_TEXT, TutorFlag, TutorPost, type TutorContext, type TutorEvent, type TutorRefusal } from "@/lib/tutor";
+import { CORRECTION_REQUEST, TUTOR_LIMITS, TUTOR_TEXT, TutorFlag, TutorPost, type TutorContext, type TutorEvent, type TutorRefusal } from "@/lib/tutor";
 import { badRequest } from "../http";
 import { checkContext, systemPrompt } from "./prompt";
 import { describeError, tutorProvider } from "./provider";
@@ -19,6 +19,9 @@ export async function tutorPost(owner: TutorOwner, req: Request): Promise<Respon
   const parsed = TutorPost.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return badRequest(parsed.error.message);
   const body = parsed.data;
+  // The correction after an answer: asked for her by the app, counted apart from her own messages.
+  const auto = "correction" in body;
+  const message = "message" in body ? body.message : CORRECTION_REQUEST;
 
   let context: TutorContext | null;
   let conversationId: string | null = null;
@@ -35,14 +38,15 @@ export async function tutorPost(owner: TutorOwner, req: Request): Promise<Respon
     context = checkContext(body.context);
     if (!context) return refuse(404, { error: TUTOR_TEXT.gone, reason: "gone" });
   }
-  if ((await countQuestions(owner, { since: new Date(Date.now() - DAY_MS) })) >= TUTOR_LIMITS.perDay) {
+  const limit = auto ? TUTOR_LIMITS.correctionsPerDay : TUTOR_LIMITS.perDay;
+  if ((await countQuestions(owner, { since: new Date(Date.now() - DAY_MS), auto })) >= limit) {
     return refuse(429, { error: TUTOR_TEXT.dayFull, reason: "day-full" });
   }
 
   conversationId ??= await createConversation(owner, context);
   const id = conversationId;
-  const turns = [...(await history(owner, id)), { role: "user" as const, text: body.message }];
-  const questionId = await addQuestion(owner, id, body.message);
+  const turns = [...(await history(owner, id)), { role: "user" as const, text: message }];
+  const questionId = await addQuestion(owner, id, message, undefined, auto);
   const system = systemPrompt(context);
 
   const abort = new AbortController();

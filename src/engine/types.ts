@@ -7,9 +7,13 @@ export type Outcome = "correct" | "partial" | "wrong" | "unknown";
 
 export type Response =
   | { type: "dontKnow" }
-  | { type: "reveal"; selfGrade: "again" | "hard" | "good" }
-  /** `selected` are indices into the exercise's ORIGINAL option order (shuffling is a UI concern). */
-  | { type: "choice"; selected: number[]; guessed: boolean }
+  /** `text`: what she wrote from memory before revealing the answer (for the tutor; grading ignores it). */
+  | { type: "reveal"; selfGrade: "again" | "hard" | "good"; text?: string }
+  /**
+   * `selected` are indices into the exercise's ORIGINAL option order (shuffling is a UI concern). `recall`: what she
+   * wrote from memory before the options appeared (for the tutor; grading ignores it).
+   */
+  | { type: "choice"; selected: number[]; guessed: boolean; recall?: string }
   | { type: "numeric"; value: string; seed: number }
   | { type: "explain"; covered: number[]; text?: string }
   | { type: "case"; seed: number; steps: CaseStepResponse[] };

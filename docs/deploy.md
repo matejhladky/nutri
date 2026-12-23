@@ -96,20 +96,26 @@ code is gone (her rows stay in backups and in `reports`).
 3. Give her the passphrase. She starts from zero (her study data was reset on 2026-12-16): daily minutes default to 45.
    Her reports from before are still in `reports`; the open ones keep hiding those items for her until resolved.
 
-## Tutor chat (2026-12-18)
+## Tutor chat (2026-12-18; the correction after an answer since 2026-12-23)
 
-The "Zeptat se" chat runs on the owner's personal Anthropic Console account, not on the company plan Claude Code uses.
+The "Zeptat se" chat and the correction under an answer run on the owner's personal Anthropic Console account, not on
+the company plan Claude Code uses. Both are behind `TUTOR`; recall first (the question before its options) is not, it
+is always on.
 
 1. **Console** (platform.claude.com, personal account): prepaid credit and a monthly spend limit (start around $40).
    A message costs roughly 3–10 cents (the first in a conversation more: it writes the topic to the cache; the eval
-   report shows the real figures); the daily limits cap the worst case near $8 a day for both learners. At the limit
+   report shows the real figures). Each learner has 40 messages and 60 corrections a day, which caps the worst case
+   near $20 a day for both; a usual study day is far below (a correction comes only after a wrong answer, a guess,
+   "Nevím" or her own words). At the limit
    the replies fail ("Odpověď se nepodařilo načíst.") until it is raised. Two API keys: one for Vercel, one for local
    evals — each can be revoked alone.
 2. **Local key:** in `.env.local` as `ANTHROPIC_API_KEY=…` (gitignored). Never `export` it in a shell: Claude Code
    may use an exported key instead of its own login. `pnpm tutor:eval` shows the estimate; `--yes` runs it and writes
    `reports/tutor-eval.md` to read through.
 3. **Vercel → Environment Variables (Production):** `ANTHROPIC_API_KEY` (the Vercel key) and `TUTOR=admin`. Redeploy.
-   Try it in the admin (Revize or a preview: answer, then "Zeptat se"; stored as `admin`, never under a learner).
+   Try it in the admin preview (Obsah → a point → "Vyzkoušet": answer wrong, guess, type your own words or "Nevím" →
+   the correction; then "Zeptat se"). Stored as `admin`, never under a learner. Revize offers "Zeptat se" but no
+   correction (it shows the options at once).
 4. When it answers well: tell the learners the owner can read their chats (admin, under each learner), then
    `TUTOR=on` and redeploy. Off again: `TUTOR=off` (or remove the key), redeploy.
 5. Never set `TUTOR_FAKE` in Vercel (the scripted model is refused on production anyway).

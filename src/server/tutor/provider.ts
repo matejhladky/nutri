@@ -6,6 +6,7 @@ import "server-only";
  */
 import Anthropic from "@anthropic-ai/sdk";
 import type { SystemBlock } from "./prompt";
+import { CORRECTION_REQUEST } from "@/lib/tutor";
 
 export const TUTOR_MODEL = "claude-opus-5-5";
 /** Thinking counts towards it as well as the reply (about 150 words). */
@@ -119,10 +120,16 @@ const sleep = (ms: number, signal: AbortSignal) =>
  */
 const fake: TutorProvider = {
   async reply({ system, turns, signal }, onText) {
-    const title = /She is asking about the point "([^"]+)"/.exec(system.map((b) => b.text).join("\n"))?.[1] ?? "?";
+    const prompt = system.map((b) => b.text).join("\n");
+    const title = /She is asking about the point "([^"]+)"/.exec(prompt)?.[1] ?? "?";
     const asked = turns.filter((t) => t.role === "user");
     const last = asked.at(-1)?.text ?? "";
-    const text = `Zkušební odpověď ${asked.length} k poznatku „${title}“.\n\nTady je **hlavní myšlenka** ve dvou bodech:\n- první bod\n- druhý bod\n\nPtala ses: ${last}`;
+    // The correction after an answer: says so, and repeats her own words if she wrote any (so a test sees they arrived).
+    const own = /in her own words: „([^“]*)“/.exec(prompt)?.[1];
+    const text =
+      last === CORRECTION_REQUEST
+        ? `Zkušební oprava k poznatku „${title}“.${own ? ` Napsala jsi: ${own}` : ""}\n\n- **co sedí**: první bod\n- **co opravit**: druhý bod`
+        : `Zkušební odpověď ${asked.length} k poznatku „${title}“.\n\nTady je **hlavní myšlenka** ve dvou bodech:\n- první bod\n- druhý bod\n\nPtala ses: ${last}`;
     const chunks = text.match(/[\s\S]{1,12}/g) ?? [];
     let sent = "";
     for (const [i, c] of chunks.entries()) {

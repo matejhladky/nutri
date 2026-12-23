@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pointsById } from "@/lib/content";
-import type { TutorEvent } from "@/lib/tutor";
+import { CORRECTION_REQUEST, TUTOR_LIMITS, type TutorEvent } from "@/lib/tutor";
 
 // In-memory embedded Postgres and the scripted model; set before anything opens them.
 process.env.PGLITE_DIR = "memory://";
@@ -95,6 +95,38 @@ describe("tutor API (scripted model)", () => {
     const failed = await events(await post("l2", { conversationId: id, message: "[chyba]" }));
     expect(failed.at(-1)).toMatchObject({ type: "error", reason: "failed" });
     expect(await store.history("l2", id)).toEqual([]);
+  });
+
+  it("corrects her answer when the app asks for it, then goes on as a conversation", async () => {
+    const answered = { pointId: "pot.alergeny", place: "exercise", exerciseId: "jak", answer: { type: "choice", selected: [0], guessed: false, recall: "lepek a mléko" } };
+    const ev = await events(await post("l2", { context: answered, correction: true }));
+    const reply = ev.flatMap((e) => (e.type === "text" ? [e.text] : [])).join("");
+    expect(reply).toContain("Zkušební oprava k poznatku");
+    expect(reply).toContain("Napsala jsi: lepek a mléko");
+    const conversationId = (ev[0] as Extract<TutorEvent, { type: "start" }>).conversationId;
+    const more = await events(await post("l2", { conversationId, message: "A proč?" }));
+    expect(more.at(-1)?.type).toBe("done");
+    const [c] = await store.listConversations("l2", 1, readOnly(await getDb()));
+    expect(c.messages.map((m) => [m.role, m.auto])).toEqual([
+      ["user", true],
+      ["assistant", false],
+      ["user", false],
+      ["assistant", false],
+    ]);
+    expect(c.messages[0].text).toBe(CORRECTION_REQUEST);
+  });
+
+  it("counts the corrections apart from her own messages", async () => {
+    const answered = { pointId: "pot.alergeny", place: "exercise", exerciseId: "jak", answer: { type: "dontKnow" } } as const;
+    const mine = await store.createConversation("l1", ctx);
+    for (let i = 0; i < TUTOR_LIMITS.perDay; i++) await store.addQuestion("l1", mine, `q${i}`);
+    expect((await post("l1", { context: ctx, message: "ještě" })).status).toBe(429);
+    expect((await post("l1", { context: answered, correction: true })).status).toBe(200);
+    const auto = await store.createConversation("l1", answered);
+    for (let i = 0; i < TUTOR_LIMITS.correctionsPerDay; i++) await store.addQuestion("l1", auto, CORRECTION_REQUEST, undefined, true);
+    const full = await post("l1", { context: answered, correction: true });
+    expect(full.status).toBe(429);
+    expect(await full.json()).toMatchObject({ reason: "day-full" });
   });
 
   it("refuses an unknown point, a bad body, and messages over the limits", async () => {

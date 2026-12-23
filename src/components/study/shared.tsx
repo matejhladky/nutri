@@ -3,9 +3,9 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import type { PointWithTopic } from "@/content/schema";
 import { useStudy } from "@/client/store";
 import { confusablesOf, pagesLabel } from "@/lib/content";
-import { ActionBar, Button } from "../ui";
+import { ActionBar, Button, Icon } from "../ui";
 import type { TutorAnswer } from "@/lib/tutor";
-import { AskButton } from "./Tutor";
+import { AskButton, Correction, useTutorChat } from "./Tutor";
 
 /**
  * Global keyboard shortcuts, ignored while typing in a text field (except keys listed in allowInInputs) and while a
@@ -58,27 +58,41 @@ export function parseNote(note: string): { label: string; text: string }[] | nul
   }));
 }
 
-/** Note on a course-disputed / supplementary point: what the script says vs. current knowledge vs. the exam. */
-export function NoteBox({ point }: { point: PointWithTopic }) {
+/** Notes open from the start (the admin's Revize, where they are reviewed); elsewhere they wait for a tap. */
+export const NotesOpen = createContext(false);
+
+/**
+ * Note on a course-disputed / supplementary point: what the script says vs. current knowledge vs. the exam. Closed
+ * to its title until she opens it (`open`, or NotesOpen: open from the start).
+ */
+export function NoteBox({ point, open }: { point: PointWithTopic; open?: boolean }) {
+  const always = useContext(NotesOpen);
   if (!point.note) return null;
   const title = point.status === "supplementary" ? "Nad rámec skript" : point.status === "course-disputed" ? "Skripta se tu liší" : "Poznámka";
   const parts = parseNote(point.note);
   return (
-    <div className="rounded-2xl bg-amber-50 px-4 py-3.5 text-[15px] leading-relaxed text-[#3b3322] md:px-5">
-      <p className="mb-1.5 font-semibold text-amber-700">{title}</p>
-      {parts ? (
-        <dl className="flex flex-col gap-2 sm:grid sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-x-4">
-          {parts.map((p) => (
-            <div key={p.label} className="contents">
-              <dt className="text-[13.5px] font-medium text-amber-700 sm:pt-px">{p.label}</dt>
-              <dd className="-mt-1.5 sm:mt-0">{p.text}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        <p>{point.note.replace(/\*\*/g, "")}</p>
-      )}
-    </div>
+    <details open={open ?? always} className="group/note rounded-2xl bg-amber-50 text-[15px] leading-relaxed text-[#3b3322]">
+      <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 font-semibold text-amber-700 md:px-5 [&::-webkit-details-marker]:hidden">
+        <span className="flex-1">{title}</span>
+        <span className="transition-transform group-open/note:rotate-90 motion-reduce:transition-none">
+          <Icon name="chevron" size={16} />
+        </span>
+      </summary>
+      <div className="-mt-1 px-4 pb-3.5 md:px-5">
+        {parts ? (
+          <dl className="flex flex-col gap-2 sm:grid sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-x-4">
+            {parts.map((p) => (
+              <div key={p.label} className="contents">
+                <dt className="text-[13.5px] font-medium text-amber-700 sm:pt-px">{p.label}</dt>
+                <dd className="-mt-1.5 sm:mt-0">{p.text}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p>{point.note.replace(/\*\*/g, "")}</p>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -215,13 +229,14 @@ export function MetaLine({ point, exerciseId }: { point: PointWithTopic; exercis
 }
 
 /**
- * After an answer: verdict and details (children), explanation, contrast, note, the tutor, source; "Další" in the
- * action bar. `answer` is what she answered, for the tutor.
+ * After an answer: verdict and details (children), the tutor's correction (`correct`: ask for it), explanation,
+ * contrast, note, the tutor, source; "Další" in the action bar. `answer` is what she answered, for the tutor.
  */
 export function FeedbackFooter({
   point,
   exerciseId,
   answer,
+  correct = false,
   onNext,
   showExplanation = true,
   children,
@@ -229,18 +244,23 @@ export function FeedbackFooter({
   point: PointWithTopic;
   exerciseId: string;
   answer?: TutorAnswer;
+  correct?: boolean;
   onNext: () => void;
   showExplanation?: boolean;
   children?: ReactNode;
 }) {
   useKeys({ Enter: onNext });
+  const context = { pointId: point.id, place: "exercise" as const, exerciseId, answer };
+  const chat = useTutorChat(context, correct);
+  const ask = <AskButton context={context} title={point.title} chat={chat} />;
   return (
     <div className="flex flex-col gap-5 border-t border-line pt-5 animate-rise">
       {children}
+      {chat.correcting && <Correction chat={chat} ask={ask} />}
       {showExplanation && <Reading>{point.explanation}</Reading>}
       {showExplanation && <ContrastBox point={point} />}
+      {!chat.correcting && ask}
       <NoteBox point={point} />
-      <AskButton context={{ pointId: point.id, place: "exercise", exerciseId, answer }} title={point.title} />
       <MetaLine point={point} exerciseId={exerciseId} />
       <ActionBar>
         <Button size="lg" className="flex-1 md:flex-none md:min-w-40" onClick={onNext} kbd="↵" autoFocus>

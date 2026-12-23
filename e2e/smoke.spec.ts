@@ -62,11 +62,32 @@ async function reviewKeyPoints(page: Page) {
   }
 }
 
+/** Get to a four-option question with its options showing: skip intros, answer other cards, recall first. */
+async function toChoice(page: Page) {
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  const choice = () => btn("Potvrdit").or(btn("Ukázat možnosti")).first();
+  for (let i = 0; i < 8 && !(await choice().isVisible()); i++) {
+    const skip = btn("Už to znám");
+    await expect(skip.or(choice()).or(btn("Ukázat odpověď")).or(btn("Zkontrolovat")).or(btn("Mám hotovo — porovnat")).first()).toBeVisible();
+    if (await skip.isVisible()) await skip.click();
+    else if (!(await choice().isVisible())) await answerCard(page);
+  }
+  if (await btn("Ukázat možnosti").isVisible()) await btn("Ukázat možnosti").click();
+  await expect(btn("Potvrdit")).toBeVisible();
+}
+
 /** Answer whatever card is on screen. Returns a label of what was done, or null at the end of the session. */
 async function answerCard(page: Page): Promise<string | null> {
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   await expect(
-    btn("Rozumím").or(btn("Ukázat odpověď")).or(btn("Potvrdit")).or(btn("Zkontrolovat")).or(btn("Mám hotovo — porovnat")).or(page.getByText(/plán je splněný|Pro dnešek je hotovo|Pro tuhle chvíli hotovo/)),
+    btn("Rozumím")
+      .or(btn("Ukázat odpověď"))
+      .or(btn("Ukázat možnosti"))
+      .or(btn("Potvrdit"))
+      .or(btn("Zkontrolovat"))
+      .or(btn("Mám hotovo — porovnat"))
+      .or(page.getByText(/plán je splněný|Pro dnešek je hotovo|Pro tuhle chvíli hotovo/))
+      .first(),
   ).toBeVisible();
   if (await page.getByText(/^Krok \d+ z \d+$/).isVisible()) {
     await answerCase(page);
@@ -97,6 +118,7 @@ async function answerCard(page: Page): Promise<string | null> {
     await btn("Další").click();
     return "explain";
   }
+  if (await btn("Ukázat možnosti").isVisible()) await btn("Ukázat možnosti").click();
   if (await btn("Potvrdit").isVisible()) {
     await page.locator('[role="radio"],[role="checkbox"]').first().click();
     await btn("Potvrdit").click();
@@ -213,13 +235,7 @@ test("reloading after answering shows the recorded result and never records a se
   await login(page);
   await page.goto("/studium?tema=sacharidy");
   // Get to a multiple-choice question (skip intros straight to the question).
-  for (let i = 0; i < 8 && !(await btn("Potvrdit").isVisible()); i++) {
-    const skip = btn("Už to znám");
-    await expect(skip.or(btn("Potvrdit")).or(btn("Ukázat odpověď")).or(btn("Zkontrolovat")).or(btn("Mám hotovo — porovnat"))).toBeVisible();
-    if (await skip.isVisible()) await skip.click();
-    else if (!(await btn("Potvrdit").isVisible())) await answerCard(page);
-  }
-  await expect(btn("Potvrdit")).toBeVisible();
+  await toChoice(page);
   const pointId = (await sessionNow(page)).current!.next.pointId;
   const before = await answersOf(page, pointId);
   await page.locator('[role="radio"],[role="checkbox"]').first().click();
@@ -312,13 +328,7 @@ test("reporting the current question moves the session on, records nothing and h
     };
   await login(page);
   await page.goto("/studium?tema=sacharidy");
-  for (let i = 0; i < 8 && !(await btn("Potvrdit").isVisible()); i++) {
-    const skip = btn("Už to znám");
-    await expect(skip.or(btn("Potvrdit")).or(btn("Ukázat odpověď")).or(btn("Zkontrolovat")).or(btn("Mám hotovo — porovnat"))).toBeVisible();
-    if (await skip.isVisible()) await skip.click();
-    else if (!(await btn("Potvrdit").isVisible())) await answerCard(page);
-  }
-  await expect(btn("Potvrdit")).toBeVisible();
+  await toChoice(page);
   const cur = (await sessionNow(page)).current!.next as { pointId: string; exerciseId: string };
   await page.locator('[role="radio"],[role="checkbox"]').first().click();
   await btn("Potvrdit").click();
@@ -361,13 +371,7 @@ test("a report that fails to send keeps the card on screen, says so, and can be 
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   await login(page);
   await page.goto("/studium?tema=tuky");
-  for (let i = 0; i < 8 && !(await btn("Potvrdit").isVisible()); i++) {
-    const skip = btn("Už to znám");
-    await expect(skip.or(btn("Potvrdit")).or(btn("Ukázat odpověď")).or(btn("Zkontrolovat")).or(btn("Mám hotovo — porovnat"))).toBeVisible();
-    if (await skip.isVisible()) await skip.click();
-    else if (!(await btn("Potvrdit").isVisible())) await answerCard(page);
-  }
-  await expect(btn("Potvrdit")).toBeVisible();
+  await toChoice(page);
   const cur = (await sessionNow(page)).current!.next as { pointId: string; exerciseId: string };
   await page.locator('[role="radio"],[role="checkbox"]').first().click();
   await btn("Potvrdit").click();
@@ -747,7 +751,8 @@ test("content explorer preview is a sandbox: no requests, no events, no state ch
   await admin.getByRole("button", { name: "Rozumím" }).click();
   await admin.getByRole("button", { name: "Znovu" }).click();
 
-  expect(api).toEqual([]);
+  // Nothing but the tutor's corrections of the answers, which the admin's try-out keeps under 'admin'.
+  expect(api.filter((r) => !r.endsWith("/api/admin/tutor"))).toEqual([]);
   // Everything learner-related is exactly as before (serverTime aside).
   const data = ({ states, answersByDay, todayAnswers, settings }: ServerState) => ({ states, answersByDay, todayAnswers, settings });
   expect(data(await stateAs(l1, AS_L1))).toEqual(data(before[0]));
@@ -971,21 +976,34 @@ test("the tutor: offered after an answer, it gets the point; the conversation go
   await login(page);
   await showCard(page, "potraviny", "pot.alergeny", "jak");
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
-  await expect(btn("Potvrdit")).toBeVisible();
+  // Recall first: the question alone; she answers from memory, then the options show, her words above them.
+  await expect(btn("Ukázat možnosti")).toBeVisible();
+  await expect(page.locator('[role="radio"]')).toHaveCount(0);
   const prompt = page.getByRole("heading", { level: 2 }).first();
   const question = await prompt.textContent();
   // Not before she has answered.
   await expect(btn("Zeptat se")).toHaveCount(0);
-  await btn("Nevím").click();
+  await page.getByLabel("Tvoje odpověď").fill("tučně ve složení");
+  await btn("Ukázat možnosti").click();
+  await expect(page.getByText("tučně ve složení", { exact: true })).toBeVisible();
+  await expect(btn("Zeptat se")).toHaveCount(0);
+  await page.locator('[role="radio"]').first().click();
+  await btn("Potvrdit").click();
+
+  // The tutor corrects her answer on its own, under it, with what she wrote.
+  const correction = page.getByRole("region", { name: "Oprava" });
+  await expect(correction.getByText(`Zkušební oprava k poznatku „Značení alergenů“. Napsala jsi: tučně ve složení`)).toBeVisible();
+  // Bold and a list, not markup.
+  await expect(correction.locator("strong", { hasText: "co sedí" })).toBeVisible();
+  await expect(correction.getByRole("listitem").filter({ hasText: "druhý bod" })).toBeVisible();
   await btn("Zeptat se").click();
 
+  // The chat goes on from the correction (the request the app sent for her isn't shown).
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("heading", { name: "Značení alergenů" })).toBeVisible();
-  await sheet.getByRole("button", { name: "Vysvětli mi správnou odpověď" }).click();
-  await expect(sheet.getByText(fakeReply(1, "Značení alergenů"))).toBeVisible();
-  // Bold and a list, not markup.
-  await expect(sheet.locator("strong", { hasText: "hlavní myšlenka" })).toBeVisible();
-  await expect(sheet.getByRole("listitem").filter({ hasText: "první bod" })).toBeVisible();
+  await expect(sheet.getByText(/^Zkušební oprava k poznatku/)).toBeVisible();
+  await expect(sheet.getByText("Oprav mi odpověď.")).toHaveCount(0);
+  await expect(sheet.getByRole("button", { name: "Vysvětli mi správnou odpověď" })).toHaveCount(0);
 
   const mine = `A proč ${Date.now()}?`;
   await sheet.getByLabel("Tvoje otázka").fill(mine);
@@ -1048,6 +1066,30 @@ test("the tutor: a reply that fails can be asked again; the Výklad and Témata 
   await expect(page.getByRole("dialog").getByText(fakeReply(1, "Značení alergenů"))).toBeVisible();
 });
 
+test("the tutor corrects what she wrote from memory before she rates herself; a right pick with nothing written costs nothing", async ({ page }) => {
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  await login(page);
+  await showCard(page, "potraviny", "pot.alergeny", "stopy");
+  await page.getByLabel("Tvoje odpověď").fill("může tam být stopové množství");
+  await btn("Ukázat odpověď").click();
+  await expect(page.getByRole("region", { name: "Oprava" }).getByText(/Napsala jsi: může tam být stopové množství$/)).toBeVisible();
+  await expect(btn("Věděla")).toBeVisible();
+  await btn("Věděla").click();
+
+  let asked = 0;
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname === "/api/tutor") asked++;
+  });
+  await showCard(page, "potraviny", "pot.alergeny", "jak");
+  await btn("Ukázat možnosti").click();
+  await page.getByRole("radio", { name: /^Zvýrazněně přímo v seznamu složek/ }).click();
+  await btn("Potvrdit").click();
+  await expect(page.getByText("Správně", { exact: true })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.getByRole("region", { name: "Oprava" })).toHaveCount(0);
+  expect(asked).toBe(0);
+});
+
 test("the tutor keeps each learner's conversations to herself", async ({ browser, request }) => {
   const l1 = await (await browser.newContext()).newPage();
   const l2 = await (await browser.newContext()).newPage();
@@ -1077,10 +1119,13 @@ test("the admin tries the tutor in the preview: answered under 'admin', no learn
     if (new URL(r.url()).pathname.startsWith("/api/")) api.push(new URL(r.url()).pathname);
   });
   await admin.goto("/admin/nahled/pot.alergeny/jak");
+  // As she has it: the question alone first; "Nevím" there brings the correction (step by step) on its own.
   await admin.getByRole("button", { name: "Nevím", exact: true }).click();
+  await expect(admin.getByRole("region", { name: "Oprava" }).getByText(/^Zkušební oprava k poznatku „Značení alergenů“/)).toBeVisible();
   await admin.getByRole("button", { name: "Zeptat se", exact: true }).click();
-  await admin.getByRole("dialog").getByRole("button", { name: "Vysvětli mi správnou odpověď" }).click();
-  await expect(admin.getByRole("dialog").getByText(fakeReply(1, "Značení alergenů"))).toBeVisible();
+  await admin.getByRole("dialog").getByLabel("Tvoje otázka").fill("Proč?");
+  await admin.getByRole("dialog").getByRole("button", { name: "Odeslat" }).click();
+  await expect(admin.getByRole("dialog").getByText(fakeReply(2, "Značení alergenů"))).toBeVisible();
   expect([...new Set(api)]).toEqual(["/api/admin/tutor"]);
   // A learner's tutor is not the admin's: the admin session can't use it.
   expect((await admin.request.post("/api/tutor", { ...AS_L1, data: { context: { pointId: "pot.alergeny", place: "intro" }, message: "?" } })).status()).toBe(401);

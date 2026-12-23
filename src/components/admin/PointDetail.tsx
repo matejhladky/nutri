@@ -34,7 +34,7 @@ export function PointDetail({ point }: { point: PointWithTopic }) {
       <div className="flex flex-col gap-6 pb-8">
         <p className="text-[13.5px] text-faint sm:hidden">{tags.join(", ")}</p>
         <Reading className="max-w-3xl">{point.explanation}</Reading>
-        <NoteBox point={point} />
+        <NoteBox point={point} open />
         <dl className="grid gap-x-6 gap-y-1.5 text-[14px] sm:grid-cols-[auto_1fr]">
           <dt className="text-faint">Zdroj</dt>
           <dd>

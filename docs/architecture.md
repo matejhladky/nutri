@@ -108,6 +108,12 @@ Browser: planner + evaluate + scheduler (same pure engine) ──events──▶
   `api.anthropic.com` — the SDK would follow `ANTHROPIC_BASE_URL` and add `ANTHROPIC_CUSTOM_HEADERS`, which the owner's
   machine sets for Claude Code (a test checks the client ignores them). `pnpm tutor:eval`:
   ~40 questions → report.
+- **Recall first and the correction** (R29): a single-answer question that stands without its options
+  (`src/lib/recall.ts`) shows the question alone; her words from memory go with the answer (`recall` on a choice,
+  `text` on a reveal). After an answer that needs it (`wantsCorrection` in `src/lib/tutor.ts`), the card opens its
+  tutor conversation with the app's fixed request ("Oprav mi odpověď.", `{correction: true}`), stored with `auto`, hidden
+  in the chat, counted apart (60 a day); the reply shows under the answer, and "Zeptat se" continues the same
+  conversation. Whether a card may ask is fixed when it appears (`useRecorder().live`): not restored, not Revize.
 - `cacheComponents` is **off**: every page is per-learner and dynamic; the static-shell model adds Suspense
   constraints without benefit here.
 - **UI:** Czech, mobile-first, one card at a time; keyboard: Enter = confirm/next, Space = reveal, 1–4 = options /
@@ -291,4 +297,5 @@ until reviewed.
 | 2026-12-17 | Content review in the admin: Revize (new and changed items as real cards, swipe, one tap) and Připomínky (notes copied for Claude as text); `content_review` table + committed baseline; the greeter hidden | the retake needs a content revision; the owner reviews what it changes the way Lucka will see it, fast, and hands notes over as text Claude can act on; review marks are per version, so a fix comes back on its own |
 | 2026-12-18 | Second learner back (Danča, `l2`): her login, settings, progress and admin tab; the comparison line and per-learner notices stay out | she wants to use the app again; the per-learner scoping never left, so only the learner list, her defaults, the tests and the docs return. The teasing comparison line was off in the last week before the first exam, and now one of them has passed: back only if the owner asks |
 | 2026-12-18 | Tutor chat ("Zeptat se") on Claude (`claude-opus-5-5`, the owner's personal Console key), behind `TUTOR`; grounded in the checked content, which stays the only course material; open answers are still self-graded | Lucka takes the Výklad to an AI chat when it isn't enough; in the app the chat knows the point, her answer and the course's answers, and tells the course answer from current knowledge. Off by default, admin-only first; limits cap the cost; she knows the owner can read her chats. An AI judge of open answers stays for later, after the chat has proven itself |
+| 2026-12-23 | Recall first on single-answer questions that stand without their options; the tutor corrects her answer under it on its own (wrong, guessed, "Nevím", or her own words) and the chat continues from there | Lucka studied with Claude this way while the app was closed (answer from memory, then a correction in her shape); options first turn recall into recognition. Corrections have their own daily limit; a right pick with nothing written costs nothing |
 | 2026-12-17 | Safety ×3 → ×1.5 and model case ×2.5 → ×1.5 in the priority | multiplied by the written-test weight they opened her first session with pregnancy, vitamin K, bioimpedance and the cases' BMR chain — none of the first 17 new points from the focus areas; at ×1.5, 15 of the first 25 are; simulated (60 min, weaker learner) the thinnest written criterion went 0.62 → 0.68, every safety point and case still met |

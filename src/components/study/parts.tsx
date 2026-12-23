@@ -31,6 +31,8 @@ export type ExerciseProps = {
   onNext: () => void;
   /** Already answered (restored after a reload): show the feedback, never record again. */
   restored?: AnsweredCard;
+  /** The admin's Revize: the options at once, and no correction asked for on its own (nothing to pay for). */
+  review?: boolean;
   /** Client case: steps finished before a reload, and a callback to persist each finished step. */
   caseSteps?: CaseStepDone[];
   onCaseProgress?: (steps: CaseStepDone[]) => void;
@@ -43,6 +45,11 @@ export function useRecorder(props: ExerciseProps) {
   const recorded = useRef(!!props.restored);
   /** What she answered (for the tutor, if she asks about it). */
   const [response, setResponse] = useState<Response | null>(props.restored?.response ?? null);
+  /**
+   * Answered here and now — not a card restored after a reload, not the admin's Revize — so the tutor may correct it.
+   * Fixed when the card appears: once she answers, the study screen passes the card back as `restored`.
+   */
+  const [live] = useState(() => !props.restored && !props.review);
   const record = (response: Response, evaluation?: Evaluation, extra?: Pick<AnswerRecord, "caseSteps" | "skipped">) => {
     const ev = evaluation ?? evaluate(props.exercise, response, { hintUsed });
     if (recorded.current) return ev;
@@ -59,7 +66,7 @@ export function useRecorder(props: ExerciseProps) {
     });
     return ev;
   };
-  return { record, hintUsed, setHintUsed, response };
+  return { record, hintUsed, setHintUsed, response, live };
 }
 
 export function Prompt({ children }: { children: React.ReactNode }) {

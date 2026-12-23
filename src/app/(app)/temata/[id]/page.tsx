@@ -53,8 +53,8 @@ export default function TopicPage() {
                 </summary>
                 <div className="flex flex-col gap-4 pb-5 pl-6">
                   <Reading className="!text-[16.5px]">{p.explanation}</Reading>
-                  <NoteBox point={p} />
                   <AskButton context={{ pointId: p.id, place: "topic" }} title={p.title} />
+                  <NoteBox point={p} />
                   <p className="text-[13.5px] text-faint">
                     Skripta {pagesLabel(p.source.pages)}, {statusMeta[st].label.toLowerCase()}
                   </p>

@@ -19,8 +19,8 @@ export function IntroCard({
       <CardMeta badge="Nové">{topicsById.get(point.topicId)?.title}</CardMeta>
       <h2 className="text-[24px] font-semibold leading-tight tracking-tight md:text-[28px]">{point.title}</h2>
       <Reading className="!text-[18px] !leading-[1.7]">{point.explanation}</Reading>
-      <NoteBox point={point} />
       <AskButton context={{ pointId: point.id, place: "intro" }} title={point.title} />
+      <NoteBox point={point} />
       <p className="text-[13.5px] text-faint">
         <SourceLine point={point} />
       </p>

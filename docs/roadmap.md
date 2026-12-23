@@ -503,7 +503,7 @@ she starts it waits and now and then nods towards the button; in the middle of t
 glasses, swimming faster; with the plan done it rejoices (hearts among its bubbles, tricks of its own); at night
 (22:00–06:00) it sleeps, unless she is mid-plan. Arriving at Dnes it celebrates the finished plan, greets her the first
 time and after two days without studying, and cheers on exam day; 3 and 7 days in a row put hearts among its bubbles.
-It never sulks over a missed day. Now and then (1 in 4) when she opens the app — or comes back to it after 10 minutes
+It never sulks over a missed day. Now and then (1 in 20) when she opens the app — or comes back to it after 10 minutes
 away — it lies on its back playing dead, a cross for an eye and the tongue out; twice it opens the eye a little to see
 whether she is watching, then it jumps back up and swims on laughing; tapped, it gets up at once. Not while it sleeps,
 nor instead of celebrating the finished plan or cheering on exam day. Tapped, it does a trick (hop, barrel roll,

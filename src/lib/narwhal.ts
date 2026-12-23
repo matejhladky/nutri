@@ -55,7 +55,7 @@ export function narwhalMood(input: {
 }
 
 /** How often it greets her lying on its back, playing dead, when she opens the app. */
-export const PLAY_DEAD_CHANCE = 0.25;
+export const PLAY_DEAD_CHANCE = 0.05;
 
 /**
  * Opening the app (`roll`: a random number in [0, 1)), now and then it plays dead — not while it sleeps, nor when there is

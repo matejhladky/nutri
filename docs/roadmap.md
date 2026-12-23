@@ -522,6 +522,32 @@ calendar is compact (about 190 px) and sits beside the knowledge map under one h
 space. A distant exam's week follows the next five weeks after "⋮". Same calendar on the admin
 overview; the screen-reader sentence is unchanged. Unit tests: days drawn, start, gap, label.
 
+## R28 — Lucka's song, and the narwhal dances to it ✅ (2026-12-22)
+
+The owner's surprise: a song for Lucka ("Cesta ti nikdo nezkrátí", 4:42) on her Dnes. A round button beside "Začít"
+in the plan card: a note in a thin ring, which hums once a while after Dnes opens, until her first play; while it
+plays, three bars dance and the ring fills with the song; a tap pauses. One player per app load
+(`src/client/song-player.ts`), so the song goes on while she studies; the phone's media controls show its title. Per
+learner (`src/lib/song.ts`; Danča has none). The mp3 (`public/audio/`, tags and cover art stripped, loaded only on
+play) sits behind the learner gate: only a signed-in learner gets it (the admin's profile preview stays inert). Each
+play from the start is recorded (`song-played`); the admin overview shows "Písnička: pustila N×".
+
+While it plays the narwhal dances, all over the card, to the beat and to the words. The pose is a pure function of the
+song's time (`src/lib/dance.ts`), so pausing, seeking or coming back to Dnes mid-song keeps it in step. A choreography
+(`src/lib/dance-cesta.ts`) has three tracks in beats: parts (each section danced in a style: drifting with eyes closed
+to the intro's strings, nods for the verses, a four-bar round of hops, nods, a spin and a shimmy for the choruses,
+rapid nods for the triplets, hard ones for the double time, a woozy wobble, question-and-answer tilts and hops), cues
+(moves on the words: a hop and a heart for "Ahoj, Lucko", a tilt for a question, curled up under the blanket, a bubble
+and a spin for "bublinka, otočka", asleep on "nechá spát", dizzy on "Babylon", flat on its back for the sigh, a sly
+look for "komplexní sacharidy", sparkles for "svítí ve tmě", puffed up for "na jeden nádech", hearts at the end) and a
+path (where it swims: across and back on "tam a zpátky", reading along a line and back to its start on "Znova. Hezky
+zleva.", stop by stop on the tram, back to the edge on "od nuly", turning to ask and to answer). The beat (77.8 BPM,
+first bar at 0.116 s) was measured from the recording, the words timed by a local speech-recognition pass
+(faster-whisper) aligned to the lyrics. Notes, hearts, sparkles, bubbles and z's rise from where the blowhole was.
+Stopped, it settles and swims on from where it is; at the song's end it bows and a heart rises. No dance with reduced
+motion. Tests: dance (the layout, no jump between frames across the whole song, styles, the flop, turns, notes), proxy
+(the file isn't public), e2e (plays, dances, pauses; none for Danča).
+
 ## Status
 
 The December run (M0–M4, R1–R17) is over: Danča passed, Lucka retakes the exam on Sat 16 Jan 2027; Danča uses the

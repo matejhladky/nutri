@@ -15,6 +15,7 @@ import { ExamPath } from "../TodayVisuals";
 import { Conversations } from "./Conversations";
 import { ProfileFrame } from "./ProfileFrame";
 import { guideFor } from "@/lib/guide";
+import { songFor } from "@/lib/song";
 
 const explorerHref = (p: PointWithTopic) => `/admin/obsah/${p.topicId}#${p.id}`;
 
@@ -246,7 +247,7 @@ const duration = (min: number) => {
   return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ""}`;
 };
 
-/** When she was last in the app, her "Jak na to" page, her last answer, and her measured pace. */
+/** When she was last in the app, her "Jak na to" page, her song, her last answer, and her measured pace. */
 function AppActivity({ data, states, now }: { data: LearnerOverviewData; states: Map<string, PointState>; now: Date }) {
   const open = data.activity.find((a) => a.kind === "open");
   const guide = guideFor(data.id);
@@ -276,6 +277,10 @@ function AppActivity({ data, states, now }: { data: LearnerOverviewData; states:
         </a>
       </span>,
     ]);
+  if (songFor(data.id)) {
+    const played = data.activity.find((a) => a.kind === "song-played");
+    rows.push(["Písnička", played ? `pustila ${played.count}×, naposledy ${when(played.lastAt, now)}` : "zatím nepustila"]);
+  }
   rows.push(
     ["Poslední odpověď", last ? when(last, now) : "zatím žádná"],
     ["Tempo (medián)", pace.length ? pace.join(", ") : "zatím málo dat"],

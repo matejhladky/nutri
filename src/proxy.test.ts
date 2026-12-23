@@ -71,4 +71,11 @@ describe("normal mode", () => {
     const { token } = await createSessionToken("l1");
     expect((await proxy(req("/studium", { nutri_session: token }))).status).toBe(200);
   });
+
+  it("serves her song (public/audio) only to a signed-in learner", async () => {
+    const song = "/audio/nutri.mp3";
+    expect((await proxy(req(song))).headers.get("location")).toBe("http://localhost/login");
+    const { token } = await createSessionToken("l1");
+    expect((await proxy(req(song, { nutri_session: token }))).status).toBe(200);
+  });
 });

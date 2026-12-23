@@ -75,6 +75,32 @@
       transform: translateY(-10px);
     }
   }
+  /* Her song on Dnes: the note hums once until she first plays it; while it plays, three bars dance. */
+  --animate-song-hum: song-hum 1.3s ease-in-out 2.4s;
+  --animate-song-bar: song-bar 0.9s ease-in-out infinite alternate;
+  @keyframes song-hum {
+    0%,
+    100% {
+      transform: none;
+    }
+    20% {
+      transform: translateY(-3px) rotate(-14deg);
+    }
+    45% {
+      transform: translateY(-1px) rotate(11deg);
+    }
+    70% {
+      transform: rotate(-6deg);
+    }
+  }
+  @keyframes song-bar {
+    from {
+      transform: scaleY(0.3);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
   /* Dnes: the narwhal in the plan card (Narwhal.tsx). One cycle (22 s; Narwhal.tsx sets its length per mood): at the
      left end, facing left, it blows bubbles (0–7 %), turns quickly (12–14.5 %; never thinner than a quarter, so it
      doesn't vanish mid-turn), swims right (16–50 %); at the right end the same, mirrored. */

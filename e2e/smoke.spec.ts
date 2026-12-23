@@ -448,6 +448,31 @@ test("now and then the narwhal greets her playing dead, and a tap gets it back u
   await expect(narwhal).not.toHaveAttribute("data-trick", { timeout: 5000 });
 });
 
+test("Lucka's Dnes plays her song and the narwhal dances to it; a tap pauses it; Danča's has none", async ({ page, browser }) => {
+  await login(page);
+  const song = page.waitForResponse((r) => r.url().endsWith("/audio/nutri.mp3"));
+  await page.getByRole("button", { name: "Pustit písničku" }).click();
+  expect([200, 206]).toContain((await song).status());
+  const button = page.locator("[data-song]");
+  await expect(button).toHaveAttribute("data-song", "playing");
+  // It really plays: the ring around the button starts to fill.
+  const ring = button.locator("circle").nth(1);
+  await expect.poll(async () => Number(await ring.getAttribute("stroke-dashoffset")), { timeout: 15000 }).toBeLessThan(121.5);
+  // It dances: the intro is calm, it drifts with its eyes closed.
+  const narwhal = page.locator("[data-narwhal]");
+  await expect(narwhal).toHaveAttribute("data-dancing", "closed", { timeout: 5000 });
+  await page.getByRole("button", { name: "Pozastavit písničku" }).click();
+  await expect(button).toHaveAttribute("data-song", "paused");
+  await expect(page.getByRole("button", { name: "Pustit písničku" })).toBeVisible();
+  await expect(narwhal).not.toHaveAttribute("data-dancing");
+
+  const other = await browser.newContext();
+  const page2 = await other.newPage();
+  await login(page2, PASS_2);
+  await expect(page2.locator("[data-song]")).toHaveCount(0);
+  await other.close();
+});
+
 test("explain self-check: key points one at a time, then what was missed and the model answer", async ({ page }) => {
   await login(page);
   // Put a known explain card on screen through the persisted session (planner order is not deterministic here).

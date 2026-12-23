@@ -13,13 +13,16 @@ import { dayKey } from "@/engine/time";
 import { plural } from "@/lib/format";
 import { pickQuote } from "@/lib/quotes";
 import { narwhalMood } from "@/lib/narwhal";
+import { songFor } from "@/lib/song";
 import { Narwhal } from "./Narwhal";
+import { SongButton } from "./SongButton";
 
 const noSubscribe = () => () => {};
 const clock = (iso: string) => new Date(iso).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Prague" });
 
 /**
- * Dnes: greeting, notice, today's plan, exam path and knowledge map. Also the admin profile preview.
+ * Dnes: greeting, notice, today's plan (with her song beside its button, if she has one), exam path and knowledge
+ * map. Also the admin profile preview.
  */
 export function TodayView() {
   const router = useRouter();
@@ -70,6 +73,7 @@ export function TodayView() {
     [now, todayCards, answersByDay, plan.goalReached, examDay],
   );
   const minutes = Math.max(5, plan.estimatedMinutes);
+  const song = songFor(learner.id);
 
   // The card speaks in time and questions — what they experience — not in the planner's terms.
   const newPoints = newLeft > 0 ? plural(newLeft, "nový poznatek", "nové poznatky", "nových poznatků") : null;
@@ -96,6 +100,27 @@ export function TodayView() {
         ? "Před zkouškou už jen opakuješ."
         : null;
 
+  const action = plan.goalReached ? (
+    (plan.remainingNew > 0 || seen > 0) && (
+      <button
+        type="button"
+        onClick={() => router.push("/studium?navic=1")}
+        className="min-h-14 flex-1 rounded-2xl border border-cream/40 px-5 py-3 text-[16px] font-semibold leading-snug hover:bg-cream/10 lg:min-h-[60px]"
+      >
+        {sweepOnly ? "Procvičit nejslabší místa" : "Pokračovat dál"}
+      </button>
+    )
+  ) : (
+    <button
+      type="button"
+      autoFocus
+      onClick={() => router.push("/studium")}
+      className="h-14 flex-1 rounded-[14px] bg-cream text-[18px] font-bold text-sage-700 hover:bg-white lg:h-[60px] lg:rounded-2xl"
+    >
+      {started ? "Pokračovat" : "Začít"}
+    </button>
+  );
+
   return (
     <div className="flex flex-col animate-rise">
       <header className="flex items-start justify-between gap-4">
@@ -113,7 +138,7 @@ export function TodayView() {
 
       <section
         aria-labelledby="plan"
-        className="mt-6 flex flex-col gap-[18px] rounded-[18px] bg-sage-700 p-[22px] text-cream lg:mt-7 lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:grid-rows-[1fr_auto] lg:items-end lg:gap-x-10 lg:gap-y-4 lg:rounded-[20px] lg:px-9 lg:py-8"
+        className={`mt-6 flex flex-col gap-[18px] rounded-[18px] bg-sage-700 p-[22px] text-cream lg:mt-7 lg:grid lg:grid-rows-[1fr_auto] lg:items-end lg:gap-x-10 lg:gap-y-4 lg:rounded-[20px] lg:px-9 lg:py-8 ${song ? "lg:grid-cols-[minmax(0,1fr)_300px]" : "lg:grid-cols-[minmax(0,1fr)_240px]"}`}
       >
         {/* The card is the narwhal's sea: a strip at its top on a phone, the space above the button on a wide screen. */}
         <Narwhal mood={narwhal} className="h-14 lg:col-start-2 lg:row-start-1 lg:h-auto lg:min-h-[72px] lg:self-stretch" />
@@ -152,25 +177,11 @@ export function TodayView() {
             )}
           </div>
         </div>
-        {plan.goalReached ? (
-          (plan.remainingNew > 0 || seen > 0) && (
-            <button
-              type="button"
-              onClick={() => router.push("/studium?navic=1")}
-              className="min-h-14 rounded-2xl border border-cream/40 px-5 py-3 text-[16px] font-semibold leading-snug hover:bg-cream/10 lg:col-start-2 lg:row-start-2 lg:min-h-[60px]"
-            >
-              {sweepOnly ? "Procvičit nejslabší místa" : "Pokračovat dál"}
-            </button>
-          )
-        ) : (
-          <button
-            type="button"
-            autoFocus
-            onClick={() => router.push("/studium")}
-            className="h-14 rounded-[14px] bg-cream text-[18px] font-bold text-sage-700 hover:bg-white lg:col-start-2 lg:row-start-2 lg:h-[60px] lg:rounded-2xl"
-          >
-            {started ? "Pokračovat" : "Začít"}
-          </button>
+        {(action || song) && (
+          <div className="flex items-center gap-3 lg:col-start-2 lg:row-start-2">
+            {action}
+            {song && <SongButton song={song} learner={learner.id} className="size-14 lg:size-[60px]" />}
+          </div>
         )}
       </section>
 

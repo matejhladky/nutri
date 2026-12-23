@@ -6,12 +6,18 @@
  * at night it sleeps. On arriving at Dnes it celebrates the finished plan, greets her after a break and cheers on exam
  * day; days in a row put hearts among its bubbles. Now and then, when she opens the app, it lies on its back playing
  * dead, peeks twice to see whether she is watching, then jumps back up and swims on laughing (tapped, it gets up at
- * once). Tapped, it does a trick; tapped five times quickly, it gets dizzy; asleep, it wakes up for a while. Swimming
+ * once). Tapped, it does a trick; tapped five times quickly, it gets dizzy; asleep, it wakes up for a while. While her
+ * song plays (src/client/song-player.ts) it dances to it, on the beat and to the words (src/lib/dance.ts), all over its
+ * box, notes, hearts and sparkles rising from its blowhole; when the song stops it settles and swims on from where it
+ * is, and when the song ends it takes a bow. Swimming
  * (one cycle: blow bubbles, turn, swim across), bobbing, tail, fin and blinking are `narwhal-*` animations in
- * globals.css; tricks and bursts are set here with their lengths. With reduced motion it rests and does no tricks.
+ * globals.css; tricks and bursts are set here with their lengths; the dance is set frame by frame from the song's time.
+ * With reduced motion it rests, does no tricks and doesn't dance.
  */
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import { playsDead, type NarwhalAmbient, type NarwhalMood, type NarwhalMoment } from "@/lib/narwhal";
+import { dancePose, danceParticles, type Choreography, type ParticleKind, type Tail } from "@/lib/dance";
+import { playerState, songTime, subscribePlayer } from "@/client/song-player";
 
 const BODY = "M27 31 C35 20 52 14.5 70 14.5 C88 14.5 100 23.5 100 34 C100 44.5 89 51 72 51 C53 51 37 46 27 38 Z";
 
@@ -28,6 +34,9 @@ const GOLD = "#f3d79a";
 const HEART = "M5 8.6C1.6 6.3 0 4.7 0 2.7 0 1.1 1.2 0 2.6 0c1 0 1.9.6 2.4 1.5C5.5.6 6.4 0 7.4 0 8.8 0 10 1.1 10 2.7c0 2-1.6 3.6-5 5.9Z";
 const SPARKLE = "M5 0C5.5 3.3 6.7 4.5 10 5 6.7 5.5 5.5 6.7 5 10 4.5 6.7 3.3 5.5 0 5 3.3 4.5 4.5 3.3 5 0Z";
 const ZED = "M1.3 1.3h5.4L1.3 6.7h5.4";
+/** Notes rising while it dances: one, and a pair. */
+const NOTE = "M5.2 1.2 9.6 0v3L6.8 3.8v6.6a2.6 2 -20 1 1-1.6-1.9Z";
+const NOTES = "M3.6 2.3 11 .6v2.5L5 4.5v6.2a2.5 1.9 -20 1 1-1.4-1.8ZM11 3v6.4a2.5 1.9 -20 1 1-1.4-1.8V3.2Z";
 /** Dizzy eye: a spiral of half circles round the eye (85, 29). */
 const SPIRAL = "M85 29a.6.6 0 0 1 1.2 0 1.2 1.2 0 0 1-2.4 0 1.8 1.8 0 0 1 3.6 0 2.4 2.4 0 0 1-4.8 0";
 
@@ -60,7 +69,7 @@ const ZEDS = [
 ];
 
 type Face = "open" | "closed" | "happy" | "dizzy" | "dead" | "peek";
-type Trick = "hop" | "roll" | "loop" | "wiggle" | "spin" | "nod" | "wake" | "dizzy" | "getUp" | NarwhalMoment;
+type Trick = "hop" | "roll" | "loop" | "wiggle" | "spin" | "nod" | "wake" | "dizzy" | "getUp" | "bow" | NarwhalMoment;
 
 /**
  * Each trick: its keyframes (globals.css), length, the face it makes (or `faces`: from which ms on, which face), what
@@ -79,6 +88,8 @@ const TRICKS: Record<
   // landing, and a giggle.
   getUp: { keyframes: "narwhal-get-up", ms: 2600, face: "dead", faces: [[400, "happy"]], hold: 800 },
   nod: { keyframes: "narwhal-nod", ms: 1300 },
+  // At the end of her song: a bow, and a heart.
+  bow: { keyframes: "narwhal-nod", ms: 1300, face: "happy", burst: "heart" },
   wake: { keyframes: "narwhal-wake", ms: 800, face: "open" },
   dizzy: { keyframes: "narwhal-dizzy", ms: 2200, face: "dizzy" },
   greet: { keyframes: "narwhal-hop", ms: 1300, face: "happy", burst: "heart" },
@@ -117,6 +128,67 @@ const LIES_AT = 0.3;
 /** Back in the app after this long elsewhere counts as opening it again. */
 const AWAY_MS = 10 * 60_000;
 
+/**
+ * Dancing: it swims to its place in the dance in `APPROACH` ms (a base + per px of the way), then eases into the dance
+ * over `EASE_IN` ms. When the song stops it settles over `SETTLE` ms (asleep, back to the middle) and swims on from
+ * where it is. Its tail and fin keep the dance's pace (s); it keeps `EDGE` px from the sides of its box.
+ */
+const APPROACH = { base: 500, perPx: 4, max: 1500 };
+const EASE_IN = 300;
+const SETTLE = 450;
+const EDGE = 4;
+const DANCE_TAIL: Record<Tail, number> = { slow: 1, beat: 0.39, fast: 0.25 };
+const DANCE_FIN: Record<Tail, number> = { slow: 1.6, beat: 0.77, fast: 0.5 };
+const easeInOut = (q: number) => (q < 0.5 ? 2 * q * q : 1 - (-2 * q + 2) ** 2 / 2);
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+/** Degrees to −180 … 180, so settling from a spin doesn't spin it back. */
+const near = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
+
+/** CSS `ease-in-out` (cubic-bezier(0.42, 0, 0.58, 1)) turned round: the part of a stretch's time at which it is `s` of the way. */
+function easeInOutTime(s: number) {
+  const x = (m: number) => 3 * (1 - m) ** 2 * m * 0.42 + 3 * (1 - m) * m * m * 0.58 + m ** 3;
+  const y = (m: number) => 3 * (1 - m) * m * m + m ** 3;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 30; i++) {
+    const m = (lo + hi) / 2;
+    if (y(m) < s) lo = m;
+    else hi = m;
+  }
+  return x((lo + hi) / 2);
+}
+/** Where in a swim cycle (globals.css: across 16–50 %, back 66–100 %) it is `s` of the way across, facing right or left. */
+const swimPhase = (s: number, facing: number) =>
+  facing > 0 ? 0.16 + 0.34 * easeInOutTime(clamp01(s)) : 0.66 + 0.34 * easeInOutTime(1 - clamp01(s));
+
+/** What rises while it dances (drawn in 12 × 12). */
+const PARTICLES: Record<ParticleKind, { d: string; fill: string; stroke?: string }> = {
+  note: { d: NOTE, fill: CREAM },
+  notes: { d: NOTES, fill: CREAM },
+  heart: { d: HEART, fill: PINK },
+  sparkle: { d: SPARKLE, fill: GOLD },
+  bubble: { d: "M6 1.2a4.8 4.8 0 1 1 0 9.6a4.8 4.8 0 1 1 0-9.6Z", fill: "rgba(243,241,234,0.15)", stroke: "rgba(243,241,234,0.75)" },
+  zed: { d: ZED, fill: "none", stroke: CREAM },
+};
+const PARTICLE_POOL = 10;
+
+/** Where it is, which way it faces and how it holds itself, as last shown. */
+type Shown = { x: number; facing: number; y: number; rotate: number; sx: number; sy: number };
+
+/** A dance in progress (refs only: the frame loop runs outside React). */
+type Session = {
+  dance: Choreography;
+  /** Where it set off from (px), when, for how long, and which way. */
+  fromX: number;
+  startedAt: number;
+  approachMs: number;
+  travel: 1 | -1;
+  arrivedAt: number | null;
+  last: Shown;
+  /** The song stopped (`bow`: it ended): it settles from what it showed then. */
+  stopping: { at: number; bow: boolean; from: Shown } | null;
+};
+
 const pick = (from: Trick[], not: Trick | null) => {
   const options = from.length > 1 ? from.filter((t) => t !== not) : from;
   return options[Math.floor(Math.random() * options.length)];
@@ -142,7 +214,7 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
   const ambient = AMBIENT[mood.ambient];
   const sleepy = mood.ambient === "sleepy";
   // The first narwhal since the app opened may be lying on its back from the start.
-  const [opening] = useState(() => !still && !opened && playsDead(mood, (openingRoll ??= Math.random())));
+  const [opening] = useState(() => !still && !opened && !playerState().playing && playsDead(mood, (openingRoll ??= Math.random())));
   const [trick, setTrick] = useState<{ name: Trick | "playDead"; n: number; face?: Face; hold?: boolean } | null>(() =>
     opening ? { name: "playDead", n: 1, face: "dead", hold: true } : null,
   );
@@ -155,6 +227,17 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
   const taps = useRef<number[]>([]);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const awakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const turnEl = useRef<HTMLDivElement>(null);
+  const bodyEl = useRef<HTMLDivElement>(null);
+  const particleEls = useRef<(SVGSVGElement | null)[]>([]);
+  /** Dancing to her song: the session (the frame loop's), its number (a render), and what it shows. */
+  const session = useRef<Session | null>(null);
+  const [dancing, setDancing] = useState<number | null>(null);
+  /** What the dance shows: its face, its tail's pace, and whether it's on its back (the mouth turns over with it). */
+  type Look = { face: Face; tail: Tail; back: boolean };
+  const [look, setLook] = useState<Look>({ face: "happy", tail: "fast", back: false });
+  /** After a dance the swim starts again (a new swim: `key`) this far into its cycle, from where it stopped dancing. */
+  const [resume, setResume] = useState<{ key: number; phase: number | null }>({ key: 0, phase: null });
 
   const later = useCallback((fn: () => void, ms: number) => {
     const t = setTimeout(() => {
@@ -233,12 +316,152 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
     let hiddenAt: number | null = null;
     const onChange = () => {
       if (document.hidden) hiddenAt = Date.now();
-      else if (hiddenAt !== null && Date.now() - hiddenAt >= AWAY_MS && !running.current && canHold() && playsDead({ ...mood, moment: null }, Math.random()))
+      else if (
+        hiddenAt !== null &&
+        Date.now() - hiddenAt >= AWAY_MS &&
+        !running.current &&
+        !session.current &&
+        canHold() &&
+        playsDead({ ...mood, moment: null }, Math.random())
+      )
         lieDown();
     };
     document.addEventListener("visibilitychange", onChange);
     return () => document.removeEventListener("visibilitychange", onChange);
   }, [still, sleepy, mood, canHold, lieDown]);
+
+  // Her song: starting, it swims to its place and dances; stopping, it settles and swims on; at the end, a bow.
+  const danceN = useRef(0);
+  const finish = useCallback(
+    (bow: boolean, phase: number) => {
+      if (!session.current) return;
+      session.current = null;
+      setResume((r) => ({ key: r.key + 1, phase }));
+      setDancing(null);
+      if (bow) later(() => perform("bow"), 60);
+    },
+    [later, perform],
+  );
+  useEffect(() => {
+    let ends = playerState().ends;
+    const onPlayer = () => {
+      const p = playerState();
+      const ended = p.ends !== ends;
+      ends = p.ends;
+      const s = session.current;
+      const dance = p.song?.dance;
+      if (p.playing && dance && s?.stopping) {
+        // played again while settling: back into the dance from where it is
+        Object.assign(s, { stopping: null, fromX: s.last.x, startedAt: performance.now(), approachMs: APPROACH.base, arrivedAt: null, travel: s.last.facing < 0 ? -1 : 1 });
+      } else if (p.playing && dance && !s && !still) {
+        const swimEl = swim.current;
+        const box = swimEl?.parentElement;
+        if (!swimEl || !box) return;
+        const fromX = new DOMMatrix(getComputedStyle(swimEl).transform).m41;
+        const middle = (box.clientWidth - swimEl.offsetWidth) / 2;
+        const toX = middle + dancePose(dance, songTime()).x * Math.max(0, middle - EDGE);
+        const facing = turnEl.current ? new DOMMatrix(getComputedStyle(turnEl.current).transform).a : 1;
+        const travel = Math.abs(toX - fromX) > 3 ? (toX > fromX ? 1 : -1) : facing < 0 ? -1 : 1;
+        running.current = null;
+        setTrick(null);
+        setLook({ face: "happy", tail: "fast", back: false });
+        session.current = {
+          dance,
+          fromX,
+          startedAt: performance.now(),
+          approachMs: Math.min(APPROACH.max, APPROACH.base + APPROACH.perPx * Math.abs(toX - fromX)),
+          travel,
+          arrivedAt: null,
+          last: { x: fromX, facing: travel, y: 0, rotate: 0, sx: 1, sy: 1 },
+          stopping: null,
+        };
+        setDancing(++danceN.current);
+      } else if (s && !s.stopping && (!p.playing || dance !== s.dance)) {
+        s.stopping = { at: performance.now(), bow: ended, from: s.last };
+      } else if (s?.stopping && ended) {
+        s.stopping.bow = true;
+      }
+    };
+    onPlayer();
+    return subscribePlayer(onPlayer);
+  }, [still]);
+
+  // The dance, frame by frame: where it is, which way it faces, how it holds itself, its face, and what rises.
+  useLayoutEffect(() => {
+    const s = session.current;
+    const swimEl = swim.current;
+    const box = swimEl?.parentElement;
+    const turn = turnEl.current;
+    const body = bodyEl.current;
+    if (dancing === null || !s || !swimEl || !box || !turn || !body) return;
+    let raf = 0;
+    let shown: Look = { face: "happy", tail: "fast", back: false };
+    const show = (next: Look) => {
+      if (next.face === shown.face && next.tail === shown.tail && next.back === shown.back) return;
+      shown = next;
+      setLook(next);
+    };
+    const frame = () => {
+      const now = performance.now();
+      const w = swimEl.offsetWidth;
+      const h = swimEl.offsetHeight;
+      const middle = (box.clientWidth - w) / 2;
+      const range = Math.max(0, middle - EDGE);
+      const pose = dancePose(s.dance, songTime());
+      let next: Shown;
+      let look: Look;
+      if (s.stopping) {
+        const q = Math.min(1, (now - s.stopping.at) / SETTLE);
+        const k = 1 - easeInOut(q);
+        const f = s.stopping.from;
+        const x = sleepy ? f.x + (middle - f.x) * (1 - k) : f.x;
+        next = { x, facing: f.facing < 0 ? -1 : 1, y: f.y * k, rotate: near(f.rotate) * k, sx: 1 + (f.sx - 1) * k, sy: 1 + (f.sy - 1) * k };
+        look = { face: "open", tail: "beat", back: next.sy < 0 };
+        if (q >= 1) return finish(s.stopping.bow, swimPhase(x / Math.max(1, 2 * middle), next.facing));
+      } else {
+        const placeX = middle + pose.x * range;
+        const a = Math.min(1, (now - s.startedAt) / s.approachMs);
+        if (a < 1) {
+          next = { x: s.fromX + (placeX - s.fromX) * easeInOut(a), facing: s.travel, y: 0, rotate: 0, sx: 1, sy: 1 };
+          look = { face: "happy", tail: "fast", back: false };
+        } else {
+          s.arrivedAt ??= now;
+          const e = Math.min(1, (now - s.arrivedAt) / EASE_IN);
+          // arriving facing the other way than the dance: it turns round as it eases in
+          const facing = Math.sign(pose.facing) !== s.travel && e < 1 ? s.travel * Math.cos(Math.PI * e) : pose.facing;
+          next = { x: placeX, facing, y: pose.y * e, rotate: pose.rotate * e, sx: 1 + (pose.sx - 1) * e, sy: 1 + (pose.sy - 1) * e };
+          look = { face: pose.face, tail: pose.tail, back: next.sy < 0 };
+        }
+      }
+      s.last = next;
+      swimEl.style.transform = `translateX(${next.x}px)`;
+      turn.style.transform = `scaleX(${next.facing})`;
+      body.style.transform = `translateY(${next.y}px) rotate(${next.rotate}deg) scale(${next.sx}, ${next.sy})`;
+      show(look);
+      // particles stay where they were sent up, as it swims on
+      const particles = s.stopping || s.arrivedAt === null ? [] : danceParticles(s.dance, songTime());
+      const top = box.clientHeight - h + 0.22 * h - 6;
+      particleEls.current.forEach((el, i) => {
+        if (!el) return;
+        const p = particles[i];
+        el.style.opacity = p ? String(p.opacity) : "0";
+        if (!p) return;
+        if (el.dataset.kind !== p.kind) {
+          const look = PARTICLES[p.kind];
+          el.dataset.kind = p.kind;
+          const path = el.querySelector("path");
+          path?.setAttribute("d", look.d);
+          path?.setAttribute("fill", look.fill);
+          path?.setAttribute("stroke", look.stroke ?? "none");
+        }
+        const left = middle + p.from * range + w * (p.side < 0 ? 0.4 : 0.6) + p.dx - 6;
+        el.style.transform = `translate(${left}px, ${top + p.dy}px) scale(${p.scale})`;
+      });
+      raf = requestAnimationFrame(frame);
+    };
+    frame();
+    return () => cancelAnimationFrame(raf);
+  }, [dancing, finish, sleepy]);
 
   const wake = useCallback(() => {
     setAwake(true);
@@ -249,7 +472,7 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
   // Arriving at Dnes: the moment of the day, once.
   useEffect(() => {
     const moment = mood.moment;
-    if (still || !moment || opening) return;
+    if (still || !moment || opening || session.current) return;
     const t = setTimeout(() => perform(moment), 600);
     return () => clearTimeout(t);
   }, [mood.moment, still, opening, perform]);
@@ -262,7 +485,7 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
       const [lo, hi] = ambient.every;
       t = setTimeout(
         () => {
-          if (!running.current) perform(pick(ambient.tricks, lastTrick.current));
+          if (!running.current && !session.current) perform(pick(ambient.tricks, lastTrick.current));
           next();
         },
         (lo + Math.random() * (hi - lo)) * 1000,
@@ -273,7 +496,7 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
   }, [ambient, still, perform]);
 
   const tap = (e: PointerEvent<HTMLDivElement>) => {
-    if (still || e.button !== 0) return;
+    if (still || e.button !== 0 || session.current) return;
     const at = e.timeStamp;
     taps.current = [...taps.current.filter((t) => at - t < DIZZY_WITHIN_MS), at];
     if (taps.current.length >= DIZZY_TAPS) {
@@ -298,37 +521,57 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
   };
 
   const current = trick && trick.name !== "playDead" ? TRICKS[trick.name] : null;
-  const face: Face = trick?.face ?? current?.face ?? (sleepy && !awake ? "closed" : "open");
+  const face: Face = dancing !== null ? look.face : (trick?.face ?? current?.face ?? (sleepy && !awake ? "closed" : "open"));
+  /** On its back (playing dead, or flopped in the dance): the mouth turns over with it, so it still smiles. */
+  const onBack = dancing !== null ? look.back : face === "dead" || face === "peek";
   /** Playing dead: the swim, the bubbles, tail, fin and bobbing all stop. */
   const hold = trick?.hold ? ({ animationPlayState: "paused" } as const) : null;
   const hearts = Math.min(3, (mood.streak >= 7 ? 2 : mood.streak >= 3 ? 1 : 0) + (mood.ambient === "happy" ? 1 : 0));
-  /** Lying there since the app opened, it is part-way through a swim cycle (the bubbles keep their own delays). */
-  const lead = opening ? LIES_AT * ambient.cycle : 0;
+  /**
+   * Lying there since the app opened, it is part-way through a swim cycle; after a dance, it swims on from the middle
+   * (the bubbles keep their own delays).
+   */
+  const lead = (resume.phase ?? (opening && resume.key === 0 ? LIES_AT : 0)) * ambient.cycle;
   const cycle = { animationDuration: `${ambient.cycle}s`, animationDelay: `${-lead}s`, ...hold };
+  const tail = dancing !== null ? DANCE_TAIL[look.tail] : ambient.tail;
+  const fin = dancing !== null ? DANCE_FIN[look.tail] : ambient.fin;
   const lineCaps = { fill: "none", stroke: INK, strokeLinecap: "round" } as const;
 
   return (
     <div aria-hidden data-mood={mood.ambient} className={`pointer-events-none relative @container ${className}`}>
       <div
+        key={resume.key}
         ref={swim}
-        className={`absolute bottom-0 left-0 aspect-[2/1] w-[104px] lg:w-[112px] ${sleepy ? "" : "animate-narwhal-swim"}`}
-        style={sleepy ? { transform: "translateX(calc(50cqw - 50%))" } : cycle}
+        className={`absolute bottom-0 left-0 aspect-[2/1] w-[104px] lg:w-[112px] ${sleepy || dancing !== null ? "" : "animate-narwhal-swim"}`}
+        style={dancing !== null ? undefined : sleepy ? { transform: "translateX(calc(50cqw - 50%))" } : cycle}
       >
-        <div className={`relative size-full ${sleepy ? "" : "animate-narwhal-turn"}`} style={sleepy ? undefined : cycle}>
+        <div
+          ref={turnEl}
+          className={`relative size-full ${sleepy || dancing !== null ? "" : "animate-narwhal-turn"}`}
+          style={sleepy || dancing !== null ? undefined : cycle}
+        >
           <div
+            ref={bodyEl}
             data-narwhal
             data-trick={trick?.name}
+            data-dancing={dancing !== null ? look.face : undefined}
             onPointerDown={tap}
-            className="pointer-events-auto size-full cursor-pointer touch-manipulation select-none"
+            className="pointer-events-auto size-full origin-[50%_70%] cursor-pointer touch-manipulation select-none"
             style={
-              trick?.name === "playDead"
-                ? { transform: LYING }
-                : current
-                  ? { animation: `${current.keyframes} ${current.ms}ms ease-in-out` }
-                  : undefined
+              dancing !== null
+                ? undefined
+                : trick?.name === "playDead"
+                  ? { transform: LYING }
+                  : current
+                    ? { animation: `${current.keyframes} ${current.ms}ms ease-in-out` }
+                    : undefined
             }
           >
-            <svg viewBox="0 0 120 60" className="size-full animate-narwhal-bob overflow-visible" style={{ animationDuration: `${ambient.bob}s`, ...hold }}>
+            <svg
+              viewBox="0 0 120 60"
+              className={`size-full overflow-visible ${dancing !== null ? "" : "animate-narwhal-bob"}`}
+              style={{ animationDuration: `${ambient.bob}s`, ...hold }}
+            >
               <defs>
                 <clipPath id="narwhal-body">
                   <path d={BODY} />
@@ -341,7 +584,7 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
                 d="M28 33.5 C21 29.5 15 22 8 21.5 C9.5 27.5 13.5 31.5 18 34 C13.5 36.5 9.5 40.5 8 46.5 C15 46 21 38.5 28 35.5 Z"
                 fill="#c4d3cf"
                 className="origin-right animate-narwhal-tail [transform-box:fill-box]"
-                style={{ animationDuration: `${ambient.tail}s`, ...hold }}
+                style={{ animationDuration: `${tail}s`, ...hold }}
               />
               {/* the tusk: an ivory spike growing out of the head, with spiral grooves */}
               <g transform="translate(95 30.4) rotate(-23)">
@@ -367,7 +610,7 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
                 d="M64 44 C63 50 58 54.5 53 55 C55 50.5 58.5 46.5 63 43 Z"
                 fill="#b3c5bf"
                 className="origin-top-right animate-narwhal-fin [transform-box:fill-box]"
-                style={{ animationDuration: `${ambient.fin}s`, ...hold }}
+                style={{ animationDuration: `${fin}s`, ...hold }}
               />
               {face === "open" && (
                 <g className="animate-narwhal-blink [transform-box:fill-box] origin-center">
@@ -404,8 +647,8 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
               )}
               <ellipse cx={89.5} cy={36.5} rx={4} ry={2.2} fill={PINK} fillOpacity={0.85} />
               {/* on its back the drawing is upside down: the mouth turns over with it, so it still smiles, tongue out */}
-              <g transform={face === "dead" || face === "peek" ? "matrix(1 0 0 -1 0 78.2)" : undefined}>
-                {(face === "dead" || face === "peek") && <path d="M95 39.6C94.8 42.6 95.8 44 96.9 44S98.4 42.3 97.6 38.8Z" fill={TONGUE} />}
+              <g transform={onBack ? "matrix(1 0 0 -1 0 78.2)" : undefined}>
+                {onBack && <path d="M95 39.6C94.8 42.6 95.8 44 96.9 44S98.4 42.3 97.6 38.8Z" fill={TONGUE} />}
                 {face === "happy" ? (
                   <path d="M92.8 38.2q2.4 4 4.8 0Z" fill={INK} />
                 ) : (
@@ -415,6 +658,7 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
             </svg>
           </div>
           {!sleepy &&
+            dancing === null &&
             BUBBLES.map((b, i) => {
               const style = {
                 width: b.size,
@@ -434,6 +678,7 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
             })}
           {sleepy &&
             !awake &&
+            dancing === null &&
             ZEDS.map((z) => (
               <svg
                 key={z.delay}
@@ -447,6 +692,20 @@ export function Narwhal({ mood, className = "" }: { mood: NarwhalMood; className
           {trick && current?.burst && <Burst key={trick.n} party={current.burst === "party"} />}
         </div>
       </div>
+      {/* while it dances: what rises from its blowhole (placed frame by frame) */}
+      {dancing !== null &&
+        Array.from({ length: PARTICLE_POOL }, (_, i) => (
+          <svg
+            key={i}
+            ref={(el) => {
+              particleEls.current[i] = el;
+            }}
+            viewBox="0 0 12 12"
+            className="absolute top-0 left-0 size-3 overflow-visible opacity-0"
+          >
+            <path d={NOTE} fill={CREAM} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        ))}
     </div>
   );
 }
